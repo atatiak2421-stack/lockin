@@ -1,7 +1,7 @@
 {
   "name": "Logbuch",
   "short_name": "Logbuch",
-  "description": "Tagebuch und Essen – alle Daten bleiben auf dem Gerät.",
+  "description": "Tagebuch, Essen und To-dos – alle Daten bleiben auf dem Gerät.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

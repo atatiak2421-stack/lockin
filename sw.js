@@ -1,6 +1,6 @@
 // Service Worker: speichert die App für die Offline-Nutzung.
 // Bei jeder Änderung an der App die Versionsnummer erhöhen, damit das Update ankommt.
-const VERSION = 'logbuch-v4';
+const VERSION = 'logbuch-v6';
 const FILES = [
   './',
   './index.html',

@@ -15,27 +15,27 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>
-/* Immer dunkel: schwarzer Hintergrund, Orange und Gelb als Farben. Kein Blau. */
+/* Gestaltung nach Dieter Rams: so wenig Design wie möglich.
+   Schwarz und ruhige warme Grautöne; Orange nur für das Wichtigste, Gelb für Erfolge. Kein Blau. */
 :root{
-  --bg:#000000; --surface:#120c07; --surface2:#21160d; --line:#2e1f12; --line2:#4a3220;
-  --text:#fbeee2; --muted:#c7aa92; --faint:#806552;
-  --orange:#ff7a1a; --accent:#ff7a1a; --on-accent:#140a03; --orange-l:#33190a;
-  --red:#ff5a4e; --red-l:#3a1411; --yellow:#ffd43b; --yellow-d:#ffd43b; --yellow-l:#2c2208; --win-line:#5c4a12;
-  --c-carb:#ff9f1c; --c-prot:#ff5a4e; --c-fat:#ffd43b;
+  --bg:#000000; --surface:#131211; --surface2:#1e1d1b; --panel:#171615; --line:#262422; --line2:#3a3733;
+  --text:#f3f0ea; --muted:#a39d94; --faint:#6e6962;
+  --orange:#ff7a1a; --accent:#ff7a1a; --on-accent:#140a03; --orange-l:#2a1608;
+  --red:#ff5a4e; --red-l:#2e1210; --yellow:#ffd43b; --yellow-l:#262008;
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
   --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
   color-scheme:dark; accent-color:var(--orange);
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:rgba(255,122,26,.18)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:rgba(255,122,26,.14)}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.45;
-  -webkit-text-size-adjust:100%;text-size-adjust:100%;caret-color:var(--orange);overscroll-behavior-y:none}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.45;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;caret-color:var(--orange);overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
 ::selection{background:#7a3a12;color:#ffffff}
 a,a:visited{color:var(--orange)}
 :focus{outline:none}
-:focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:10px}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px;border-radius:8px}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
-button:disabled{opacity:.35;cursor:default}
+button:disabled{opacity:.3;cursor:default}
 input,textarea{font:inherit;font-size:16px;color:var(--text);caret-color:var(--orange)}
 input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--surface) inset;-webkit-text-fill-color:var(--text)}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -45,34 +45,36 @@ mark{background:#5a4510;color:inherit;box-shadow:0 0 0 2px #5a4510;border-radius
 .num{font-variant-numeric:tabular-nums}
 
 /* ---------- Grundlayout ---------- */
-#head{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);
-  padding:calc(var(--safe-t) + 6px) calc(var(--safe-r) + 6px) 8px calc(var(--safe-l) + 6px)}
+#head{position:sticky;top:0;z-index:30;background:rgba(0,0,0,.86);-webkit-backdrop-filter:saturate(1.4) blur(18px);backdrop-filter:saturate(1.4) blur(18px);
+  border-bottom:1px solid var(--line);padding:calc(var(--safe-t) + 6px) calc(var(--safe-r) + 6px) 8px calc(var(--safe-l) + 6px)}
 .dayrow{display:flex;align-items:center;justify-content:space-between;max-width:600px;margin:0 auto}
-.navbtn{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--orange)}
+.navbtn{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .navbtn:active{background:var(--surface2)}
-.navbtn svg{width:26px;height:26px}
+.navbtn svg{width:24px;height:24px}
+.navbtn.off{visibility:hidden}
 .daymid{flex:1;text-align:center;min-width:0}
-.daytitle{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.1;padding:2px 12px;border-radius:12px;min-height:44px;color:var(--text)}
-.daytitle:active{background:var(--surface2)}
-.daydate{font-size:14px;color:var(--muted);margin-top:1px}
-.todaypill{display:inline-block;margin-top:6px;font-size:14px;font-weight:600;color:var(--orange);border:1.5px solid var(--orange);border-radius:999px;padding:6px 14px;min-height:36px}
-#view{max-width:600px;margin:0 auto;padding:8px calc(var(--safe-r) + 12px) calc(96px + var(--safe-b)) calc(var(--safe-l) + 12px)}
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--bg);border-top:1px solid var(--line);
-  padding:0 var(--safe-r) var(--safe-b) var(--safe-l)}
-.tab{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--muted)}
-.tab svg{width:26px;height:26px}
+.daytitle{display:inline-block;font-size:28px;font-weight:650;letter-spacing:-.5px;line-height:1.1;padding:4px 12px;border-radius:10px;min-height:44px;color:var(--text)}
+button.daytitle:active{background:var(--surface2)}
+.daydate{font-size:13px;color:var(--muted);margin-top:1px;letter-spacing:.1px}
+.todaypill{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--orange);border:1px solid var(--line2);border-radius:999px;padding:6px 14px;min-height:34px}
+#view{max-width:600px;margin:0 auto;padding:6px calc(var(--safe-r) + 14px) calc(100px + var(--safe-b)) calc(var(--safe-l) + 14px)}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:rgba(0,0,0,.86);-webkit-backdrop-filter:saturate(1.4) blur(18px);backdrop-filter:saturate(1.4) blur(18px);
+  border-top:1px solid var(--line);padding:0 var(--safe-r) var(--safe-b) var(--safe-l)}
+.tab{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;letter-spacing:.2px;color:var(--faint)}
+.tab svg{width:24px;height:24px}
 .tab.on{color:var(--orange)}
 body.kb #tabs{display:none}
 body.kb #view{padding-bottom:40px}
 
 /* ---------- Bausteine ---------- */
-.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
-h2{font-size:19px;margin:0 0 10px;font-weight:750;display:flex;align-items:center;gap:8px}
-h2 .cnt{font-size:14px;font-weight:600;color:var(--muted)}
-h3{font-size:17px;margin:14px 0 8px}
-.pagehead{display:flex;align-items:center;gap:6px;margin:6px 0 4px}
-.pagehead h1{font-size:24px;margin:0;font-weight:800;letter-spacing:-.3px}
-.backbtn{min-width:44px;height:44px;border-radius:12px;color:var(--orange);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;padding-right:6px}
+.card{background:var(--surface);border-radius:16px;padding:16px;margin:10px 0}
+/* Überschriften in Karten: klein, Großbuchstaben, grau – wie die Beschriftung auf einem Braun-Gerät */
+h2{font-size:12.5px;margin:0 0 12px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);display:flex;align-items:center;gap:8px}
+h2 .cnt{font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--text)}
+h3{font-size:11.5px;margin:20px 0 6px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--faint)}
+.pagehead{display:flex;align-items:center;gap:6px;margin:10px 0 6px;min-height:44px}
+.pagehead h1{font-size:28px;margin:0;font-weight:650;letter-spacing:-.5px}
+.backbtn{min-width:44px;height:44px;border-radius:10px;color:var(--orange);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;padding-right:4px;margin-left:-8px}
 .backbtn svg{width:24px;height:24px}
 .muted{color:var(--muted)} .small{font-size:14px} .tiny{font-size:12.5px}
 .row{display:flex;align-items:center;gap:8px}
@@ -81,139 +83,180 @@ h3{font-size:17px;margin:14px 0 8px}
 .right{margin-left:auto}
 .center{text-align:center}
 .hidden{display:none!important}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 18px;border-radius:14px;font-weight:700;font-size:16px;
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 18px;border-radius:12px;font-weight:600;font-size:16px;
   background:var(--accent);color:var(--on-accent)}
-.btn:active{filter:brightness(.9)}
-.btn.sec{background:var(--orange-l);color:var(--orange)}
-.btn.ghost{background:transparent;color:var(--orange);border:1.5px solid var(--line2)}
+.btn:active{filter:brightness(.88)}
+.btn.sec{background:var(--surface2);color:var(--text)}
+.btn.sec svg{color:var(--orange)}
+/* Nebensächliche Knöpfe: nur orange Schrift, kein Rahmen */
+.btn.ghost{background:transparent;color:var(--orange);padding-left:2px;padding-right:2px;font-weight:500}
+.btn.ghost:active{filter:none;opacity:.6}
+.row .btn.ghost+.btn{margin-left:14px}
 .btn.danger{background:var(--red);color:#140a03}
-.btn.dangerghost{background:transparent;color:var(--red);border:1.5px solid var(--red)}
+.btn.dangerghost{background:transparent;color:var(--red);font-weight:500}
 .btn.yellow{background:var(--yellow);color:#140a03}
 .btn.full{width:100%}
-.btn.sm{min-height:44px;padding:6px 14px;font-size:15px;border-radius:12px}
-.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
-.chip.y{background:var(--yellow-l);color:var(--yellow);border:1px solid var(--win-line)}
-.inp{width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line2);border-radius:12px;background:var(--bg);color:var(--text);min-height:46px;-webkit-appearance:none;appearance:none}
-.inp:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-l)}
+.btn.sm{min-height:44px;padding:6px 14px;font-size:15px;border-radius:10px}
+.btn.ghost.sm,.btn.dangerghost.sm{padding:6px 2px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--surface2);color:var(--muted)}
+.chip.y{background:var(--yellow-l);color:var(--yellow)}
+.inp{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--text);min-height:48px;-webkit-appearance:none;appearance:none}
+.inp:focus{border-color:var(--orange)}
+.inp:focus-visible{outline:none}
 .inp::placeholder,textarea::placeholder{color:var(--faint);opacity:1}
 textarea.inp{resize:none;line-height:1.45;display:block}
-label.lbl,span.lbl{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:12px 0 5px}
-.seg{display:flex;background:var(--surface2);border-radius:13px;padding:3px;gap:3px}
-.seg button{flex:1;min-height:44px;border-radius:10px;font-size:14.5px;font-weight:600;color:var(--muted);padding:4px 6px}
-.seg button.on{background:var(--bg);color:var(--orange)}
+label.lbl,span.lbl{display:block;font-size:13px;font-weight:500;color:var(--muted);margin:14px 0 6px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:3px;border:1px solid var(--line)}
+.seg button{flex:1;min-height:44px;border-radius:8px;font-size:14.5px;font-weight:500;color:var(--muted);padding:4px 6px}
+.seg button.on{background:var(--surface2);color:var(--orange);font-weight:600}
 .seg.meals{display:grid;grid-template-columns:repeat(5,1fr)}
 .seg.meals button{font-size:17px;font-variant-numeric:tabular-nums}
 .list{margin:0;padding:0;list-style:none}
-.li{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 4px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.li{display:flex;align-items:center;gap:14px;min-height:54px;padding:8px 2px;border-bottom:1px solid var(--line);width:100%;text-align:left}
 .li:last-child{border-bottom:0}
 .li:active{background:var(--surface2)}
 .li .chev{color:var(--faint);margin-left:auto;font-size:22px}
-.hint{background:var(--bg);border:1px dashed var(--line2);border-radius:14px;padding:12px 14px;color:var(--muted);font-size:15px}
-.banner{display:flex;align-items:center;gap:10px;background:var(--orange-l);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:15px}
-.empty{color:var(--muted);text-align:center;padding:18px 6px;font-size:15px}
-.xbtn{width:44px;height:44px;flex:none;border-radius:12px;color:var(--faint);display:flex;align-items:center;justify-content:center;font-size:22px}
+.hint{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:15px}
+/* Hinweis mit orangem Punkt – wie die Signal-Taste auf einem Braun-Gerät */
+.banner{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:15px}
+.banner::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange);flex:none}
+.empty{color:var(--muted);text-align:center;padding:20px 6px;font-size:15px}
+.xbtn{width:44px;height:44px;flex:none;border-radius:10px;color:var(--faint);display:flex;align-items:center;justify-content:center;font-size:22px}
 .xbtn:active{background:var(--red-l);color:var(--red)}
-.xbtn svg{width:20px;height:20px}
+.xbtn svg{width:18px;height:18px}
 
-/* ---------- Tag ---------- */
-.bigtext{min-height:320px;font-size:17px!important;line-height:1.5!important}
+/* ---------- Tag: Schreiben wie auf einem leeren Blatt ---------- */
+.inp.bigtext{min-height:320px;font-size:17px;line-height:1.55;border:0;background:transparent;padding:0;border-radius:0}
+.inp.bigtext:focus{border:0}
 
 /* ---------- Sheets ---------- */
 #sheet{position:fixed;inset:0;z-index:60;display:none}
 #sheet.open{display:block}
-.ov{position:absolute;inset:0;background:rgba(0,0,0,.65)}
-.panel{position:absolute;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;background:var(--surface);border-top:1px solid var(--line2);border-radius:22px 22px 0 0;
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.7)}
+.panel{position:absolute;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;background:var(--panel);border-radius:16px 16px 0 0;
   max-height:calc(100% - var(--safe-t) - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:8px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 20px) calc(var(--safe-l) + 16px)}
-.grab{width:42px;height:5px;border-radius:3px;background:var(--line2);margin:4px auto 6px}
-.sheethead{display:flex;align-items:center;gap:8px;position:sticky;top:-8px;background:var(--surface);padding:6px 0 8px;z-index:2}
-.sheethead h2{margin:0;flex:1}
-.closebtn{min-width:44px;height:44px;border-radius:12px;color:var(--orange);font-weight:650}
+.panel .inp{background:var(--bg)}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--line2);margin:4px auto 6px}
+.sheethead{display:flex;align-items:center;gap:8px;position:sticky;top:-8px;background:var(--panel);padding:6px 0 10px;z-index:2}
+.sheethead h2{margin:0;flex:1;font-size:19px;font-weight:650;text-transform:none;letter-spacing:-.2px;color:var(--text)}
+.closebtn{min-width:44px;height:44px;border-radius:10px;color:var(--orange);font-weight:500}
 @media (prefers-reduced-motion: no-preference){
-  #sheet.open .panel{animation:up .22s ease-out}
+  #sheet.open .panel{animation:up .22s cubic-bezier(.2,.8,.2,1)}
   #sheet.open .ov{animation:fade .2s ease-out}
   @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
   @keyframes fade{from{opacity:0}to{opacity:1}}
 }
 #toast{position:fixed;left:16px;right:16px;bottom:calc(76px + var(--safe-b));z-index:70;max-width:560px;margin:0 auto;display:none;
-  background:#fbeee2;color:#2b1a0f;border-radius:14px;padding:6px 6px 6px 16px;align-items:center;gap:8px;font-size:15px}
+  background:#f3f0ea;color:#1a1816;border-radius:12px;padding:6px 6px 6px 16px;align-items:center;gap:8px;font-size:15px}
 #toast.show{display:flex}
-#toast button{min-height:44px;padding:0 14px;color:#c2410c;font-weight:700;border-radius:10px}
+#toast button{min-height:44px;padding:0 14px;color:#c2410c;font-weight:600;border-radius:8px}
 
 /* ---------- Kalender ---------- */
 .cal{margin-top:8px}
 .calhead{display:flex;align-items:center;justify-content:space-between}
-.calhead b{font-size:17px}
+.calhead b{font-size:16px;font-weight:600}
 .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
-.calgrid .wd{font-size:12px;color:var(--muted);text-align:center;padding:4px 0;font-weight:600}
-.calgrid button{height:44px;border-radius:12px;font-size:16px;font-weight:600;position:relative;font-variant-numeric:tabular-nums}
-.calgrid button.has::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--orange)}
-.calgrid button.today{box-shadow:inset 0 0 0 2px var(--orange)}
+.calgrid .wd{font-size:11px;color:var(--faint);text-align:center;padding:4px 0;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.calgrid button{height:44px;border-radius:10px;font-size:16px;font-weight:500;position:relative;font-variant-numeric:tabular-nums}
+.calgrid button.has::after{content:"";position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--orange)}
+.calgrid button.today{box-shadow:inset 0 0 0 1.5px var(--orange)}
 .calgrid button.sel{background:var(--accent);color:var(--on-accent)}
 .calgrid button.sel::after{background:var(--on-accent)}
 
 /* ---------- Rückblick ---------- */
 .tl{margin:0;padding:0;list-style:none}
-.tlrow{display:block;width:100%;text-align:left;padding:12px 6px;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 78px}
+.tlrow{display:block;width:100%;text-align:left;padding:12px 2px;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 78px}
 .tlrow:active{background:var(--surface2)}
 .tlrow .t{display:flex;align-items:baseline;gap:8px}
-.tlrow .t b{font-size:17px}
-.tlrow .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
-.tlrow .prev{margin-top:5px;font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tlrow.emptyday{opacity:.42;padding:7px 6px;contain-intrinsic-size:auto 40px}
-.tlrow.emptyday .t b{font-size:15px;font-weight:600}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
-.stat b{display:block;font-size:24px;font-weight:800;line-height:1.15}
-.stat span{font-size:12.5px;color:var(--muted)}
+.tlrow .t b{font-size:16px;font-weight:600}
+.tlrow .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tlrow .prev{margin-top:5px;font-size:15px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tlrow.emptyday{opacity:.4;padding:7px 2px;contain-intrinsic-size:auto 40px}
+.tlrow.emptyday .t b{font-size:15px;font-weight:500}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--surface);border-radius:14px;padding:12px 10px;text-align:center}
+.stat b{display:block;font-size:30px;font-weight:300;line-height:1.15;letter-spacing:-.5px}
+.stat span{font-size:12px;color:var(--muted)}
 .chart{width:100%;height:auto;display:block}
-.chart text{fill:var(--muted);font-size:11px;font-family:inherit}
+.chart text{fill:var(--faint);font-size:11px;font-family:inherit}
 .chart .grid{stroke:var(--line);stroke-width:1}
 
 /* ---------- Mehr ---------- */
-.menu .li{font-size:17px;font-weight:600}
-.menu .ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--orange-l);color:var(--orange);flex:none}
+.menu .li{font-size:17px;font-weight:500}
+.menu .ic{width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--orange);flex:none}
 .menu .ic svg{width:22px;height:22px}
-.menu .ic.y{background:var(--yellow-l);color:var(--yellow)}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.menu .ic.y{color:var(--orange)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 button.kv{min-height:44px;align-items:center;text-align:left}
 .kv:last-child{border-bottom:0}
-.kv span:last-child{font-weight:650;text-align:right}
+.kv span:first-child{color:var(--muted)}
+.kv span:last-child{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 
 /* ---------- Essen ---------- */
 .kpi{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.kpi b{font-size:32px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
-.pbar{height:10px;border-radius:6px;background:var(--surface2);overflow:hidden;margin:8px 0 6px}
-.pbar i{display:block;height:100%;background:var(--orange);border-radius:6px}
+.kpi b{font-size:44px;font-weight:300;letter-spacing:-1px;line-height:1.05}
+.pbar{height:4px;border-radius:2px;background:var(--surface2);overflow:hidden;margin:12px 0 8px}
+.pbar i{display:block;height:100%;background:var(--orange);border-radius:2px}
 .pbar.y i{background:var(--yellow)}
-.pbar.thin{height:6px;margin:4px 0 0}
-.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.macro{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
-.macro b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.pbar.thin{height:3px;margin:6px 0 0}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.macro{background:var(--surface2);border-radius:12px;padding:10px 4px;text-align:center}
+.macro b{display:block;font-size:20px;font-weight:400;font-variant-numeric:tabular-nums}
 .macro span{display:block;font-size:12px;color:var(--muted);line-height:1.3}
-.mealhead{display:flex;align-items:center;gap:6px;min-height:44px}
+.mealhead{display:flex;align-items:center;gap:6px;min-height:44px;margin-top:-8px}
 .mealhead h2{margin:0;flex:1}
-.entry,.res{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:54px;padding:6px 2px;border-top:1px solid var(--line)}
+.entry,.res{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:54px;padding:6px 0;border-top:1px solid var(--line)}
 .res{border-top:0;border-bottom:1px solid var(--line)}
 .entry:active,.res:active{background:var(--surface2)}
 .en{flex:1;min-width:0}
-.en b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.en b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .en .tiny{display:block}
-.kc{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kc{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
 .star{color:var(--yellow);font-size:18px}
 .selwrap{position:relative;flex:1;min-width:0;display:block}
 .selwrap select{width:100%;padding-right:32px;text-overflow:ellipsis}
 .selwrap::after{content:"▾";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--orange);pointer-events:none}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
 .toolbar .btn svg{width:20px;height:20px}
-.nut{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.nut{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .nut .row{justify-content:space-between}
-.nut .v{font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nut .v{font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid2>label{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
-.actlist button{display:block;width:100%;text-align:left;padding:10px 12px;border:1.5px solid var(--line2);border-radius:12px;margin:6px 0;min-height:48px}
-.actlist button.on{border-color:var(--orange);background:var(--orange-l)}
+.actlist button{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;margin:6px 0;min-height:48px}
+.actlist button.on{border-color:var(--orange)}
 .steps-guide li{margin:6px 0}
+
+/* ---------- To-do ---------- */
+.tdcount{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.tdcount i{width:8px;height:8px;border-radius:50%;background:var(--yellow)}
+.tdadd{display:flex;gap:8px;align-items:center}
+.tdplus{width:48px;height:48px;flex:none;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center}
+.tdplus svg{width:22px;height:22px}
+.tdplus:active{filter:brightness(.88)}
+.td{display:flex;align-items:center;gap:6px;min-height:56px;border-top:1px solid var(--line)}
+#tdList .td:first-child{margin-top:12px}
+.tdchk{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;margin-left:-8px}
+.tdchk::before{content:"";width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line2);transition:background .2s,box-shadow .2s}
+.tdchk svg{position:absolute;width:16px;height:16px;color:var(--on-accent);opacity:0}
+.tdchk{position:relative}
+.td.ok .tdchk::before,.tdchk.on::before{background:var(--orange);box-shadow:none}
+.td.ok .tdchk svg,.tdchk.on svg{opacity:1}
+.tdchk.on::before{background:var(--surface2);box-shadow:inset 0 0 0 1.5px var(--yellow)}
+.tdchk.on svg{color:var(--yellow)}
+.tdtxt{flex:1;min-width:0;text-align:left;padding:12px 0;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.td.ok .tdtxt{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--faint)}
+.td.done .tdtxt{color:var(--muted)}
+.td.done .tdtxt .tiny{display:block;color:var(--faint);margin-top:2px}
+.tdhead{width:100%;text-align:left;margin:-8px 0 -8px}
+.tdhead .chev{color:var(--faint);font-size:15px}
+@media (prefers-reduced-motion: no-preference){
+  .td.ok .tdchk::before{animation:tdpop .35s cubic-bezier(.2,.8,.2,1)}
+  .td.ok{animation:tdout .35s ease-in .3s forwards}
+  @keyframes tdpop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+  @keyframes tdout{to{opacity:0;transform:translateX(12px)}}
+}
 </style>
 </head>
 <body>
@@ -353,7 +396,7 @@ const Core = (() => {
      ===================================================================== -->
 <script>
 'use strict';
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.1';
 const C = Core;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -475,6 +518,7 @@ function loadState() {
   // Alte Trainings-Einträge einmalig nach „Heute“ übernehmen (die Übungsliste selbst bleibt im Speicher und im Backup)
   const exs = DB.get('exercises') || [];
   for (const iso in S.days) if (C.migrateDay(S.days[iso], id => exs.find(e => e.id === id))) saveDay(iso);
+  S.todos = DB.get('todos') || [];
   if (typeof loadFoodState === 'function') loadFoodState();
 }
 function entryDays() { return Object.keys(S.days).filter(k => C.dayHasEntry(S.days[k])); }
@@ -494,7 +538,10 @@ const I = {
   scale: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20l1.7-11h10.6L19 20z"/><path d="M9.3 9a2.7 2.7 0 1 1 5.4 0"/></svg>',
   pot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h20M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/></svg>',
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>',
-  steps: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM5 16h4v2a2 2 0 0 1-4 0zM17 7c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM15 20h4"/></svg>'
+  steps: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM5 16h4v2a2 2 0 0 1-4 0zM17 7c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM15 20h4"/></svg>',
+  todo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16.2 9.8"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
 };
 
 /* ---------------- Kleinkram: Toast, Sheet, Bestätigen ---------------- */
@@ -537,6 +584,12 @@ function autosize(el) { el.style.height = 'auto'; el.style.height = (el.scrollHe
 function renderHead() {
   const t = today(), d = S.date, n = C.dayNumber(start(), d);
   const canPrev = d > start(), canNext = d < t;
+  // Die To-do-Liste gehört zu keinem Tag: dort nur „heute“ zeigen, ohne Pfeile
+  if (S.tab === 'todo') {
+    $('#head').innerHTML = `<div class="dayrow"><span class="navbtn off"></span><div class="daymid">
+      <div class="daytitle num">Tag ${C.fmtNum(C.dayNumber(start(), t))}</div><div class="daydate">${h(C.fmtLong(t))}</div></div><span class="navbtn off"></span></div>`;
+    return;
+  }
   $('#head').innerHTML = `<div class="dayrow">
     <button class="navbtn" data-act="prevDay" aria-label="Vorheriger Tag" ${canPrev ? '' : 'disabled'}>${I.left}</button>
     <div class="daymid">
@@ -547,7 +600,7 @@ function renderHead() {
     <button class="navbtn" data-act="nextDay" aria-label="Nächster Tag" ${canNext ? '' : 'disabled'}>${I.right}</button></div>`;
 }
 function renderTabs() {
-  const tabs = [['diary', 'Tagebuch', I.book], ['food', 'Essen', I.food], ['more', 'Mehr', I.more]];
+  const tabs = [['diary', 'Tagebuch', I.book], ['food', 'Essen', I.food], ['todo', 'To-do', I.todo], ['more', 'Mehr', I.more]];
   $('#tabs').innerHTML = tabs.map(([k, l, ic]) => `<button class="tab ${S.tab === k ? 'on' : ''}" data-act="tab" data-t="${k}" aria-label="${l}">${ic}<span>${l}</span></button>`).join('');
 }
 function render() {
@@ -555,6 +608,7 @@ function render() {
   const v = $('#view');
   if (S.tab === 'diary') v.innerHTML = renderDiary();
   else if (S.tab === 'food') v.innerHTML = typeof renderFood === 'function' ? renderFood() : '<div class="card"><h2>Essen</h2><p class="muted">Kommt in Etappe 2.</p></div>';
+  else if (S.tab === 'todo') v.innerHTML = renderTodo();
   else v.innerHTML = S.page ? renderPage() : renderMore();
   $$('textarea.auto', v).forEach(autosize);
   if (typeof afterRender === 'function') afterRender();
@@ -791,7 +845,7 @@ PAGES.settings = () => `${pageHead('Einstellungen')}
     <button class="btn dangerghost full" style="margin-top:10px" data-act="wipe">Alle Daten löschen …</button></div>`;
 PAGES.about = () => `${pageHead('Über die App')}
   <div class="card"><h2>Logbuch</h2><div class="kv"><span>Version</span><span>${APP_VERSION}</span></div>
-    <p class="small">Dein Tagebuch für jeden Tag und dein Essen. Alle Daten bleiben auf deinem Gerät.</p>
+    <p class="small">Dein Tagebuch für jeden Tag, dein Essen und deine To-dos. Alle Daten bleiben auf deinem Gerät.</p>
     ${typeof foodAbout === 'function' ? foodAbout() : ''}</div>`;
 
 /* ---------------- Aktionen ---------------- */
@@ -844,6 +898,110 @@ const IN = {
   revQ(el) { S.review.q = el.value; const b = $('#revBody'); if (b) b.innerHTML = reviewBody(); }
 };
 
+/* ---------------- To-do: eine allgemeine Liste, an keinen Tag gebunden ---------------- */
+// Eintrag: { id, t: Text, c: angelegt (ms), d: geschafft am (ms) oder null }. Geschafftes bleibt in „Geschafft“, bis man es löscht.
+function saveTodos() { DB.set('todos', S.todos); }
+const todoOpen = () => S.todos.filter(x => !x.d);
+const todoDone = () => S.todos.filter(x => x.d).sort((a, b) => b.d - a.d);
+function todoRow(x) {
+  return `<div class="td"><button class="tdchk" data-act="tdCheck" data-id="${x.id}" aria-label="Abhaken: ${h(x.t)}">${I.check}</button>
+    <button class="tdtxt" data-act="tdEdit" data-id="${x.id}">${h(x.t)}</button></div>`;
+}
+function todoListHtml() {
+  const open = todoOpen();
+  if (open.length) return open.map(todoRow).join('');
+  return `<div class="empty">${S.todos.length ? 'Alles geschafft.' : 'Noch nichts auf der Liste.<br>Schreib oben, was ansteht.'}</div>`;
+}
+function renderTodo() {
+  const done = todoDone(), t = today();
+  const doneToday = done.filter(x => C.localISO(new Date(x.d)) === t).length;
+  let out = `<div class="pagehead"><h1>To-do</h1>${doneToday ? `<span class="tdcount"><i></i>${pl(doneToday, 'Sache', 'Sachen')} heute geschafft</span>` : ''}</div>
+    <section class="card"><div class="tdadd"><input class="inp" id="tdIn" data-in="tdNew" value="${h(S.tdNew || '')}" placeholder="Was steht an?" enterkeyhint="done" autocapitalize="sentences" autocomplete="off">
+      <button class="tdplus" data-act="tdAdd" aria-label="Hinzufügen">${I.plus}</button></div>
+      <div id="tdList">${todoListHtml()}</div></section>`;
+  if (done.length) {
+    out += `<section class="card"><button class="mealhead tdhead" data-act="tdShowDone" aria-expanded="${S.tdShowDone ? 'true' : 'false'}"><h2>Geschafft <span class="cnt">${C.fmtNum(done.length)}</span></h2>
+      <span class="chev">${S.tdShowDone ? 'Zuklappen' : 'Anzeigen'}</span></button>`;
+    if (S.tdShowDone) {
+      out += done.map(x => {
+        const iso = C.localISO(new Date(x.d));
+        return `<div class="td done"><button class="tdchk on" data-act="tdUndo" data-id="${x.id}" aria-label="Zurück auf die Liste: ${h(x.t)}">${I.check}</button>
+          <span class="tdtxt">${h(x.t)}<span class="tiny">${iso >= start() ? 'Tag ' + C.fmtNum(C.dayNumber(start(), iso)) + ' · ' : ''}${h(C.fmtShort(iso))}</span></span>
+          <button class="xbtn" data-act="tdDel" data-id="${x.id}" aria-label="Endgültig löschen: ${h(x.t)}">${I.x}</button></div>`;
+      }).join('');
+      out += `<button class="btn dangerghost sm" style="margin-top:6px" data-act="tdClear">Alles Geschaffte löschen …</button>`;
+    }
+    out += '</section>';
+  }
+  return out;
+}
+// Nach dem Abhaken neu zeichnen – aber nicht, während man gerade die nächste Aufgabe tippt
+function todoRefresh() {
+  if (S.tab !== 'todo' || S.sheet) return;
+  const a = document.activeElement;
+  if (a && a.id === 'tdIn') { const l = $('#tdList'); if (l) l.innerHTML = todoListHtml(); }
+  else render();
+}
+function todoEditSheet() {
+  return `${sheetHead('Aufgabe', 'Abbrechen')}
+    <input class="inp" id="tdEditIn" data-in="tdEditT" value="${h(S.tdEdit.t)}" enterkeyhint="done" autocapitalize="sentences" autocomplete="off">
+    <button class="btn full" style="margin-top:14px" data-act="tdSave">Speichern</button>
+    <button class="btn dangerghost full" style="margin-top:4px" data-act="tdEditDel">Löschen (nicht geschafft)</button>`;
+}
+function todoRemove(id, msg) {
+  const i = S.todos.findIndex(y => y.id === id); if (i < 0) return;
+  const [x] = S.todos.splice(i, 1); saveTodos(); render();
+  toast(msg, () => { S.todos.splice(Math.min(i, S.todos.length), 0, x); saveTodos(); render(); });
+}
+Object.assign(A, {
+  tdAdd() {
+    const inp = $('#tdIn'), t = ((inp && inp.value) || '').trim();
+    if (!t) { if (inp) inp.focus(); return; }
+    S.todos.push({ id: uid(), t, c: Date.now(), d: null }); saveTodos();
+    S.tdNew = ''; inp.value = '';
+    const l = $('#tdList'); if (l) l.innerHTML = todoListHtml();
+    inp.focus(); // gleich die nächste Aufgabe tippen
+  },
+  tdCheck(el) {
+    const x = S.todos.find(y => y.id === el.dataset.id); if (!x || x.d) return;
+    x.d = Date.now(); saveTodos();
+    const row = el.closest('.td'); if (row) row.classList.add('ok');
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(todoRefresh, calm ? 0 : 680);
+    toast(todoOpen().length ? 'Geschafft ✓' : 'Alles geschafft. Stark!', () => { x.d = null; saveTodos(); if (S.tab === 'todo') render(); });
+  },
+  tdUndo(el) {
+    const x = S.todos.find(y => y.id === el.dataset.id); if (!x) return;
+    x.d = null; saveTodos(); render(); toast('Wieder auf der Liste.');
+  },
+  tdDel(el) { todoRemove(el.dataset.id, 'Endgültig gelöscht.'); },
+  async tdClear() {
+    const n = todoDone().length;
+    const ok = await confirmBox({ title: 'Geschafftes löschen?', danger: true, ok: 'Löschen',
+      text: `${pl(n, 'geschaffte Sache wird', 'geschaffte Sachen werden')} endgültig gelöscht. Das lässt sich nicht rückgängig machen.` });
+    closeSheet(); if (!ok) return;
+    S.todos = todoOpen(); saveTodos(); render(); toast('Geschafft-Liste geleert.');
+  },
+  tdShowDone() { S.tdShowDone = !S.tdShowDone; render(); },
+  tdEdit(el) {
+    const x = S.todos.find(y => y.id === el.dataset.id); if (!x) return;
+    S.tdEdit = { id: x.id, t: x.t }; openSheet(todoEditSheet);
+    const i = $('#tdEditIn'); if (i) i.focus();
+  },
+  tdSave() {
+    const x = S.todos.find(y => y.id === S.tdEdit.id), t = (S.tdEdit.t || '').trim();
+    if (!t) { toast('Bitte einen Text eingeben – oder „Löschen“ tippen.'); return; }
+    if (x) { x.t = t; saveTodos(); }
+    closeSheet(); render();
+  },
+  tdEditDel() { const id = S.tdEdit.id; closeSheet(); todoRemove(id, 'Aufgabe gelöscht.'); }
+});
+Object.assign(IN, {
+  tdNew(el) { S.tdNew = el.value; },
+  tdEditT(el) { S.tdEdit.t = el.value; }
+});
+
 /* ---------------- Ereignisse ---------------- */
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
@@ -862,6 +1020,8 @@ document.addEventListener('keydown', e => {
   const t = e.target;
   if (t.id === 'jumpN') { e.preventDefault(); A.jumpGo(); }
   else if (t.id === 'revSearch') { e.preventDefault(); t.blur(); }
+  else if (t.id === 'tdIn') { e.preventDefault(); A.tdAdd(); }
+  else if (t.id === 'tdEditIn') { e.preventDefault(); A.tdSave(); }
   else if (window.FKEY && FKEY[t.id]) { e.preventDefault(); FKEY[t.id](t, e); }
 });
 $('#fileIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) handleRestoreFile(f); });
@@ -873,7 +1033,7 @@ document.addEventListener('focusout', () => setTimeout(() => { const a = documen
   let sx = 0, sy = 0, ok = false, t0 = 0;
   const v = $('#view'), hd = $('#head');
   const ts = e => {
-    const t = e.target; ok = !t.closest('input,textarea,[data-noswipe],.seg') && (S.tab !== 'more' || e.currentTarget === hd);
+    const t = e.target; ok = !t.closest('input,textarea,[data-noswipe],.seg') && S.tab !== 'todo' && (S.tab !== 'more' || e.currentTarget === hd);
     if (!ok || e.touches.length !== 1) { ok = false; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; t0 = Date.now();
   };
   const te = e => {
@@ -1187,7 +1347,8 @@ function fSummary(iso) {
 }
 function renderFood() {
   if (!F.db) {
-    loadFoods();
+    // Nach einem Fehler NICHT automatisch neu laden (sonst zeichnet sich der Tab endlos neu) – nur über „Nochmal versuchen“
+    if (!F.err) loadFoods();
     return `<div class="card"><h2>Essen</h2><p class="muted">${F.err ? 'Die Lebensmittel-Liste konnte nicht geladen werden. Bitte einmal mit Internet öffnen.' : 'Lade Lebensmittel …'}</p>
       ${F.err ? '<button class="btn" data-act="fRetry">Nochmal versuchen</button>' : ''}</div>`;
   }
