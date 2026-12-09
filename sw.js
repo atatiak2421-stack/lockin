@@ -1,6 +1,6 @@
 // Service Worker: speichert die App für die Offline-Nutzung.
 // Bei jeder Änderung an der App die Versionsnummer erhöhen, damit das Update ankommt.
-const VERSION = 'logbuch-v4';
+const VERSION = 'atatuerk-v8';
 const FILES = [
   './',
   './index.html',
@@ -36,9 +36,17 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // z. B. Open Food Facts: direkt ins Netz
+  if (url.origin !== self.location.origin) return; // fremde Adressen: direkt ins Netz
+  // Nur die App selbst (Startadresse bzw. index.html) kommt beim Öffnen aus dem Speicher – andere Seiten ganz normal
+  const scope = new URL(self.registration.scope).pathname;
+  const isApp = url.pathname === scope || url.pathname === scope + 'index.html';
+  if (req.mode === 'navigate' && !isApp) return;
   event.respondWith((async () => {
     const cache = await caches.open(VERSION);
+    // Ausdrücklich „frisch“ angefragt (z. B. von der Test-Seite): zuerst aus dem Netz, nur offline aus dem Speicher
+    if (req.cache === 'no-store' || req.cache === 'reload') {
+      try { return await fetch(req); } catch (e) { const hit = await cache.match(req, { ignoreSearch: true }); if (hit) return hit; throw e; }
+    }
     if (req.mode === 'navigate') {
       const hit = await cache.match('./index.html');
       if (hit) return hit;
