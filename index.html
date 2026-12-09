@@ -6,36 +6,36 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Logbuch">
+<meta name="apple-mobile-web-app-title" content="Atatürk">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <meta name="format-detection" content="telephone=no">
-<title>Logbuch</title>
+<title>Atatürk</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>
-/* Immer dunkel: schwarzer Hintergrund, Orange und Gelb als Farben. Kein Blau. */
+/* Gestaltung nach Dieter Rams: so wenig Design wie möglich.
+   Schwarz und ruhige warme Grautöne; Orange nur für das Wichtigste, Gelb für Erfolge. Kein Blau. */
 :root{
-  --bg:#000000; --surface:#120c07; --surface2:#21160d; --line:#2e1f12; --line2:#4a3220;
-  --text:#fbeee2; --muted:#c7aa92; --faint:#806552;
-  --orange:#ff7a1a; --accent:#ff7a1a; --on-accent:#140a03; --orange-l:#33190a;
-  --red:#ff5a4e; --red-l:#3a1411; --yellow:#ffd43b; --yellow-d:#ffd43b; --yellow-l:#2c2208; --win-line:#5c4a12;
-  --c-carb:#ff9f1c; --c-prot:#ff5a4e; --c-fat:#ffd43b;
+  --bg:#000000; --surface:#131211; --surface2:#1e1d1b; --panel:#171615; --line:#262422; --line2:#3a3733;
+  --text:#f3f0ea; --muted:#a39d94; --faint:#6e6962;
+  --orange:#ff7a1a; --accent:#ff7a1a; --on-accent:#140a03; --orange-l:#2a1608;
+  --red:#ff5a4e; --red-l:#2e1210; --yellow:#ffd43b; --yellow-l:#262008;
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
   --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
   color-scheme:dark; accent-color:var(--orange);
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:rgba(255,122,26,.18)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:rgba(255,122,26,.14)}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.45;
-  -webkit-text-size-adjust:100%;text-size-adjust:100%;caret-color:var(--orange);overscroll-behavior-y:none}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.45;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;caret-color:var(--orange);overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
 ::selection{background:#7a3a12;color:#ffffff}
 a,a:visited{color:var(--orange)}
 :focus{outline:none}
-:focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:10px}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px;border-radius:8px}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
-button:disabled{opacity:.35;cursor:default}
+button:disabled{opacity:.3;cursor:default}
 input,textarea{font:inherit;font-size:16px;color:var(--text);caret-color:var(--orange)}
 input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--surface) inset;-webkit-text-fill-color:var(--text)}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -45,34 +45,36 @@ mark{background:#5a4510;color:inherit;box-shadow:0 0 0 2px #5a4510;border-radius
 .num{font-variant-numeric:tabular-nums}
 
 /* ---------- Grundlayout ---------- */
-#head{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);
-  padding:calc(var(--safe-t) + 6px) calc(var(--safe-r) + 6px) 8px calc(var(--safe-l) + 6px)}
+#head{position:sticky;top:0;z-index:30;background:rgba(0,0,0,.86);-webkit-backdrop-filter:saturate(1.4) blur(18px);backdrop-filter:saturate(1.4) blur(18px);
+  border-bottom:1px solid var(--line);padding:calc(var(--safe-t) + 6px) calc(var(--safe-r) + 6px) 8px calc(var(--safe-l) + 6px)}
 .dayrow{display:flex;align-items:center;justify-content:space-between;max-width:600px;margin:0 auto}
-.navbtn{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--orange)}
+.navbtn{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .navbtn:active{background:var(--surface2)}
-.navbtn svg{width:26px;height:26px}
+.navbtn svg{width:24px;height:24px}
+.navbtn.off{visibility:hidden}
 .daymid{flex:1;text-align:center;min-width:0}
-.daytitle{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.1;padding:2px 12px;border-radius:12px;min-height:44px;color:var(--text)}
-.daytitle:active{background:var(--surface2)}
-.daydate{font-size:14px;color:var(--muted);margin-top:1px}
-.todaypill{display:inline-block;margin-top:6px;font-size:14px;font-weight:600;color:var(--orange);border:1.5px solid var(--orange);border-radius:999px;padding:6px 14px;min-height:36px}
-#view{max-width:600px;margin:0 auto;padding:8px calc(var(--safe-r) + 12px) calc(96px + var(--safe-b)) calc(var(--safe-l) + 12px)}
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--bg);border-top:1px solid var(--line);
-  padding:0 var(--safe-r) var(--safe-b) var(--safe-l)}
-.tab{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--muted)}
-.tab svg{width:26px;height:26px}
+.daytitle{display:inline-block;font-size:28px;font-weight:650;letter-spacing:-.5px;line-height:1.1;padding:4px 12px;border-radius:10px;min-height:44px;color:var(--text)}
+button.daytitle:active{background:var(--surface2)}
+.daydate{font-size:13px;color:var(--muted);margin-top:1px;letter-spacing:.1px}
+.todaypill{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--orange);border:1px solid var(--line2);border-radius:999px;padding:6px 14px;min-height:34px}
+#view{max-width:600px;margin:0 auto;padding:6px calc(var(--safe-r) + 14px) calc(100px + var(--safe-b)) calc(var(--safe-l) + 14px)}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:rgba(0,0,0,.86);-webkit-backdrop-filter:saturate(1.4) blur(18px);backdrop-filter:saturate(1.4) blur(18px);
+  border-top:1px solid var(--line);padding:0 var(--safe-r) var(--safe-b) var(--safe-l)}
+.tab{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;letter-spacing:.2px;color:var(--faint)}
+.tab svg{width:24px;height:24px}
 .tab.on{color:var(--orange)}
 body.kb #tabs{display:none}
 body.kb #view{padding-bottom:40px}
 
 /* ---------- Bausteine ---------- */
-.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
-h2{font-size:19px;margin:0 0 10px;font-weight:750;display:flex;align-items:center;gap:8px}
-h2 .cnt{font-size:14px;font-weight:600;color:var(--muted)}
-h3{font-size:17px;margin:14px 0 8px}
-.pagehead{display:flex;align-items:center;gap:6px;margin:6px 0 4px}
-.pagehead h1{font-size:24px;margin:0;font-weight:800;letter-spacing:-.3px}
-.backbtn{min-width:44px;height:44px;border-radius:12px;color:var(--orange);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;padding-right:6px}
+.card{background:var(--surface);border-radius:16px;padding:16px;margin:10px 0}
+/* Überschriften in Karten: klein, Großbuchstaben, grau – wie die Beschriftung auf einem Braun-Gerät */
+h2{font-size:12.5px;margin:0 0 12px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);display:flex;align-items:center;gap:8px}
+h2 .cnt{font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--text)}
+h3{font-size:11.5px;margin:20px 0 6px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--faint)}
+.pagehead{display:flex;align-items:center;gap:6px;margin:10px 0 6px;min-height:44px}
+.pagehead h1{font-size:28px;margin:0;font-weight:650;letter-spacing:-.5px}
+.backbtn{min-width:44px;height:44px;border-radius:10px;color:var(--orange);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;padding-right:4px;margin-left:-8px}
 .backbtn svg{width:24px;height:24px}
 .muted{color:var(--muted)} .small{font-size:14px} .tiny{font-size:12.5px}
 .row{display:flex;align-items:center;gap:8px}
@@ -81,139 +83,193 @@ h3{font-size:17px;margin:14px 0 8px}
 .right{margin-left:auto}
 .center{text-align:center}
 .hidden{display:none!important}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 18px;border-radius:14px;font-weight:700;font-size:16px;
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 18px;border-radius:12px;font-weight:600;font-size:16px;
   background:var(--accent);color:var(--on-accent)}
-.btn:active{filter:brightness(.9)}
-.btn.sec{background:var(--orange-l);color:var(--orange)}
-.btn.ghost{background:transparent;color:var(--orange);border:1.5px solid var(--line2)}
+.btn:active{filter:brightness(.88)}
+.btn.sec{background:var(--surface2);color:var(--text)}
+.btn.sec svg{color:var(--orange)}
+/* Nebensächliche Knöpfe: nur orange Schrift, kein Rahmen */
+.btn.ghost{background:transparent;color:var(--orange);padding-left:2px;padding-right:2px;font-weight:500}
+.btn.ghost:active{filter:none;opacity:.6}
+.row .btn.ghost+.btn{margin-left:14px}
 .btn.danger{background:var(--red);color:#140a03}
-.btn.dangerghost{background:transparent;color:var(--red);border:1.5px solid var(--red)}
+.btn.dangerghost{background:transparent;color:var(--red);font-weight:500}
 .btn.yellow{background:var(--yellow);color:#140a03}
 .btn.full{width:100%}
-.btn.sm{min-height:44px;padding:6px 14px;font-size:15px;border-radius:12px}
-.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface2);color:var(--muted)}
-.chip.y{background:var(--yellow-l);color:var(--yellow);border:1px solid var(--win-line)}
-.inp{width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line2);border-radius:12px;background:var(--bg);color:var(--text);min-height:46px;-webkit-appearance:none;appearance:none}
-.inp:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-l)}
+.btn.sm{min-height:44px;padding:6px 14px;font-size:15px;border-radius:10px}
+.btn.ghost.sm,.btn.dangerghost.sm{padding:6px 2px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--surface2);color:var(--muted)}
+.chip.y{background:var(--yellow-l);color:var(--yellow)}
+.inp{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--text);min-height:48px;-webkit-appearance:none;appearance:none}
+.inp:focus{border-color:var(--orange)}
+.inp:focus-visible{outline:none}
 .inp::placeholder,textarea::placeholder{color:var(--faint);opacity:1}
 textarea.inp{resize:none;line-height:1.45;display:block}
-label.lbl,span.lbl{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:12px 0 5px}
-.seg{display:flex;background:var(--surface2);border-radius:13px;padding:3px;gap:3px}
-.seg button{flex:1;min-height:44px;border-radius:10px;font-size:14.5px;font-weight:600;color:var(--muted);padding:4px 6px}
-.seg button.on{background:var(--bg);color:var(--orange)}
+label.lbl,span.lbl{display:block;font-size:13px;font-weight:500;color:var(--muted);margin:14px 0 6px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:3px;border:1px solid var(--line)}
+.seg button{flex:1;min-height:44px;border-radius:8px;font-size:14.5px;font-weight:500;color:var(--muted);padding:4px 6px}
+.seg button.on{background:var(--surface2);color:var(--orange);font-weight:600}
 .seg.meals{display:grid;grid-template-columns:repeat(5,1fr)}
 .seg.meals button{font-size:17px;font-variant-numeric:tabular-nums}
 .list{margin:0;padding:0;list-style:none}
-.li{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 4px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.li{display:flex;align-items:center;gap:14px;min-height:54px;padding:8px 2px;border-bottom:1px solid var(--line);width:100%;text-align:left}
 .li:last-child{border-bottom:0}
 .li:active{background:var(--surface2)}
 .li .chev{color:var(--faint);margin-left:auto;font-size:22px}
-.hint{background:var(--bg);border:1px dashed var(--line2);border-radius:14px;padding:12px 14px;color:var(--muted);font-size:15px}
-.banner{display:flex;align-items:center;gap:10px;background:var(--orange-l);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:15px}
-.empty{color:var(--muted);text-align:center;padding:18px 6px;font-size:15px}
-.xbtn{width:44px;height:44px;flex:none;border-radius:12px;color:var(--faint);display:flex;align-items:center;justify-content:center;font-size:22px}
+.hint{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:15px}
+/* Hinweis mit orangem Punkt – wie die Signal-Taste auf einem Braun-Gerät */
+.banner{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:15px}
+.banner::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange);flex:none}
+.empty{color:var(--muted);text-align:center;padding:20px 6px;font-size:15px}
+.xbtn{width:44px;height:44px;flex:none;border-radius:10px;color:var(--faint);display:flex;align-items:center;justify-content:center;font-size:22px}
 .xbtn:active{background:var(--red-l);color:var(--red)}
-.xbtn svg{width:20px;height:20px}
+.xbtn svg{width:18px;height:18px}
 
-/* ---------- Tag ---------- */
-.bigtext{min-height:320px;font-size:17px!important;line-height:1.5!important}
+/* ---------- Tag: Schreiben wie auf einem leeren Blatt ---------- */
+.inp.bigtext{min-height:320px;font-size:17px;line-height:1.55;border:0;background:transparent;padding:0;border-radius:0}
+.inp.bigtext:focus{border:0}
 
 /* ---------- Sheets ---------- */
 #sheet{position:fixed;inset:0;z-index:60;display:none}
 #sheet.open{display:block}
-.ov{position:absolute;inset:0;background:rgba(0,0,0,.65)}
-.panel{position:absolute;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;background:var(--surface);border-top:1px solid var(--line2);border-radius:22px 22px 0 0;
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.7)}
+.panel{position:absolute;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;background:var(--panel);border-radius:16px 16px 0 0;
   max-height:calc(100% - var(--safe-t) - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:8px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 20px) calc(var(--safe-l) + 16px)}
-.grab{width:42px;height:5px;border-radius:3px;background:var(--line2);margin:4px auto 6px}
-.sheethead{display:flex;align-items:center;gap:8px;position:sticky;top:-8px;background:var(--surface);padding:6px 0 8px;z-index:2}
-.sheethead h2{margin:0;flex:1}
-.closebtn{min-width:44px;height:44px;border-radius:12px;color:var(--orange);font-weight:650}
+.panel .inp{background:var(--bg)}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--line2);margin:4px auto 6px}
+.sheethead{display:flex;align-items:center;gap:8px;position:sticky;top:-8px;background:var(--panel);padding:6px 0 10px;z-index:2}
+.sheethead h2{margin:0;flex:1;font-size:19px;font-weight:650;text-transform:none;letter-spacing:-.2px;color:var(--text)}
+.closebtn{min-width:44px;height:44px;border-radius:10px;color:var(--orange);font-weight:500}
 @media (prefers-reduced-motion: no-preference){
-  #sheet.open .panel{animation:up .22s ease-out}
+  #sheet.open .panel{animation:up .22s cubic-bezier(.2,.8,.2,1)}
   #sheet.open .ov{animation:fade .2s ease-out}
   @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
   @keyframes fade{from{opacity:0}to{opacity:1}}
 }
 #toast{position:fixed;left:16px;right:16px;bottom:calc(76px + var(--safe-b));z-index:70;max-width:560px;margin:0 auto;display:none;
-  background:#fbeee2;color:#2b1a0f;border-radius:14px;padding:6px 6px 6px 16px;align-items:center;gap:8px;font-size:15px}
+  background:#f3f0ea;color:#1a1816;border-radius:12px;padding:6px 6px 6px 16px;align-items:center;gap:8px;font-size:15px}
 #toast.show{display:flex}
-#toast button{min-height:44px;padding:0 14px;color:#c2410c;font-weight:700;border-radius:10px}
+#toast button{min-height:44px;padding:0 14px;color:#c2410c;font-weight:600;border-radius:8px}
 
 /* ---------- Kalender ---------- */
 .cal{margin-top:8px}
 .calhead{display:flex;align-items:center;justify-content:space-between}
-.calhead b{font-size:17px}
+.calhead b{font-size:16px;font-weight:600}
 .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
-.calgrid .wd{font-size:12px;color:var(--muted);text-align:center;padding:4px 0;font-weight:600}
-.calgrid button{height:44px;border-radius:12px;font-size:16px;font-weight:600;position:relative;font-variant-numeric:tabular-nums}
-.calgrid button.has::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--orange)}
-.calgrid button.today{box-shadow:inset 0 0 0 2px var(--orange)}
+.calgrid .wd{font-size:11px;color:var(--faint);text-align:center;padding:4px 0;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.calgrid button{height:44px;border-radius:10px;font-size:16px;font-weight:500;position:relative;font-variant-numeric:tabular-nums}
+.calgrid button.has::after{content:"";position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--orange)}
+.calgrid button.today{box-shadow:inset 0 0 0 1.5px var(--orange)}
 .calgrid button.sel{background:var(--accent);color:var(--on-accent)}
 .calgrid button.sel::after{background:var(--on-accent)}
 
 /* ---------- Rückblick ---------- */
 .tl{margin:0;padding:0;list-style:none}
-.tlrow{display:block;width:100%;text-align:left;padding:12px 6px;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 78px}
+.tlrow{display:block;width:100%;text-align:left;padding:12px 2px;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 78px}
 .tlrow:active{background:var(--surface2)}
 .tlrow .t{display:flex;align-items:baseline;gap:8px}
-.tlrow .t b{font-size:17px}
-.tlrow .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
-.tlrow .prev{margin-top:5px;font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tlrow.emptyday{opacity:.42;padding:7px 6px;contain-intrinsic-size:auto 40px}
-.tlrow.emptyday .t b{font-size:15px;font-weight:600}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
-.stat b{display:block;font-size:24px;font-weight:800;line-height:1.15}
-.stat span{font-size:12.5px;color:var(--muted)}
+.tlrow .t b{font-size:16px;font-weight:600}
+.tlrow .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tlrow .prev{margin-top:5px;font-size:15px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tlrow.emptyday{opacity:.4;padding:7px 2px;contain-intrinsic-size:auto 40px}
+.tlrow.emptyday .t b{font-size:15px;font-weight:500}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--surface);border-radius:14px;padding:12px 10px;text-align:center}
+.stat b{display:block;font-size:30px;font-weight:300;line-height:1.15;letter-spacing:-.5px}
+.stat span{font-size:12px;color:var(--muted)}
 .chart{width:100%;height:auto;display:block}
-.chart text{fill:var(--muted);font-size:11px;font-family:inherit}
+.chart text{fill:var(--faint);font-size:11px;font-family:inherit}
 .chart .grid{stroke:var(--line);stroke-width:1}
 
 /* ---------- Mehr ---------- */
-.menu .li{font-size:17px;font-weight:600}
-.menu .ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--orange-l);color:var(--orange);flex:none}
+.menu .li{font-size:17px;font-weight:500}
+.menu .ic{width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--orange);flex:none}
 .menu .ic svg{width:22px;height:22px}
-.menu .ic.y{background:var(--yellow-l);color:var(--yellow)}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.menu .ic.y{color:var(--orange)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 button.kv{min-height:44px;align-items:center;text-align:left}
 .kv:last-child{border-bottom:0}
-.kv span:last-child{font-weight:650;text-align:right}
+.kv span:first-child{color:var(--muted)}
+.kv span:last-child{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 
 /* ---------- Essen ---------- */
 .kpi{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.kpi b{font-size:32px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
-.pbar{height:10px;border-radius:6px;background:var(--surface2);overflow:hidden;margin:8px 0 6px}
-.pbar i{display:block;height:100%;background:var(--orange);border-radius:6px}
+.kpi b{font-size:44px;font-weight:300;letter-spacing:-1px;line-height:1.05}
+.pbar{height:4px;border-radius:2px;background:var(--surface2);overflow:hidden;margin:12px 0 8px}
+.pbar i{display:block;height:100%;background:var(--orange);border-radius:2px}
 .pbar.y i{background:var(--yellow)}
-.pbar.thin{height:6px;margin:4px 0 0}
-.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.macro{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
-.macro b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.pbar.thin{height:3px;margin:6px 0 0}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.macro{background:var(--surface2);border-radius:12px;padding:10px 4px;text-align:center}
+.macro b{display:block;font-size:20px;font-weight:400;font-variant-numeric:tabular-nums}
 .macro span{display:block;font-size:12px;color:var(--muted);line-height:1.3}
-.mealhead{display:flex;align-items:center;gap:6px;min-height:44px}
+.mealhead{display:flex;align-items:center;gap:6px;min-height:44px;margin-top:-8px}
 .mealhead h2{margin:0;flex:1}
-.entry,.res{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:54px;padding:6px 2px;border-top:1px solid var(--line)}
+.entry,.res{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:54px;padding:6px 0;border-top:1px solid var(--line)}
 .res{border-top:0;border-bottom:1px solid var(--line)}
 .entry:active,.res:active{background:var(--surface2)}
 .en{flex:1;min-width:0}
-.en b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.en b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .en .tiny{display:block}
-.kc{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kc{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
 .star{color:var(--yellow);font-size:18px}
 .selwrap{position:relative;flex:1;min-width:0;display:block}
 .selwrap select{width:100%;padding-right:32px;text-overflow:ellipsis}
 .selwrap::after{content:"▾";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--orange);pointer-events:none}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
 .toolbar .btn svg{width:20px;height:20px}
-.nut{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.nut{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .nut .row{justify-content:space-between}
-.nut .v{font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nut .v{font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid2>label{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
-.actlist button{display:block;width:100%;text-align:left;padding:10px 12px;border:1.5px solid var(--line2);border-radius:12px;margin:6px 0;min-height:48px}
-.actlist button.on{border-color:var(--orange);background:var(--orange-l)}
+.actlist button{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;margin:6px 0;min-height:48px}
+.actlist button.on{border-color:var(--orange)}
 .steps-guide li{margin:6px 0}
+
+/* ---------- Kopf, großes Plus, Gewicht, Gemini ---------- */
+.brand{font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:13px 0 9px}
+.daytitle.date{font-size:clamp(16px,5vw,21px);letter-spacing:-.3px;padding:4px 6px}
+.tab.plusbtn{color:var(--on-accent)}
+.plusbtn .pc{width:58px;height:58px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;margin-top:-20px;box-shadow:0 0 0 5px #000}
+.plusbtn .pc svg{width:28px;height:28px}
+.plusbtn:active .pc{filter:brightness(.88)}
+.gembtn svg{width:20px;height:20px}
+.wrow{display:flex;align-items:center;gap:10px}
+.wrow .inp{width:104px;flex:none;text-align:right}
+.tdchk.sel::before{background:var(--orange);box-shadow:none}
+.tdchk.sel svg{opacity:1}
+
+/* ---------- To-do ---------- */
+.tdcount{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.tdcount i{width:8px;height:8px;border-radius:50%;background:var(--yellow)}
+.tdadd{display:flex;gap:8px;align-items:center}
+.tdplus{width:48px;height:48px;flex:none;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center}
+.tdplus svg{width:22px;height:22px}
+.tdplus:active{filter:brightness(.88)}
+.td{display:flex;align-items:center;gap:6px;min-height:56px;border-top:1px solid var(--line)}
+#tdList .td:first-child{margin-top:12px}
+.tdchk{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;margin-left:-8px}
+.tdchk::before{content:"";width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line2);transition:background .2s,box-shadow .2s}
+.tdchk svg{position:absolute;width:16px;height:16px;color:var(--on-accent);opacity:0}
+.tdchk{position:relative}
+.td.ok .tdchk::before,.tdchk.on::before{background:var(--orange);box-shadow:none}
+.td.ok .tdchk svg,.tdchk.on svg{opacity:1}
+.tdchk.on::before{background:var(--surface2);box-shadow:inset 0 0 0 1.5px var(--yellow)}
+.tdchk.on svg{color:var(--yellow)}
+.tdtxt{flex:1;min-width:0;text-align:left;padding:12px 0;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.td.ok .tdtxt{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--faint)}
+.td.done .tdtxt{color:var(--muted)}
+.td.done .tdtxt .tiny{display:block;color:var(--faint);margin-top:2px}
+.tdhead{width:100%;text-align:left;margin:-8px 0 -8px}
+.tdhead .chev{color:var(--faint);font-size:15px}
+@media (prefers-reduced-motion: no-preference){
+  .td.ok .tdchk::before{animation:tdpop .35s cubic-bezier(.2,.8,.2,1)}
+  .td.ok{animation:tdout .35s ease-in .3s forwards}
+  @keyframes tdpop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+  @keyframes tdout{to{opacity:0;transform:translateX(12px)}}
+}
 </style>
 </head>
 <body>
@@ -353,16 +409,18 @@ const Core = (() => {
      ===================================================================== -->
 <script>
 'use strict';
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '2.1.0';
+const APP_NAME = 'Atatürk';
 const C = Core;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const clone = o => JSON.parse(JSON.stringify(o));
-const pl = (n, one, many) => `${C.fmtNum(n)} ${n === 1 ? one : many}`; // 1 Tag / 2 Tage
+const pl = (n, one, many) => `${C.fmtNum(n)} ${n === 1 ? one : many}`; // 1 Eintrag / 2 Einträge
 
-/* ---------------- Speicher: IndexedDB, localStorage als Reserve ---------------- */
+/* ---------------- Speicher: IndexedDB, localStorage als Reserve ----------------
+   Der Speicher heißt weiter „logbuch“ – so bleiben alle bisherigen Einträge erhalten. */
 const DB = {
   idb: null, mem: {}, dirty: new Set(), timer: null, LS: 'lb:',
   open() {
@@ -443,13 +501,8 @@ const DB = {
 };
 
 /* ---------------- Zustand ---------------- */
-const S = {
-  settings: null, days: {},
-  tab: 'diary', page: null, pageArg: null, date: null,
-  sheet: null, edit: null, cal: null, review: { q: '' }
-};
+const S = { settings: null, days: {}, todos: [], tab: 'food', page: null, pageArg: null, date: null, sheet: null, cal: null };
 function today() { return C.localISO(); }
-function start() { return S.settings.startDate; }
 function getDay(iso) { return S.days[iso] || C.emptyDay(); }
 function dayMut(iso) {
   if (!S.days[iso]) S.days[iso] = C.emptyDay();
@@ -464,17 +517,12 @@ function saveDay(iso) {
 }
 function saveSettings() { DB.set('settings', S.settings); }
 function loadState() {
-  S.settings = DB.get('settings') || null;
-  if (!S.settings || !C.isISO(S.settings.startDate)) {
-    S.settings = Object.assign({ startDate: today(), created: Date.now(), lastBackup: null, backupSnooze: null }, S.settings || {});
-    if (!C.isISO(S.settings.startDate)) S.settings.startDate = today();
-    saveSettings();
-  }
+  const stored = DB.get('settings');
+  S.settings = Object.assign({ created: Date.now(), lastBackup: null, backupSnooze: null }, stored || {});
+  if (!stored) saveSettings();
   S.days = {};
-  for (const k of DB.keys()) if (k.startsWith('d:')) S.days[k.slice(2)] = DB.get(k);
-  // Alte Trainings-Einträge einmalig nach „Heute“ übernehmen (die Übungsliste selbst bleibt im Speicher und im Backup)
-  const exs = DB.get('exercises') || [];
-  for (const iso in S.days) if (C.migrateDay(S.days[iso], id => exs.find(e => e.id === id))) saveDay(iso);
+  for (const k of DB.keys()) if (k.startsWith('d:') && C.isISO(k.slice(2)) && DB.get(k)) S.days[k.slice(2)] = DB.get(k);
+  S.todos = DB.get('todos') || [];
   if (typeof loadFoodState === 'function') loadFoodState();
 }
 function entryDays() { return Object.keys(S.days).filter(k => C.dayHasEntry(S.days[k])); }
@@ -483,18 +531,18 @@ function entryDays() { return Object.keys(S.days).filter(k => C.dayHasEntry(S.da
 const I = {
   left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
-  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 12h5"/></svg>',
   food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v8a3 3 0 0 0 3 3v9M4 2v6a3 3 0 0 0 3 3M10 2v6"/><path d="M17 22V2c-2.5 1.5-4 4.5-4 8 0 2 1 3 4 3"/></svg>',
   more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>',
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
   scale: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20l1.7-11h10.6L19 20z"/><path d="M9.3 9a2.7 2.7 0 1 1 5.4 0"/></svg>',
   pot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h20M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/></svg>',
-  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>',
-  steps: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM5 16h4v2a2 2 0 0 1-4 0zM17 7c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM15 20h4"/></svg>'
+  todo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16.2 9.8"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  gem: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.5 4.8 2.7 7 7.5 7.5-4.8.5-7 2.7-7.5 7.5-.5-4.8-2.7-7-7.5-7.5 4.8-.5 7-2.7 7.5-7.5zM19 15.5c.25 2.1 1.15 3 3.25 3.25-2.1.25-3 1.15-3.25 3.25-.25-2.1-1.15-3-3.25-3.25 2.1-.25 3-1.15 3.25-3.25z"/></svg>'
 };
 
 /* ---------------- Kleinkram: Toast, Sheet, Bestätigen ---------------- */
@@ -518,7 +566,7 @@ function drawSheet(first) {
   $('.panel', el).scrollTop = top;
   $$('textarea.auto', el).forEach(autosize);
 }
-function closeSheet() { S.sheet = null; S.edit = null; drawSheet(); }
+function closeSheet() { S.sheet = null; drawSheet(); }
 function sheetHead(title, closeLabel = 'Fertig') {
   return `<div class="sheethead"><h2>${title}</h2>${closeLabel ? `<button class="closebtn" data-act="closeSheet">${closeLabel}</button>` : ''}</div>`;
 }
@@ -533,164 +581,109 @@ function confirmBox({ title, text, ok = 'OK', danger = false, cancel = 'Abbreche
 }
 function autosize(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
 
-/* ---------------- Kopf & Tabs ---------------- */
+/* ---------------- Kopf & Leiste unten ---------------- */
+// Unter dem Datum: „Heute“, „Gestern“, „Vorgestern“, sonst „vor 5 Tagen“
+function relDay(iso) {
+  const n = C.diffDays(iso, today());
+  return n === 0 ? 'Heute' : n === 1 ? 'Gestern' : n === 2 ? 'Vorgestern' : `vor ${C.fmtNum(n)} Tagen`;
+}
 function renderHead() {
-  const t = today(), d = S.date, n = C.dayNumber(start(), d);
-  const canPrev = d > start(), canNext = d < t;
+  // Nur das Essen gehört zu einem Datum – die anderen Seiten zeigen bloß den Namen der App
+  if (S.tab !== 'food') { $('#head').innerHTML = `<div class="dayrow"><div class="daymid"><div class="brand">${h(APP_NAME)}</div></div></div>`; return; }
+  const t = today(), d = S.date;
   $('#head').innerHTML = `<div class="dayrow">
-    <button class="navbtn" data-act="prevDay" aria-label="Vorheriger Tag" ${canPrev ? '' : 'disabled'}>${I.left}</button>
+    <button class="navbtn" data-act="prevDay" aria-label="Vorheriger Tag">${I.left}</button>
     <div class="daymid">
-      <button class="daytitle num" data-act="jump" aria-label="Zu Tag oder Datum springen">Tag ${C.fmtNum(n)}</button>
-      <div class="daydate">${h(C.fmtLong(d))}</div>
-      ${d !== t ? `<button class="todaypill" data-act="today">Heute · Tag ${C.fmtNum(C.dayNumber(start(), t))}</button>` : ''}
+      <button class="daytitle date" data-act="jump" aria-label="Datum wählen">${h(C.fmtLong(d).replace(/ \d{4}$/, ''))}</button>
+      <div class="daydate">${h(relDay(d))}</div>
+      ${d !== t ? '<button class="todaypill" data-act="today">Zu heute</button>' : ''}
     </div>
-    <button class="navbtn" data-act="nextDay" aria-label="Nächster Tag" ${canNext ? '' : 'disabled'}>${I.right}</button></div>`;
+    <button class="navbtn" data-act="nextDay" aria-label="Nächster Tag" ${d < t ? '' : 'disabled'}>${I.right}</button></div>`;
 }
 function renderTabs() {
-  const tabs = [['diary', 'Tagebuch', I.book], ['food', 'Essen', I.food], ['more', 'Mehr', I.more]];
-  $('#tabs').innerHTML = tabs.map(([k, l, ic]) => `<button class="tab ${S.tab === k ? 'on' : ''}" data-act="tab" data-t="${k}" aria-label="${l}">${ic}<span>${l}</span></button>`).join('');
+  const tab = (k, l, ic) => `<button class="tab ${S.tab === k ? 'on' : ''}" data-act="tab" data-t="${k}" aria-label="${l}">${ic}<span>${l}</span></button>`;
+  $('#tabs').innerHTML = tab('food', 'Essen', I.food) + tab('todo', 'To-do', I.todo)
+    + `<button class="tab plusbtn" data-act="plus" aria-label="Essen eintragen"><span class="pc">${I.plus}</span></button>`
+    + tab('weight', 'Gewicht', I.scale) + tab('more', 'Mehr', I.more);
 }
 function render() {
   renderHead(); renderTabs();
   const v = $('#view');
-  if (S.tab === 'diary') v.innerHTML = renderDiary();
-  else if (S.tab === 'food') v.innerHTML = typeof renderFood === 'function' ? renderFood() : '<div class="card"><h2>Essen</h2><p class="muted">Kommt in Etappe 2.</p></div>';
+  if (S.tab === 'food') v.innerHTML = renderFood();
+  else if (S.tab === 'todo') v.innerHTML = renderTodo();
+  else if (S.tab === 'weight') v.innerHTML = renderWeight();
   else v.innerHTML = S.page ? renderPage() : renderMore();
   $$('textarea.auto', v).forEach(autosize);
-  if (typeof afterRender === 'function') afterRender();
 }
 function setDate(iso) {
-  const t = today();
-  if (iso > t) iso = t; if (iso < start()) iso = start();
+  if (iso > today()) iso = today();
   S.date = iso; render(); window.scrollTo(0, 0);
-}
-
-/* ---------------- Tagebuch: nur „Heute“ ---------------- */
-function renderDiary() {
-  const iso = S.date, day = getDay(iso);
-  let out = backupBanner();
-  out += `<section class="card"><h2>Heute:</h2>
-    <textarea class="inp auto bigtext" data-in="heute" rows="10" placeholder="Was ist heute passiert? Schreib einfach – oder tipp auf das Mikrofon der Tastatur und sprich." autocapitalize="sentences" autocorrect="on" spellcheck="true">${h(day.heute)}</textarea></section>`;
-  out += `<p class="tiny muted center" style="margin:4px 0 0">Speichert automatisch.</p>`;
-  return out;
 }
 
 /* ---------------- Mehr ---------------- */
 function renderMore() {
   const items = [
-    ['review', 'Rückblick', I.back, 'y', 'Alle Tage, Suche'],
-    ...(typeof foodMenuItems === 'function' ? foodMenuItems() : []),
-    ['backup', 'Backup', I.save, '', backupStatusText()],
-    ['settings', 'Einstellungen', I.gear, '', 'Tag 1, Daten'],
-    ['about', 'Über die App', I.info, '', 'Datenquellen, Version']
+    ['gem', 'Gemini einrichten', I.gem, 'Essen einsprechen'],
+    ['recipes', 'Rezepte & Vorlagen', I.pot, 'Eigene Gerichte, gespeichertes Essen'],
+    ['backup', 'Backup', I.save, backupStatusText()],
+    ['settings', 'Einstellungen', I.gear, 'Speicher, Daten löschen'],
+    ['about', 'Über die App', I.info, 'Datenquellen, Version']
   ];
-  return `<div class="pagehead"><h1>Mehr</h1></div><div class="card menu" style="padding:4px 12px">${items.map(([p, l, ic, c, sub]) =>
-    `<button class="li" data-act="page" data-p="${p}"><span class="ic ${c}">${ic}</span><span class="grow">${l}<div class="tiny muted" style="font-weight:400">${h(sub)}</div></span><span class="chev">›</span></button>`).join('')}</div>`;
+  return `<div class="pagehead"><h1>Mehr</h1></div><div class="card menu" style="padding:4px 12px">${items.map(([p, l, ic, sub]) =>
+    `<button class="li" data-act="page" data-p="${p}"><span class="ic">${ic}</span><span class="grow">${l}<div class="tiny muted" style="font-weight:400">${h(sub)}</div></span><span class="chev">›</span></button>`).join('')}</div>`;
 }
 function pageHead(title, back = 'more') {
   return `<div class="pagehead"><button class="backbtn" data-act="back" data-to="${back}" aria-label="Zurück">${I.left}</button><h1>${title}</h1></div>`;
 }
 const PAGES = {};
 function renderPage() { const f = PAGES[S.page]; return f ? f(S.pageArg) : renderMore(); }
-function go(page, arg) { S.tab = 'more'; S.page = page; S.pageArg = arg; render(); window.scrollTo(0, 0); }
+function go(page, arg) { S.tab = 'more'; S.tabWas = 'more'; S.page = page; S.pageArg = arg; render(); window.scrollTo(0, 0); }
 
-/* Diagramm (SVG, nur warme Farben) */
+/* Diagramm (SVG, nur warme Farben) – jeder Punkt braucht x (Tage) und iso (Datum) */
 function lineChart(pts, opt = {}) {
   const W = 340, H = 170, L = 34, R = 10, T = 12, B = 24;
   if (!pts.length) return '';
   const xs = pts.map(p => p.x), ys = pts.map(p => p.y).concat((opt.extra || []).map(p => p.y));
   let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x0 === x1) { x0 -= 1; x1 += 1; }
-  let y0 = opt.yMin != null ? opt.yMin : Math.min(...ys), y1 = opt.yMax != null ? opt.yMax : Math.max(...ys);
-  if (opt.yMin == null) { const pad = (y1 - y0) * 0.15 || Math.max(1, Math.abs(y1) * 0.1); y0 -= pad; y1 += pad; if (y0 < 0 && Math.min(...ys) >= 0) y0 = 0; }
+  let y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const pad = (y1 - y0) * 0.15 || Math.max(1, Math.abs(y1) * 0.1); y0 -= pad; y1 += pad; if (y0 < 0 && Math.min(...ys) >= 0) y0 = 0;
   const sx = x => L + (x - x0) / (x1 - x0) * (W - L - R), sy = y => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
   let g = '';
   for (let i = 0; i <= 4; i++) { const v = y0 + (y1 - y0) * i / 4, y = sy(v); g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text x="${L - 5}" y="${(y + 4).toFixed(1)}" text-anchor="end">${C.fmtNum(v, (y1 - y0) < 8 ? 1 : 0)}</text>`; }
-  const isoOf = p => p.iso || C.addDays(start(), p.x);
-  g += `<text x="${L}" y="${H - 6}">${h(C.fmtDM(isoOf(pts[0])))}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${h(C.fmtDM(isoOf(pts[pts.length - 1])))}</text>`;
+  g += `<text x="${L}" y="${H - 6}">${h(C.fmtDM(pts[0].iso))}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${h(C.fmtDM(pts[pts.length - 1].iso))}</text>`;
   const path = ps => ps.map((p, i) => `${i ? 'L' : 'M'}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join('');
-  const col = opt.color || 'var(--orange)';
+  const col = 'var(--orange)';
   let lines = '';
   if (pts.length > 1) lines += `<path d="${path(pts)}" fill="none" stroke="${col}" stroke-width="${opt.extra ? 1.5 : 2.5}" stroke-opacity="${opt.extra ? .6 : 1}" stroke-linejoin="round"/>`;
-  if (opt.extra && opt.extra.length > 1) lines += `<path d="${path(opt.extra)}" fill="none" stroke="${opt.extraColor || 'var(--yellow)'}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if (opt.extra && opt.extra.length > 1) lines += `<path d="${path(opt.extra)}" fill="none" stroke="var(--yellow)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
   const dots = pts.length <= 120 ? pts.map(p => `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="${opt.extra ? 2.5 : 3.5}" fill="${col}"/>`).join('') : '';
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf">${g}${lines}${dots}</svg>`;
-}
-
-/* Rückblick */
-PAGES.review = () => {
-  const t = today();
-  const total = C.dayNumber(start(), t);
-  const ed = entryDays().filter(k => k >= start() && k <= t);
-  return `${pageHead('Rückblick')}
-    <div class="stats" style="margin:8px 0 12px"><div class="stat"><b class="num">${C.fmtNum(ed.length)}</b><span>von ${pl(total, 'Tag', 'Tagen')} eingetragen</span></div>
-      <div class="stat"><b class="num">${C.fmtNum(foodDaysInMonth(t))}</b><span>Tage mit Essen im ${h(C.monthName(+t.slice(5, 7)))}</span></div></div>
-    <input type="search" class="inp" id="revSearch" data-in="revQ" value="${h(S.review.q)}" placeholder="Suchen in Heute und Essen …" enterkeyhint="search">
-    <div id="revBody" style="margin-top:6px">${reviewBody()}</div>`;
-};
-function foodDaysInMonth(iso) { const ym = iso.slice(0, 7); return Object.keys(S.days).filter(k => k.startsWith(ym) && S.days[k].food && S.days[k].food.length).length; }
-function reviewBody() {
-  const q = S.review.q.trim();
-  if (q.length >= 2) return searchResults(q);
-  const t = today(); let out = '<div class="tl">'; let d = t;
-  while (d >= start()) {
-    const day = S.days[d]; const n = C.dayNumber(start(), d);
-    if (day && C.dayHasEntry(day)) {
-      const chips = [];
-      if (day.food && day.food.length) chips.push(`<span class="chip y">Essen</span>`);
-      if (day.weight != null) chips.push(`<span class="chip">${C.fmtNum(day.weight, 1)} kg</span>`);
-      const prev = (day.heute || '').trim();
-      out += `<button class="tlrow" data-act="openDay" data-d="${d}"><div class="t"><b>Tag ${C.fmtNum(n)}</b><span class="small muted">${h(C.fmtShort(d))}</span></div>
-        ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}${prev ? `<div class="prev">${h(prev)}</div>` : ''}</button>`;
-    } else out += `<button class="tlrow emptyday" data-act="openDay" data-d="${d}"><div class="t"><b>Tag ${C.fmtNum(n)}</b><span class="small muted">${h(C.fmtShort(d))} · kein Eintrag</span></div></button>`;
-    d = C.addDays(d, -1);
-  }
-  return out + '</div>';
 }
 function hl(text, q) {
   const m = C.findAll(text, q); if (!m.length) return h(text);
   let o = '', p = 0; for (const [a, b] of m) { o += h(text.slice(p, a)) + '<mark>' + h(text.slice(a, b)) + '</mark>'; p = b; }
   return o + h(text.slice(p));
 }
-function snippet(text, q) {
-  const m = C.findAll(text, q); if (!m.length) return null;
-  const a = Math.max(0, m[0][0] - 50), b = Math.min(text.length, m[0][1] + 90);
-  return (a > 0 ? '… ' : '') + hl(text.slice(a, b), q) + (b < text.length ? ' …' : '');
-}
-function searchResults(q) {
-  const out = []; let n = 0;
-  for (const k of Object.keys(S.days).sort().reverse()) {
-    const d = S.days[k]; const hits = [];
-    const a = snippet(d.heute || '', q); if (a) hits.push(`<div class="small"><span class="chip">Heute</span> ${a}</div>`);
-    if (typeof foodSearchHits === 'function') hits.push(...foodSearchHits(d, q));
-    if (hits.length) { n += hits.length; out.push(`<button class="tlrow" data-act="openDay" data-d="${k}"><div class="t"><b>Tag ${C.fmtNum(C.dayNumber(start(), k))}</b><span class="small muted">${h(C.fmtShort(k))}</span></div><div style="margin-top:6px;display:grid;gap:6px">${hits.join('')}</div></button>`); }
-  }
-  if (!out.length) return `<div class="empty">Nichts gefunden für „${h(q)}“.</div>`;
-  return `<p class="small muted">${n} Treffer</p><div class="tl">${out.join('')}</div>`;
-}
 
-/* Sprung-Dialog & Kalender */
+/* Datum wählen (Kalender) – keine Tage in der Zukunft */
 function jumpSheet() {
-  const t = today(), total = C.dayNumber(start(), t);
-  return `${sheetHead('Springe zu …')}
-    <label class="lbl" style="margin-top:0">Tag-Nummer (1 bis ${C.fmtNum(total)})</label>
-    <div class="row"><input class="inp num" id="jumpN" inputmode="numeric" placeholder="z. B. 17" enterkeyhint="go"><button class="btn" data-act="jumpGo">Los</button></div>
-    <label class="lbl">Oder Datum wählen</label>${calHtml()}
-    <p class="tiny muted" style="margin:10px 0 0">Tag 1 war ${h(C.fmtLong(start()))}. Eingetragen an ${C.fmtNum(entryDays().length)} von ${pl(total, 'Tag', 'Tagen')}.</p>`;
+  return `${sheetHead('Datum wählen')}${calHtml()}<p class="tiny muted" style="margin:10px 0 0">Ein Punkt = an diesem Tag ist etwas eingetragen.</p>`;
 }
 function calHtml() {
-  const c = S.cal; const t = today();
-  const first = C.iso(c.y, c.m, 1); const wd = (C.weekday(first) + 6) % 7; // Montag = 0
+  const c = S.cal, t = today();
+  const first = C.iso(c.y, c.m, 1), wd = (C.weekday(first) + 6) % 7; // Montag = 0
   const dim = new Date(Date.UTC(c.y, c.m, 0)).getUTCDate();
+  const nextFirst = c.m === 12 ? C.iso(c.y + 1, 1, 1) : C.iso(c.y, c.m + 1, 1);
   let cells = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(x => `<div class="wd">${x}</div>`).join('');
   for (let i = 0; i < wd; i++) cells += '<div></div>';
   for (let d = 1; d <= dim; d++) {
-    const iso = C.iso(c.y, c.m, d);
-    const dis = c.mode === 'start' ? iso > t : (iso < start() || iso > t);
-    const cls = [S.days[iso] && C.dayHasEntry(S.days[iso]) ? 'has' : '', iso === t ? 'today' : '', iso === c.sel ? 'sel' : ''].join(' ');
-    cells += `<button class="${cls}" data-act="calPick" data-d="${iso}" ${dis ? 'disabled' : ''}>${d}</button>`;
+    const iso = C.iso(c.y, c.m, d), day = S.days[iso];
+    const has = day && ((day.food && day.food.length) || day.weight != null);
+    const cls = [has ? 'has' : '', iso === t ? 'today' : '', iso === c.sel ? 'sel' : ''].join(' ');
+    cells += `<button class="${cls}" data-act="calPick" data-d="${iso}" ${iso > t ? 'disabled' : ''}>${d}</button>`;
   }
   return `<div class="cal"><div class="calhead"><button class="navbtn" data-act="calMove" data-n="-1" aria-label="Voriger Monat">${I.left}</button>
-    <b>${h(C.monthName(c.m))} ${c.y}</b><button class="navbtn" data-act="calMove" data-n="1" aria-label="Nächster Monat">${I.right}</button></div>
+    <b>${h(C.monthName(c.m))} ${c.y}</b><button class="navbtn" data-act="calMove" data-n="1" aria-label="Nächster Monat" ${nextFirst > t ? 'disabled' : ''}>${I.right}</button></div>
     <div class="calgrid">${cells}</div></div>`;
 }
 function openCal(mode, sel) { const [y, m] = sel.split('-').map(Number); S.cal = { y, m, mode, sel }; }
@@ -712,34 +705,42 @@ function backupBanner() {
   return `<div class="banner"><span class="grow">${S.settings.lastBackup ? h(backupStatusText()) + '. Kurz sichern?' : 'Du hast noch kein Backup gemacht. Kurz sichern?'}</span>
     <button class="btn sm" data-act="page" data-p="backup">Backup</button><button class="btn ghost sm" data-act="snooze">Später</button></div>`;
 }
+// Im Backup steht weiter „logbuch“ als Kennung, damit alte und neue Backups zusammenpassen
 function collectBackup() {
-  if (typeof flushFoodPending === 'function') flushFoodPending();
   const data = {}; for (const k of DB.keys()) data[k] = DB.get(k);
   return { app: 'logbuch', format: 1, appVersion: APP_VERSION, exported: new Date().toISOString(), data };
 }
-function backupName() { return `logbuch-backup-${today()}.json`; }
+function backupName() { return `atatuerk-backup-${today()}.json`; }
+// Datei über das Teilen-Menü sichern (iPhone: „In Dateien sichern“), sonst als Download
+async function shareFile(name, text, type, title) {
+  try {
+    const file = new File([text], name, { type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title }); return 'shared'; }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return 'aborted';
+    console.warn(e);
+  }
+  try {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    return 'downloaded';
+  } catch (e) { toast('Speichern fehlgeschlagen: ' + e.message); return 'failed'; }
+}
 async function doBackup(mode) {
   let json;
   try { json = JSON.stringify(collectBackup()); } catch (e) { toast('Backup fehlgeschlagen: ' + e.message); return; }
-  const name = backupName();
-  if (mode !== 'download') {
+  if (mode === 'download') {
     try {
-      const file = new File([json], name, { type: 'application/json' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'Logbuch-Backup' });
-        markBackup(); return;
-      }
-    } catch (e) {
-      if (e && e.name === 'AbortError') { toast('Backup abgebrochen.'); return; }
-      console.warn(e);
-    }
+      const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = backupName(); document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000); markBackup();
+    } catch (e) { toast('Download fehlgeschlagen: ' + e.message); }
+    return;
   }
-  try {
-    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
-    markBackup();
-  } catch (e) { toast('Download fehlgeschlagen: ' + e.message); }
+  const r = await shareFile(backupName(), json, 'application/json', `${APP_NAME}-Backup`);
+  if (r === 'aborted') toast('Backup abgebrochen.');
+  else if (r !== 'failed') markBackup();
 }
 function markBackup() { S.settings.lastBackup = Date.now(); S.settings.backupSnooze = null; saveSettings(); DB.flush(); toast('Backup erstellt.'); render(); }
 PAGES.backup = () => {
@@ -755,13 +756,13 @@ PAGES.backup = () => {
     <p class="tiny muted">Am iPhone öffnet sich das Teilen-Menü: wähle <b>„In Dateien sichern“</b> → iCloud Drive.</p>
     <button class="btn ghost full" data-act="backupDl">Als Datei herunterladen</button></div>
   <div class="card"><h2>Backup laden</h2>
-    <p class="small muted" style="margin-top:0">Stellt alles aus einer Backup-Datei wieder her. Du siehst vorher, was drin ist.</p>
+    <p class="small muted" style="margin-top:0">Stellt alles aus einer Backup-Datei wieder her (auch ältere Backups vom „Logbuch“). Du siehst vorher, was drin ist.</p>
     <button class="btn sec full" data-act="restorePick">Backup-Datei auswählen …</button></div>`;
 };
 async function handleRestoreFile(file) {
   let obj;
   try { obj = JSON.parse(await file.text()); } catch (e) { toast('Die Datei ist kein gültiges Backup.'); return; }
-  if (!obj || obj.app !== 'logbuch' || !obj.data || typeof obj.data !== 'object') { toast('Das ist kein Logbuch-Backup.'); return; }
+  if (!obj || obj.app !== 'logbuch' || !obj.data || typeof obj.data !== 'object') { toast('Das ist kein Backup dieser App.'); return; }
   const s = C.summarize(obj.data);
   const dt = obj.exported ? new Date(obj.exported) : null;
   const ok = await confirmBox({ title: 'Backup laden?', ok: 'Ja, wiederherstellen', danger: true,
@@ -772,44 +773,42 @@ async function handleRestoreFile(file) {
   await DB.clearAll();
   for (const k in obj.data) DB.set(k, obj.data[k]);
   await DB.flush();
-  loadState(); S.date = today(); if (S.date < start()) S.date = start();
+  loadState(); S.date = today();
   render(); toast('Backup geladen.');
 }
 
 /* Einstellungen & Info */
 PAGES.settings = () => `${pageHead('Einstellungen')}
-  <div class="card"><h2>Tag-Zählung</h2>
-    <div class="kv"><span>Tag 1</span><span>${h(C.fmtLong(start()))}</span></div>
-    <div class="kv"><span>Heute</span><span>Tag ${C.fmtNum(C.dayNumber(start(), today()))}</span></div>
-    <div class="kv"><span>Tage mit Einträgen</span><span>${C.fmtNum(entryDays().length)}</span></div>
-    <button class="btn ghost full" style="margin-top:10px" data-act="changeStart">Startdatum ändern</button>
-    <p class="tiny muted">Jeder Kalendertag ab Tag 1 bekommt seine Nummer – auch Tage ohne Eintrag.</p></div>
   <div class="card"><h2>Backup</h2><div class="kv"><span>Letztes Backup</span><span>${h(backupStatusText())}</span></div>
     <button class="btn sec full" style="margin-top:10px" data-act="page" data-p="backup">Zum Backup</button></div>
   <div class="card"><h2>Speicher</h2><div class="kv"><span>Speicherort</span><span>${DB.idb ? 'IndexedDB (dieses Gerät)' : 'localStorage (Reserve)'}</span></div>
+    <div class="kv"><span>Tage mit Einträgen</span><span>${C.fmtNum(entryDays().length)}</span></div>
     <p class="tiny muted">Alles bleibt auf diesem Gerät. Kein Konto, kein Server, kein Tracking.</p>
     <button class="btn dangerghost full" style="margin-top:10px" data-act="wipe">Alle Daten löschen …</button></div>`;
 PAGES.about = () => `${pageHead('Über die App')}
-  <div class="card"><h2>Logbuch</h2><div class="kv"><span>Version</span><span>${APP_VERSION}</span></div>
-    <p class="small">Dein Tagebuch für jeden Tag und dein Essen. Alle Daten bleiben auf deinem Gerät.</p>
+  <div class="card"><h2>${h(APP_NAME)}</h2><div class="kv"><span>Version</span><span>${APP_VERSION}</span></div>
+    <p class="small">Dein Kalorien-Tracker mit To-do-Liste. Alle Daten bleiben auf deinem Gerät.</p>
     ${typeof foodAbout === 'function' ? foodAbout() : ''}</div>`;
 
 /* ---------------- Aktionen ---------------- */
 const A = {
   tab(el) { S.tab = el.dataset.t; if (S.tab === 'more' && S.tabWas === 'more') S.page = null; S.tabWas = S.tab; render(); window.scrollTo(0, 0); },
+  // Großes Plus: Essen eintragen – im Essen-Tab für den angezeigten Tag, von anderswo für heute
+  plus() {
+    if (S.tab !== 'food') { S.tab = 'food'; S.tabWas = 'food'; S.page = null; S.date = today(); render(); window.scrollTo(0, 0); }
+    openSearch();
+  },
   prevDay() { setDate(C.addDays(S.date, -1)); },
   nextDay() { setDate(C.addDays(S.date, 1)); },
   today() { setDate(today()); },
   jump() { openCal('day', S.date); openSheet(jumpSheet); },
-  jumpGo() {
-    const n = Math.round(C.num($('#jumpN').value)); const total = C.dayNumber(start(), today());
-    if (!n || n < 1 || n > total) { toast(`Bitte eine Zahl von 1 bis ${total}.`); return; }
-    closeSheet(); setDate(C.dateOfDay(start(), n));
+  calMove(el) {
+    const c = S.cal; c.m += +el.dataset.n; if (c.m < 1) { c.m = 12; c.y--; } if (c.m > 12) { c.m = 1; c.y++; }
+    if (C.iso(c.y, c.m, 1) > today()) { c.m -= +el.dataset.n; if (c.m < 1) { c.m = 12; c.y--; } if (c.m > 12) { c.m = 1; c.y++; } return; }
+    drawSheet();
   },
-  calMove(el) { const c = S.cal; c.m += +el.dataset.n; if (c.m < 1) { c.m = 12; c.y--; } if (c.m > 12) { c.m = 1; c.y++; } drawSheet(); },
   calPick(el) {
     const d = el.dataset.d;
-    if (S.cal.mode === 'start') { setStart(d); return; }
     if (S.cal.mode === 'copy') { if (typeof copyEntryTo === 'function') copyEntryTo(d); return; }
     closeSheet(); setDate(d);
   },
@@ -819,30 +818,121 @@ const A = {
   undo() { const u = toastUndo; toastUndo = null; $('#toast').classList.remove('show'); if (u) u(); },
   page(el) { go(el.dataset.p, el.dataset.arg); },
   back(el) { if (el.dataset.to === 'more') { S.page = null; S.pageArg = null; render(); } else go(el.dataset.to); window.scrollTo(0, 0); },
-  openDay(el) { closeSheet(); S.tab = 'diary'; S.tabWas = 'diary'; setDate(el.dataset.d); },
   snooze() { S.settings.backupSnooze = Date.now() + C.DAY; saveSettings(); render(); },
   // Backup
   backupShare() { doBackup('share'); },
   backupDl() { doBackup('download'); },
   restorePick() { const f = $('#fileIn'); f.value = ''; f.click(); },
   async wipe() {
-    const ok = await confirmBox({ title: 'Alle Daten löschen?', danger: true, ok: 'Endgültig löschen', text: 'Tagebuch, Essen und Einstellungen werden von diesem Gerät gelöscht. <b>Das lässt sich nicht rückgängig machen.</b> Mach vorher ein Backup!' });
+    const ok = await confirmBox({ title: 'Alle Daten löschen?', danger: true, ok: 'Endgültig löschen', text: 'Essen, Gewicht, To-dos, Rezepte und Einstellungen werden von diesem Gerät gelöscht. <b>Das lässt sich nicht rückgängig machen.</b> Mach vorher ein Backup!' });
     closeSheet(); if (!ok) return;
-    await DB.clearAll(); loadState(); S.date = today(); S.tab = 'diary'; S.page = null; render(); toast('Alle Daten gelöscht.');
-  },
-  changeStart() { openCal('start', start()); openSheet(() => `${sheetHead('Neues Startdatum (Tag 1)')}<p class="small muted" style="margin-top:0">Alle Tage werden ab diesem Datum neu nummeriert.</p>${calHtml()}`); }
+    await DB.clearAll(); loadState(); S.date = today(); S.tab = 'food'; S.tabWas = 'food'; S.page = null; render(); toast('Alle Daten gelöscht.');
+  }
 };
-function setStart(d) {
-  const earliest = Object.keys(S.days).filter(k => C.dayHasEntry(S.days[k])).sort()[0];
-  if (earliest && d > earliest) { toast(`Geht nicht: Es gibt schon Einträge ab ${C.fmtShort(earliest)}.`); return; }
-  S.settings.startDate = d; saveSettings(); closeSheet(); if (S.date < d) S.date = d; render(); toast(`Tag 1 ist jetzt ${C.fmtShort(d)}.`);
-}
 
 /* Eingaben (speichern sofort, ohne neu zu zeichnen) */
-const IN = {
-  heute(el) { const d = dayMut(S.date); d.heute = el.value; saveDay(S.date); autosize(el); },
-  revQ(el) { S.review.q = el.value; const b = $('#revBody'); if (b) b.innerHTML = reviewBody(); }
-};
+const IN = {};
+
+/* ---------------- To-do: eine allgemeine Liste, an keinen Tag gebunden ---------------- */
+// Eintrag: { id, t: Text, c: angelegt (ms), d: geschafft am (ms) oder null }. Geschafftes bleibt in „Geschafft“, bis man es löscht.
+function saveTodos() { DB.set('todos', S.todos); }
+const todoOpen = () => S.todos.filter(x => !x.d);
+const todoDone = () => S.todos.filter(x => x.d).sort((a, b) => b.d - a.d);
+function todoRow(x) {
+  return `<div class="td"><button class="tdchk" data-act="tdCheck" data-id="${x.id}" aria-label="Abhaken: ${h(x.t)}">${I.check}</button>
+    <button class="tdtxt" data-act="tdEdit" data-id="${x.id}">${h(x.t)}</button></div>`;
+}
+function todoListHtml() {
+  const open = todoOpen();
+  if (open.length) return open.map(todoRow).join('');
+  return `<div class="empty">${S.todos.length ? 'Alles geschafft.' : 'Noch nichts auf der Liste.<br>Schreib oben, was ansteht.'}</div>`;
+}
+function renderTodo() {
+  const done = todoDone(), t = today();
+  const doneToday = done.filter(x => C.localISO(new Date(x.d)) === t).length;
+  let out = `<div class="pagehead"><h1>To-do</h1>${doneToday ? `<span class="tdcount"><i></i>${pl(doneToday, 'Sache', 'Sachen')} heute geschafft</span>` : ''}</div>
+    <section class="card"><div class="tdadd"><input class="inp" id="tdIn" data-in="tdNew" value="${h(S.tdNew || '')}" placeholder="Was steht an?" enterkeyhint="done" autocapitalize="sentences" autocomplete="off">
+      <button class="tdplus" data-act="tdAdd" aria-label="Hinzufügen">${I.plus}</button></div>
+      <div id="tdList">${todoListHtml()}</div></section>`;
+  if (done.length) {
+    out += `<section class="card"><button class="mealhead tdhead" data-act="tdShowDone" aria-expanded="${S.tdShowDone ? 'true' : 'false'}"><h2>Geschafft <span class="cnt">${C.fmtNum(done.length)}</span></h2>
+      <span class="chev">${S.tdShowDone ? 'Zuklappen' : 'Anzeigen'}</span></button>`;
+    if (S.tdShowDone) {
+      out += done.map(x => `<div class="td done"><button class="tdchk on" data-act="tdUndo" data-id="${x.id}" aria-label="Zurück auf die Liste: ${h(x.t)}">${I.check}</button>
+          <span class="tdtxt">${h(x.t)}<span class="tiny">${h(C.fmtShort(C.localISO(new Date(x.d))))}</span></span>
+          <button class="xbtn" data-act="tdDel" data-id="${x.id}" aria-label="Endgültig löschen: ${h(x.t)}">${I.x}</button></div>`).join('');
+      out += `<button class="btn dangerghost sm" style="margin-top:6px" data-act="tdClear">Alles Geschaffte löschen …</button>`;
+    }
+    out += '</section>';
+  }
+  return out;
+}
+// Nach dem Abhaken neu zeichnen – aber nicht, während man gerade die nächste Aufgabe tippt
+function todoRefresh() {
+  if (S.tab !== 'todo' || S.sheet) return;
+  const a = document.activeElement;
+  if (a && a.id === 'tdIn') { const l = $('#tdList'); if (l) l.innerHTML = todoListHtml(); }
+  else render();
+}
+function todoEditSheet() {
+  return `${sheetHead('Aufgabe', 'Abbrechen')}
+    <input class="inp" id="tdEditIn" data-in="tdEditT" value="${h(S.tdEdit.t)}" enterkeyhint="done" autocapitalize="sentences" autocomplete="off">
+    <button class="btn full" style="margin-top:14px" data-act="tdSave">Speichern</button>
+    <button class="btn dangerghost full" style="margin-top:4px" data-act="tdEditDel">Löschen (nicht geschafft)</button>`;
+}
+function todoRemove(id, msg) {
+  const i = S.todos.findIndex(y => y.id === id); if (i < 0) return;
+  const [x] = S.todos.splice(i, 1); saveTodos(); render();
+  toast(msg, () => { S.todos.splice(Math.min(i, S.todos.length), 0, x); saveTodos(); render(); });
+}
+Object.assign(A, {
+  tdAdd() {
+    const inp = $('#tdIn'), t = ((inp && inp.value) || '').trim();
+    if (!t) { if (inp) inp.focus(); return; }
+    S.todos.push({ id: uid(), t, c: Date.now(), d: null }); saveTodos();
+    S.tdNew = ''; inp.value = '';
+    const l = $('#tdList'); if (l) l.innerHTML = todoListHtml();
+    inp.focus(); // gleich die nächste Aufgabe tippen
+  },
+  tdCheck(el) {
+    const x = S.todos.find(y => y.id === el.dataset.id); if (!x || x.d) return;
+    x.d = Date.now(); saveTodos();
+    const row = el.closest('.td'); if (row) row.classList.add('ok');
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(todoRefresh, calm ? 0 : 680);
+    toast(todoOpen().length ? 'Geschafft ✓' : 'Alles geschafft. Stark!', () => { x.d = null; saveTodos(); if (S.tab === 'todo') render(); });
+  },
+  tdUndo(el) {
+    const x = S.todos.find(y => y.id === el.dataset.id); if (!x) return;
+    x.d = null; saveTodos(); render(); toast('Wieder auf der Liste.');
+  },
+  tdDel(el) { todoRemove(el.dataset.id, 'Endgültig gelöscht.'); },
+  async tdClear() {
+    const n = todoDone().length;
+    const ok = await confirmBox({ title: 'Geschafftes löschen?', danger: true, ok: 'Löschen',
+      text: `${pl(n, 'geschaffte Sache wird', 'geschaffte Sachen werden')} endgültig gelöscht. Das lässt sich nicht rückgängig machen.` });
+    closeSheet(); if (!ok) return;
+    S.todos = todoOpen(); saveTodos(); render(); toast('Geschafft-Liste geleert.');
+  },
+  tdShowDone() { S.tdShowDone = !S.tdShowDone; render(); },
+  tdEdit(el) {
+    const x = S.todos.find(y => y.id === el.dataset.id); if (!x) return;
+    S.tdEdit = { id: x.id, t: x.t }; openSheet(todoEditSheet);
+    const i = $('#tdEditIn'); if (i) i.focus();
+  },
+  tdSave() {
+    const x = S.todos.find(y => y.id === S.tdEdit.id), t = (S.tdEdit.t || '').trim();
+    if (!t) { toast('Bitte einen Text eingeben – oder „Löschen“ tippen.'); return; }
+    if (x) { x.t = t; saveTodos(); }
+    closeSheet(); render();
+  },
+  tdEditDel() { const id = S.tdEdit.id; closeSheet(); todoRemove(id, 'Aufgabe gelöscht.'); }
+});
+Object.assign(IN, {
+  tdNew(el) { S.tdNew = el.value; },
+  tdEditT(el) { S.tdEdit.t = el.value; }
+});
 
 /* ---------------- Ereignisse ---------------- */
 document.addEventListener('click', e => {
@@ -860,26 +950,26 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   const t = e.target;
-  if (t.id === 'jumpN') { e.preventDefault(); A.jumpGo(); }
-  else if (t.id === 'revSearch') { e.preventDefault(); t.blur(); }
+  if (t.id === 'tdIn') { e.preventDefault(); A.tdAdd(); }
+  else if (t.id === 'tdEditIn') { e.preventDefault(); A.tdSave(); }
   else if (window.FKEY && FKEY[t.id]) { e.preventDefault(); FKEY[t.id](t, e); }
 });
 $('#fileIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) handleRestoreFile(f); });
-// Tastatur offen → Leiste unten ausblenden (mehr Platz zum Diktieren)
+// Tastatur offen → Leiste unten ausblenden
 document.addEventListener('focusin', e => { if (e.target.matches('input:not([type=file]),textarea')) document.body.classList.add('kb'); });
 document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !a.matches('input,textarea')) document.body.classList.remove('kb'); }, 50));
-// Wischen links/rechts = Tag wechseln (nicht in Textfeldern)
+// Im Essen-Tab: wischen links/rechts = Tag wechseln (nicht in Textfeldern)
 (() => {
   let sx = 0, sy = 0, ok = false, t0 = 0;
   const v = $('#view'), hd = $('#head');
   const ts = e => {
-    const t = e.target; ok = !t.closest('input,textarea,[data-noswipe],.seg') && (S.tab !== 'more' || e.currentTarget === hd);
+    ok = S.tab === 'food' && !e.target.closest('input,textarea,[data-noswipe],.seg');
     if (!ok || e.touches.length !== 1) { ok = false; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; t0 = Date.now();
   };
   const te = e => {
     if (!ok) return; ok = false; const t = e.changedTouches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2 && Date.now() - t0 < 700) {
-      if (dx < 0 && S.date < today()) A.nextDay(); else if (dx > 0 && S.date > start()) A.prevDay();
+      if (dx < 0 && S.date < today()) A.nextDay(); else if (dx > 0) A.prevDay();
     }
   };
   for (const el of [v, hd]) { el.addEventListener('touchstart', ts, { passive: true }); el.addEventListener('touchend', te, { passive: true }); }
@@ -899,8 +989,7 @@ window.addEventListener('pagehide', () => DB.flush());
 async function boot() {
   await DB.init();
   loadState();
-  S.date = today(); if (S.date < start()) S.date = start();
-  S.lastToday = today(); S.tabWas = 'diary';
+  S.date = today(); S.lastToday = today(); S.tab = 'food'; S.tabWas = 'food';
   render();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     try {
@@ -919,10 +1008,10 @@ async function boot() {
     } catch (e) { console.warn('SW', e); }
   }
 }
-window.__logbuch = { S, DB, C, render, setDate };
+window.__app = { S, DB, C, render, setDate };
 </script>
 <!-- =====================================================================
-     ETAPPE 2: ESSEN – reine Rechenfunktionen (getestet in tools/test-stage2.js)
+     ESSEN – reine Rechenfunktionen (getestet in tools/test-stage2.js)
      ===================================================================== -->
 <script id="core-food">
 const FoodCore = (() => {
@@ -935,18 +1024,6 @@ const FoodCore = (() => {
   const NRV = { ca: 800, p: 700 };
   const emptyVec = () => new Array(N).fill(null);
 
-  // Mahlzeiten heißen „Essen 1, 2, 3 …“. Ältere Einträge (Frühstück/Mittag/Abend/Snack) → 1/2/3/4
-  const OLD_MEALS = { f: 1, m: 2, a: 3, s: 4 };
-  function mealNo(m) {
-    if (typeof m === 'number' && m >= 1) return Math.floor(m);
-    if (OLD_MEALS[m]) return OLD_MEALS[m];
-    const n = parseInt(m, 10); return n >= 1 ? n : 1;
-  }
-  // Wie viele Mahlzeiten ein Tag zeigt: mindestens 5, sonst die höchste benutzte Nummer; dazugefügte leere höchstens bis 10
-  function mealCount(entries, extra) {
-    let n = 5; for (const e of entries || []) n = Math.max(n, mealNo(e.m));
-    return Math.max(n, Math.min(10, extra || 0));
-  }
   // Summe vieler Einträge [{v (pro 100 g), g, miss?}]. miss[i] = bei mindestens einem Eintrag unbekannt, has[i] = bei mindestens einem bekannt.
   function sum(list) {
     const tot = new Array(N).fill(0), miss = new Array(N).fill(false), has = new Array(N).fill(false);
@@ -958,29 +1035,6 @@ const FoodCore = (() => {
       }
     }
     return { tot, miss, has };
-  }
-  // Grundumsatz nach Mifflin-St Jeor
-  function bmr(p, kg, iso) {
-    if (!p || !p.sex || !p.height || !p.birth || !kg) return null;
-    const age = Number(iso.slice(0, 4)) - p.birth;
-    return 10 * kg + 6.25 * p.height - 5 * age + (p.sex === 'm' ? 5 : -161);
-  }
-  // Tagesverbrauch: mit Schritten = Grundumsatz × 1,2 + Schritte × 0,0006 × kg; sonst Grundumsatz × Aktivitätsfaktor
-  function tdee(p, kg, iso, steps) {
-    const b = bmr(p, kg, iso); if (b == null) return null;
-    if (p.useSteps !== false && steps != null && steps >= 0) return { kcal: b * 1.2 + steps * 0.0006 * kg, how: 'steps', bmr: b };
-    return { kcal: b * (p.act || 1.2), how: 'act', bmr: b };
-  }
-  // Schrittzahl aus Text (Zwischenablage): "8432", "8.432", "8,432", "8432.0", "Schritte: 12 345"
-  function parseSteps(t) {
-    if (t == null) return null;
-    const m = String(t).replace(/[  ]/g, ' ').match(/\d[\d.,' ]*/); if (!m) return null;
-    let s = m[0].trim().replace(/[ ']/g, '').replace(/[.,]+$/, '');
-    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');      // 8.432 / 8.432,0
-    else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');                    // 8,432 / 8,432.0
-    else s = s.replace(',', '.');                                                              // 8432 / 8432,0 / 8432.0
-    const n = Math.round(Number(s));
-    return isFinite(n) && n >= 0 && n < 200000 ? n : null;
   }
   // Gewicht: Wiegungen + gleitender 7-Tage-Schnitt (nur Tage mit Wiegung)
   function weightSeries(days) {
@@ -994,36 +1048,6 @@ const FoodCore = (() => {
   function change30(series, iso) {
     const from = Core.addDays(iso, -29); const w = series.filter(p => p.iso >= from && p.iso <= iso);
     return w.length >= 2 ? { kg: w[w.length - 1].ma - w[0].ma, n: w.length } : null;
-  }
-  // Ø Bilanz der letzten 30 Tage (ohne heute); Tage ohne Essens-Einträge zählen nicht
-  function balance30(iso, startIso, kcalOf, tdeeOf) {
-    let s = 0, n = 0;
-    for (let i = 1; i <= 30; i++) {
-      const d = Core.addDays(iso, -i); if (d < startIso) break;
-      const k = kcalOf(d); if (k == null) continue;
-      const t = tdeeOf(d); if (t == null) continue;
-      s += k - t; n++;
-    }
-    return n ? { avg: s / n, n } : null;
-  }
-  // Open Food Facts → Lebensmittel (Werte pro 100 g bzw. 100 ml, nur was auf der Packung steht)
-  function offToFood(code, p) {
-    const nu = (p && p.nutriments) || {};
-    const num = k => { const x = nu[k]; if (x === '' || x == null) return null; const n = Number(x); return isFinite(n) ? n : null; };
-    let kcal = num('energy-kcal_100g');
-    if (kcal == null) { const kj = num('energy-kj_100g') != null ? num('energy-kj_100g') : num('energy_100g'); if (kj != null) kcal = Math.round(kj / 4.184 * 10) / 10; }
-    let na = num('sodium_100g'); if (na != null) na = na * 1000; else if (num('salt_100g') != null) na = num('salt_100g') / 2.5 * 1000;
-    const v = emptyVec();
-    v[IX.kcal] = kcal; v[IX.fat] = num('fat_100g'); v[IX.sat] = num('saturated-fat_100g'); v[IX.carb] = num('carbohydrates_100g');
-    v[IX.sug] = num('sugars_100g'); v[IX.fib] = num('fiber_100g'); v[IX.prot] = num('proteins_100g'); v[IX.na] = na == null ? null : Math.round(na * 10) / 10;
-    const name = String(p.product_name_de || p.product_name || '').trim() || ('Produkt ' + code);
-    const brand = String(p.brands || '').split(',')[0].trim();
-    const ml = /\d\s*(ml|cl|l)\b/i.test(String(p.quantity || ''));
-    const sq = Number(p.serving_quantity);
-    const f = { id: 'off' + code, n: brand && !name.toLowerCase().includes(brand.toLowerCase()) ? `${name} (${brand})` : name, bc: code, src: 'off', v, p: [] };
-    if (sq > 0) f.p.push(['1 Portion laut Packung', sq]);
-    if (ml) { f.ml = 1; f.d = 1; }
-    return f;
   }
   // Rezept: Nährwerte pro 100 g des fertigen Gerichts (Gesamtgewicht = gekochtes Gewicht, falls angegeben)
   function recipe(items, cooked) {
@@ -1057,52 +1081,124 @@ const FoodCore = (() => {
     out.sort((a, b) => a[0] - b[0] || a[1].n.length - b[1].n.length || a[1].n.localeCompare(b[1].n, 'de'));
     return out.slice(0, max).map(x => x[1]);
   }
-  return { KEYS, IX, N, NRV, emptyVec, mealNo, mealCount, sum, bmr, tdee, parseSteps, weightSeries, weightAt, change30, balance30, offToFood, recipe, search };
+
+  // ---------- Gemini ----------
+  // Zahl aus einem Text von Gemini: „≈ 1.200 g“, „12,5“, „250“, „0,5 kg“
+  function numIn(s) {
+    if (s == null) return null;
+    const str = String(s).replace(/[  ]/g, ' ');
+    const m = str.match(/\d[\d.,]*/); if (!m) return null;
+    let t = m[0].replace(/[.,]+$/, '');
+    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');      // 1.200 / 1.200,5
+    else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, '');                    // 1,200 / 1,200.5
+    else t = t.replace(',', '.');                                                              // 250 / 12,5 / 12.5
+    const n = Number(t);
+    return isFinite(n) ? n : null;
+  }
+  // Antwort von Gemini lesen. Eine Zeile pro Lebensmittel (Text drumherum, Markdown-Tabellen und Codeblöcke sind egal):
+  //   FDC-Nummer | Name | Gramm                                  → Werte aus der USDA-Liste
+  //   ? | Name | Gramm | kcal | Eiweiß | Fett | Kohlenhydrate      → von Gemini geschätzt (für die ganze Menge)
+  function parseGemini(text) {
+    const out = [];
+    for (const raw of String(text || '').split(/\r?\n/)) {
+      if (!raw.includes('|')) continue;
+      const c = raw.split('|').map(s => s.replace(/[`*_]/g, '').trim());
+      if (c.length && c[0] === '') c.shift();
+      if (c.length && c[c.length - 1] === '') c.pop();
+      if (c.length < 3) continue;
+      let g = numIn(c[2]); if (g == null) continue;
+      if (/\bkg\b/i.test(c[2])) g = Math.round(g * 100000) / 100;
+      if (!(g > 0) || g > 20000) continue;
+      const approx = /≈|~|\bca\b|circa|etwa/i.test(c[2]);
+      const name = c[1].slice(0, 120);
+      const id = c[0].replace(/^[-–•>\s]+/, '').replace(/^\d{1,2}[.)]\s+(?=\d)/, '').replace(/^(fdc|nr\.?|id)\s*[:#]?\s*/i, '');
+      if (/^\d{4,7}$/.test(id)) out.push({ id: Number(id), name, g, approx });
+      else if (/^P$/i.test(id)) { // Werte laut Packung, pro 100 g: P | Name | Gramm | kcal | Eiweiß | Fett | Kohlenhydrate
+        const kcal = numIn(c[3]); if (kcal == null) continue;
+        out.push({ id: null, name, g, approx, pack: { kcal, prot: numIn(c[4]), fat: numIn(c[5]), carb: numIn(c[6]) } });
+      } else if (/^\?+$/.test(id)) {
+        const kcal = numIn(c[3]); if (kcal == null) continue; // ohne Kalorien unbrauchbar
+        out.push({ id: null, name, g, approx, est: { kcal, prot: numIn(c[4]), fat: numIn(c[5]), carb: numIn(c[6]) } });
+      }
+    }
+    return out;
+  }
+  // Geschätzte Werte (für die ganze Menge) → pro 100 g, wie bei allen anderen Lebensmitteln
+  function estVec(est, g) {
+    const v = emptyVec(), per = x => x == null || !(g > 0) ? null : x / g * 100;
+    v[IX.kcal] = per(est.kcal); v[IX.prot] = per(est.prot); v[IX.fat] = per(est.fat); v[IX.carb] = per(est.carb);
+    return v;
+  }
+  // Packungswerte (pro 100 g) → Vektor wie bei allen Lebensmitteln
+  function packVec(p) { const v = emptyVec(); v[IX.kcal] = p.kcal; v[IX.prot] = p.prot; v[IX.fat] = p.fat; v[IX.carb] = p.carb; return v; }
+  // Anweisung für Gemini (als „Gem“): Regeln + die ganze Lebensmittel-Liste der App mit FDC-Nummern und Portionen
+  function geminiPrompt(foods, app) {
+    const FENCE = '```';
+    const por = f => {
+      const ps = (f.p || []).slice();
+      ps.sort((a, b) => (/mittel/.test(b[0]) ? 1 : 0) - (/mittel/.test(a[0]) ? 1 : 0));
+      return ps.slice(0, 3).map(([l, g]) => `${l} = ${Math.round(g)} g`);
+    };
+    const list = foods.map(f => { const p = por(f); return `${f.i} ${f.n}${p.length ? ' [' + p.join('; ') + ']' : ''}`; });
+    return [
+      `Du bist mein Assistent für meine Kalorien-App „${app}“. Ich sage dir, meistens per Sprache, was ich gegessen habe.`,
+      'Du antwortest IMMER mit genau einem Codeblock, eine Zeile pro Lebensmittel, in diesem Format:',
+      '',
+      'FDC-Nummer | Name | Gramm',
+      '',
+      'Regeln:',
+      '1. Such jedes Lebensmittel in der LISTE unten und nimm genau dessen FDC-Nummer und Namen. Erfinde nie eine FDC-Nummer, die nicht in der Liste steht.',
+      '2. Steht etwas nicht in der Liste (z. B. Kebab, Pizza vom Lokal, ein Markenprodukt), schätze es und schreib die Zeile so:',
+      '   ? | Name | Gramm | kcal | Eiweiß | Fett | Kohlenhydrate',
+      '   Alle Werte gelten für die ganze Menge, nicht pro 100 g. Nur Zahlen; Eiweiß, Fett und Kohlenhydrate in Gramm.',
+      '3. Gramm ist immer eine Zahl. Nenne ich Stück, Scheiben, Löffel oder einen Teller, rechne in Gramm um: zuerst mit der Portion aus der Liste (in eckigen Klammern), sonst mit einem üblichen Gewicht. Dann schreib ≈ vor die Zahl, z. B. ≈ 905.',
+      '4. Roh oder gekocht: Sage ich roh, ungekocht oder trocken (z. B. „400 g trockener Reis“, „300 g rohes Fleisch“), nimm den Eintrag mit „roh“. Sage ich gekocht oder gebraten, nimm diesen Eintrag. Sage ich nichts dazu und nenne Gramm bei Reis, Nudeln, Getreide, Hülsenfrüchten, Fleisch oder Fisch, nimm „roh“, weil ich vor dem Kochen abwiege. Bei fertigen Portionen ohne Gramm (z. B. „ein Teller Nudeln“) nimm „gekocht“.',
+      '5. Öl, Butter, Zucker und Saucen nur, wenn ich sie nenne.',
+      '6. Frag nicht nach. Wenn etwas unklar ist, triff eine sinnvolle Annahme und schreib sie in einem kurzen Satz unter den Codeblock.',
+      '7. Korrigiere ich etwas, schick den ganzen Codeblock für dieses Essen noch einmal.',
+      '',
+      'Beispiel. Ich sage: „Zwei Eier, 300 Gramm rohe Hühnerbrust und ein Kebab“. Du antwortest:',
+      FENCE,
+      '171287 | Ei, roh | ≈ 88',
+      '171077 | Hühnerbrust, roh | 300',
+      '? | Kebab im Fladenbrot | ≈ 350 | 760 | 38 | 30 | 80',
+      FENCE,
+      '',
+      'LISTE (FDC-Nummer Name [Portionen]):',
+      ...list
+    ].join('\n');
+  }
+  return { KEYS, IX, N, NRV, emptyVec, sum, weightSeries, weightAt, change30, recipe, search, numIn, parseGemini, estVec, packVec, geminiPrompt };
 })();
 </script>
 
 <!-- =====================================================================
-     ETAPPE 2: ESSEN – Oberfläche
+     ESSEN – Oberfläche
      ===================================================================== -->
 <script>
 'use strict';
 const FC = FoodCore, IX = FC.IX;
-const ACT = [[1.2, 'Kaum Bewegung', 'Büro, wenig Gehen'], [1.375, 'Leicht aktiv', '1–3× Sport pro Woche'], [1.55, 'Mäßig aktiv', '3–5× Sport pro Woche'],
-  [1.725, 'Sehr aktiv', '6–7× Sport pro Woche'], [1.9, 'Extrem aktiv', 'körperliche Arbeit und Sport']];
-const F = { db: null, byId: new Map(), loading: null, err: null, my: [], recipes: [], sets: [], favs: [], myPortions: {}, profile: null };
-I.barcode = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="2" d="M4 5v14M8 5v14M14 5v14M20 5v14"/><path stroke-width="1" d="M6 5v14M11 5v14M17 5v14"/></svg>';
+const F = { db: null, byId: new Map(), loading: null, err: null, my: [], recipes: [], sets: [], favs: [], myPortions: {} };
 const fmt0 = v => C.fmtNum(v, 0);
 const fmtQ = v => C.fmtNum(v, v % 1 ? (Math.abs(v * 10 % 1) > 0.001 ? 2 : 1) : 0);
-const signed = v => (v > 0.5 ? '+' : '') + C.fmtNum(Math.round(v), 0);
-const mealName = m => 'Essen ' + m;
-// Mahlzeiten eines Tages: Essen 1 bis 5, plus selbst dazugefügte (nur solange die App offen ist, bis etwas drinsteht)
-const extraMeals = {};
-const mealCountOf = iso => FC.mealCount(getDay(iso).food, extraMeals[iso]);
-// Für neue Einträge ohne Mahlzeit: die zuletzt benutzte Mahlzeit des Tages, sonst Essen 1
-function defaultMeal() { return (getDay(S.date).food || []).reduce((a, e) => Math.max(a, e.m), 0) || 1; }
+const hhmm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 
 function loadFoodState() {
   F.my = DB.get('myfoods') || []; F.recipes = DB.get('recipes') || []; F.sets = DB.get('mealsets') || [];
-  F.favs = DB.get('favs') || []; F.myPortions = DB.get('myportions') || {}; F.profile = DB.get('profile') || null;
-  // Ältere Einträge mit Frühstück/Mittag/Abend/Snack → Essen 1 bis 4
-  for (const iso in S.days) {
-    const d = S.days[iso]; let ch = false;
-    for (const e of d.food || []) { const n = FC.mealNo(e.m); if (e.m !== n) { e.m = n; ch = true; } }
-    if (ch) saveDay(iso);
-  }
+  F.favs = DB.get('favs') || []; F.myPortions = DB.get('myportions') || {};
 }
-const saveMy = () => DB.set('myfoods', F.my), saveRecipes = () => DB.set('recipes', F.recipes), saveSets = () => DB.set('mealsets', F.sets);
-const saveFavs = () => DB.set('favs', F.favs), saveMyPortions = () => DB.set('myportions', F.myPortions), saveProfile = () => DB.set('profile', F.profile);
+const saveRecipes = () => DB.set('recipes', F.recipes), saveSets = () => DB.set('mealsets', F.sets);
+const saveFavs = () => DB.set('favs', F.favs), saveMyPortions = () => DB.set('myportions', F.myPortions);
 
 function loadFoods() {
   if (F.db || F.loading) return F.loading;
   F.err = null;
   F.loading = fetch('foods.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(j => { for (const f of j.foods) { f.k = 'u:' + f.i; f.src = 'usda'; F.byId.set(f.k, f); } F.db = j; })
+    .then(j => { for (const f of j.foods) { f.k = 'u:' + f.i; f.src = 'usda'; F.byId.set(f.k, f); } F.db = j; F.prompt = null; })
     .catch(e => { F.err = (e && e.message) || String(e); })
     .finally(() => {
       F.loading = null; if (!S.settings) return;
-      if (S.tab === 'food') render();
+      if (S.tab === 'food' || (S.tab === 'more' && S.page === 'gem')) render();
       if (S.sheet === fSearchSheet) { const r = $('#fres'); if (r) r.innerHTML = fResults(); }
     });
   return F.loading;
@@ -1112,12 +1208,12 @@ function food(k) {
   if (k.startsWith('u:')) return F.byId.get(k) || null;
   if (k.startsWith('c:')) { const f = F.my.find(x => 'c:' + x.id === k); return f ? Object.assign({}, f, { k, src: f.src || 'own' }) : null; }
   if (k.startsWith('r:')) { const r = F.recipes.find(x => 'r:' + x.id === k); return r ? { k, n: r.n, v: r.v, miss: r.miss || null, p: r.p || [], src: 'recipe' } : null; }
-  return null;
+  return null; // „g:…“ = von Gemini geschätzt: die Werte stehen im Eintrag selbst
 }
-// Lebensmittel wurde gelöscht → mit den gespeicherten Werten des Eintrags weiterarbeiten
+// Werte aus dem Eintrag selbst: geschätzte Einträge und Lebensmittel, die es nicht mehr gibt
 function foodForEntry(e) {
   const f = food(e.k); if (f) return f;
-  const g = { k: e.k, n: e.n, v: e.v || null, miss: e.miss || null, p: [], src: 'own', gone: true };
+  const g = { k: e.k, n: e.n, v: e.v || null, miss: e.miss || null, p: [], src: e.est ? 'est' : e.pack ? 'pack' : 'own', gone: !e.est && !e.pack };
   if (e.ml) { g.ml = 1; g.d = 1; }
   if (e.u !== 'g' && e.u !== 'ml' && e.ug > 0) g.p.push([e.u, e.ug]);
   return g;
@@ -1126,11 +1222,14 @@ const entryVec = e => e.v || (food(e.k) || {}).v || null;
 const entryMiss = e => e.miss || (food(e.k) || {}).miss || null;
 const itemsOf = list => (list || []).map(e => ({ v: entryVec(e), g: e.g, miss: entryMiss(e) }));
 const dayTotals = day => FC.sum(itemsOf(day && day.food));
-// Basis der Werte: USDA immer pro 100 g; eigene Getränke / Barcode-Getränke pro 100 ml
+const entryKcal = e => ((entryVec(e) || [])[IX.kcal] || 0) * e.g / 100;
+// Reihenfolge des Tages: nach Uhrzeit des Eintragens (ältere Einträge ohne Uhrzeit zuerst)
+const dayEntries = day => ((day && day.food) || []).map((e, i) => [e, i]).sort((a, b) => (a[0].t || 0) - (b[0].t || 0) || a[1] - b[1]).map(x => x[0]);
+// Basis der Werte: USDA immer pro 100 g; eigene Getränke pro 100 ml
 const baseUnit = f => f.ml && f.src !== 'usda' ? 'ml' : 'g';
 function srcText(f) {
-  return f.src === 'usda' ? `USDA FoodData Central · FDC ${f.i}` : f.src === 'off' ? `Open Food Facts · Barcode ${h(f.bc || '')}`
-    : f.src === 'recipe' ? 'Eigenes Rezept' : `Eigenes Lebensmittel${f.bc ? ' · Barcode ' + h(f.bc) : ''}`;
+  return f.src === 'usda' ? `USDA FoodData Central · FDC ${f.i}` : f.src === 'est' ? 'Von Gemini geschätzt' : f.src === 'pack' ? 'Werte laut Packung' : f.src === 'off' ? 'Open Food Facts'
+    : f.src === 'recipe' ? 'Eigenes Rezept' : 'Eigenes Lebensmittel';
 }
 function unitList(f) {
   const u = [];
@@ -1143,18 +1242,9 @@ function unitList(f) {
 }
 const unitOpt = (u, f) => u.por ? `${u.label} (${C.fmtNum(u.g, u.g % 1 ? 1 : 0)} ${baseUnit(f)})` : u.label;
 function qtyText(e) {
-  if (e.u === 'g' || e.u === 'ml') return `${fmtQ(e.q)} ${e.u}`;
+  if (e.u === 'g' || e.u === 'ml') return `${e.approx ? '≈ ' : ''}${fmtQ(e.q)} ${e.u}`;
   return `${e.q === 1 ? '' : fmtQ(e.q) + ' × '}${e.u} · ${fmt0(e.g)} ${e.ml ? 'ml' : 'g'}`;
 }
-// Ziel/Verbrauch. Gewicht: Trend bis zu diesem Tag; davor die erste Wiegung; sonst das Profil-Gewicht
-function weightFor(iso) {
-  const w = FC.weightAt(S.days, iso); if (w != null) return w;
-  const s = FC.weightSeries(S.days); if (s.length) return s[0].ma;
-  return (F.profile && F.profile.weight) || null;
-}
-function tdeeFor(iso) { const p = F.profile; if (!p) return null; const d = S.days[iso]; return FC.tdee(p, weightFor(iso), iso, d ? d.steps : null); }
-function kcalOf(iso) { const d = S.days[iso]; if (!d || !d.food || !d.food.length) return null; return dayTotals(d).tot[IX.kcal]; }
-function avg30(iso) { return F.profile ? FC.balance30(iso, start(), kcalOf, d => { const t = tdeeFor(d); return t ? t.kcal : null; }) : null; }
 function lastUse(k) {
   const keys = Object.keys(S.days).sort().reverse().slice(0, 120);
   for (const d of keys) { const f = (S.days[d].food || []).slice().reverse().find(e => e.k === k); if (f) return f; }
@@ -1169,50 +1259,34 @@ function recents(max = 15) {
 }
 
 /* ---------- Tab „Essen“ ---------- */
-// Übersicht oben: gegessen, Ziel, Verbrauch, Bilanz (neutral, nie rot), Makros, Ø 30 Tage
-function fSummary(iso) {
-  const day = getDay(iso), t = dayTotals(day), eaten = t.tot[IX.kcal];
-  const td = tdeeFor(iso), goal = (F.profile && Number(F.profile.goal)) || 0;
-  const target = td ? td.kcal + goal : null;
-  let out = `<div class="kpi"><b class="num">${fmt0(eaten)}</b><span class="muted">kcal gegessen</span>
-      ${target ? `<span class="right small muted">Ziel ${fmt0(target)}</span>` : ''}</div>`;
-  if (target) out += `<div class="pbar"><i style="width:${Math.min(100, eaten / target * 100).toFixed(1)}%"></i></div>
-      <div class="small muted">Verbrauch ca. ${fmt0(td.kcal)} kcal (${td.how === 'steps' ? `mit ${fmt0(day.steps)} Schritten` : 'Aktivität laut Profil'})<br>Bilanz heute: <b style="color:var(--text)">${signed(eaten - td.kcal)} kcal</b></div>`;
-  else out += `<button class="btn ghost sm" style="margin-top:8px" data-act="page" data-p="profile">Profil ausfüllen → Verbrauch und Ziel</button>`;
-  const mk = (k, l) => { const g = t.tot[IX[k]]; const e = eaten > 0 ? Math.round(g * (k === 'fat' ? 9 : 4) / eaten * 100) : 0; return `<div class="macro"><b>${fmt0(g)} g</b><span>${l}</span>${eaten > 0 ? `<span>${e} % der kcal</span>` : ''}</div>`; };
-  out += `<div class="macros">${mk('prot', 'Eiweiß')}${mk('fat', 'Fett')}${mk('carb', 'Kohlenhydr.')}</div>`;
-  const a = avg30(iso);
-  if (a) out += `<p class="small muted" style="margin:10px 0 0">Ø letzte 30 Tage: <b style="color:var(--text)">${signed(a.avg)} kcal</b> pro Tag (${pl(a.n, 'Tag', 'Tage')} mit Essen)${goal ? ` · Ziel ${signed(goal)}` : ''}</p>`;
-  return out;
-}
 function renderFood() {
   if (!F.db) {
-    loadFoods();
+    // Nach einem Fehler NICHT automatisch neu laden (sonst zeichnet sich der Tab endlos neu) – nur über „Nochmal versuchen“
+    if (!F.err) loadFoods();
     return `<div class="card"><h2>Essen</h2><p class="muted">${F.err ? 'Die Lebensmittel-Liste konnte nicht geladen werden. Bitte einmal mit Internet öffnen.' : 'Lade Lebensmittel …'}</p>
       ${F.err ? '<button class="btn" data-act="fRetry">Nochmal versuchen</button>' : ''}</div>`;
   }
-  const iso = S.date, day = getDay(iso), t = dayTotals(day);
-  let out = `<section class="card" id="fSum">${fSummary(iso)}</section>`;
-  const nMeals = mealCountOf(iso);
-  for (let m = 1; m <= nMeals; m++) {
-    const label = mealName(m), es = (day.food || []).filter(e => e.m === m);
-    const kc = FC.sum(itemsOf(es)).tot[IX.kcal];
-    out += `<section class="card" id="meal-${m}"><div class="mealhead"><h2>${label} ${es.length ? `<span class="cnt">${fmt0(kc)} kcal</span>` : ''}</h2>
-      <button class="xbtn" data-act="fMealMenu" data-m="${m}" aria-label="Mehr zu ${label}">${I.more}</button></div>
-      ${es.map(e => `<button class="entry" data-act="fEdit" data-id="${e.id}"><span class="en"><b>${h(e.n)}</b><span class="tiny muted">${h(qtyText(e))}</span></span>
-        <span class="kc">${fmt0((entryVec(e) || [])[IX.kcal] * e.g / 100 || 0)}</span></button>`).join('')}
-      <button class="btn ghost sm" style="margin-top:8px" data-act="fAdd" data-m="${m}">+ Hinzufügen</button></section>`;
-  }
-  if (nMeals < 10) out += `<button class="btn ghost full" data-act="fMoreMeal">+ Weiteres Essen</button>`;
-  out += `<section class="card"><h2>Schritte & Gewicht</h2>
-    <label class="lbl" style="margin-top:0">Schritte</label>
-    <div class="row"><input class="inp num grow" id="fSteps" inputmode="numeric" data-ch="steps" value="${day.steps != null ? h(C.fmtNum(day.steps)) : ''}" placeholder="z. B. 8.000">
-      <button class="btn sec" data-act="fPasteSteps">Einfügen</button></div>
-    <label class="lbl">Gewicht in kg (am besten morgens)</label>
-    <input class="inp num" id="fWeight" inputmode="decimal" data-ch="weight" value="${day.weight != null ? h(String(day.weight).replace('.', ',')) : ''}" placeholder="z. B. 72,5"></section>`;
-  out += `<section class="card"><div class="mealhead"><h2>Nährstoffe</h2><button class="btn ghost sm" data-act="fNut">${S.fNut ? 'Weniger' : 'Alle zeigen'}</button></div>
-    ${S.fNut ? nutList(t) : `<p class="small muted" style="margin:4px 0 0">Makros genau, dazu Salz, Alkohol, Koffein, Wasser, Calcium und Phosphor.</p>`}</section>`;
+  const iso = S.date, day = getDay(iso), t = dayTotals(day), eaten = t.tot[IX.kcal], list = dayEntries(day);
+  const mk = (k, l) => {
+    const g = t.tot[IX[k]], e = eaten > 0 ? Math.round(g * (k === 'fat' ? 9 : 4) / eaten * 100) : 0;
+    return `<div class="macro"><b>${fmt0(g)} g</b><span>${l}</span>${eaten > 0 ? `<span>${e} % der kcal</span>` : ''}</div>`;
+  };
+  let out = backupBanner();
+  out += `<section class="card"><div class="kpi"><b class="num">${fmt0(eaten)}</b><span class="muted">kcal gegessen</span></div>
+    <div class="macros">${mk('prot', 'Eiweiß')}${mk('fat', 'Fett')}${mk('carb', 'Kohlenhydr.')}</div>
+    ${S.fNut ? nutList(t) : ''}
+    <button class="btn ghost sm" style="margin-top:6px" data-act="fNut">${S.fNut ? 'Weniger anzeigen' : 'Alle Nährwerte'}</button></section>`;
+  out += `<section class="card"><div class="mealhead"><h2>Gegessen ${list.length ? `<span class="cnt">${C.fmtNum(list.length)}</span>` : ''}</h2>
+      ${list.length ? `<button class="xbtn" data-act="fDayMenu" aria-label="Mehr zu diesem Tag">${I.more}</button>` : ''}</div>
+    ${list.length ? list.map(entryRow).join('') : '<div class="empty">Noch nichts eingetragen.<br>Tipp unten auf das orange <b style="color:var(--orange)">+</b>.</div>'}</section>`;
+  out += `<section class="card"><div class="wrow"><h2 class="grow" style="margin:0"><label for="fWeight">Gewicht</label></h2>
+    <input class="inp num" id="fWeight" inputmode="decimal" data-ch="weight" data-d="${iso}" value="${day.weight != null ? h(String(day.weight).replace('.', ',')) : ''}" placeholder="–" aria-label="Gewicht in kg"><span class="muted">kg</span></div></section>`;
   return out;
+}
+function entryRow(e) {
+  const time = e.t && C.localISO(new Date(e.t)) === S.date ? ' · ' + hhmm(e.t) : '';
+  return `<button class="entry" data-act="fEdit" data-id="${e.id}"><span class="en"><b>${h(e.n)}</b><span class="tiny muted">${h(qtyText(e))}${e.est ? ' · geschätzt' : e.pack ? ' · Packung' : ''}${time}</span></span>
+    <span class="kc">${fmt0(entryKcal(e))}</span></button>`;
 }
 // Nur Makros und das Wichtigste – keine Vitamine
 const NUTS = [
@@ -1232,14 +1306,14 @@ function nutList(t) {
         ${ref ? `<div class="pbar thin ${v >= ref ? 'y' : ''}"><i style="width:${Math.min(100, v / ref * 100).toFixed(1)}%"></i></div>` : ''}</div>`;
     }
   }
-  return out + `<p class="tiny muted">% = Anteil an der EU-Referenzmenge (VO 1169/2011).${any ? ' * Für mindestens ein Lebensmittel ist dieser Wert nicht bekannt – die Summe ist also eher höher.' : ''}</p>`;
+  return out + `<p class="tiny muted">% = Anteil an der EU-Referenzmenge (VO 1169/2011).${any ? ' * Für mindestens ein Lebensmittel ist dieser Wert nicht bekannt (z. B. bei Geschätztem) – die Summe ist also eher höher.' : ''}</p>`;
 }
 
 /* ---------- Suchen & Hinzufügen ---------- */
 function allFoods() { return [...F.recipes.map(r => food('r:' + r.id)), ...F.my.map(x => food('c:' + x.id)), ...(F.db ? F.db.foods : [])]; }
 function resRow(f, q) {
   const kc = f.v && f.v[IX.kcal] != null ? `${fmt0(f.v[IX.kcal])} kcal / 100 ${baseUnit(f)}` : 'kcal unbekannt';
-  const tag = f.src === 'recipe' ? ' · Rezept' : f.src === 'off' || f.bc ? ' · Barcode' : f.src === 'own' ? ' · Eigenes' : '';
+  const tag = f.src === 'recipe' ? ' · Rezept' : f.src === 'own' || f.src === 'off' ? ' · Eigenes' : '';
   return `<button class="res" data-act="fPick" data-k="${h(f.k)}"><span class="en"><b>${q ? hl(f.n, q) : h(f.n)}</b><span class="tiny muted">${kc}${tag}</span></span>${F.favs.includes(f.k) ? '<span class="star">★</span>' : ''}</button>`;
 }
 function fResults() {
@@ -1247,32 +1321,34 @@ function fResults() {
   if (!F.db) return `<div class="empty">${F.err ? 'Lebensmittel-Liste nicht geladen.' : 'Lade …'}</div>`;
   if (q) {
     const r = FC.search(allFoods(), q);
-    if (!r.length) return `<div class="empty">Nichts gefunden für „${h(q)}“.<br>Tipp: anders schreiben, Barcode probieren oder ein eigenes Lebensmittel anlegen.</div>`;
+    if (!r.length) return `<div class="empty">Nichts gefunden für „${h(q)}“.<br>Tipp: anders schreiben – oder Gemini fragen, das schätzt auch Gerichte.</div>`;
     return r.map(f => resRow(f, q)).join('');
   }
   let out = '';
+  if (fs.target === 'day' && F.sets.length) out += `<h3>Vorlagen</h3>${F.sets.map(s => `<button class="res" data-act="fSetAdd" data-id="${s.id}"><span class="en"><b>${h(s.n)}</b><span class="tiny muted">${pl(s.items.length, 'Lebensmittel', 'Lebensmittel')} · ${fmt0(FC.sum(itemsOf(s.items)).tot[IX.kcal])} kcal</span></span><span class="chev">+</span></button>`).join('')}`;
   const favs = F.favs.map(food).filter(Boolean);
   if (favs.length) out += `<h3>★ Favoriten</h3>${favs.map(f => resRow(f)).join('')}`;
   const rec = recents().filter(f => !F.favs.includes(f.k));
   if (rec.length) out += `<h3>Zuletzt gegessen</h3>${rec.map(f => resRow(f)).join('')}`;
-  if (fs.target === 'day' && F.sets.length) out += `<h3>Vorlagen</h3>${F.sets.map(s => `<button class="res" data-act="fSetAdd" data-id="${s.id}" data-m="${fs.m}"><span class="en"><b>${h(s.n)}</b><span class="tiny muted">${pl(s.items.length, 'Lebensmittel', 'Lebensmittel')} · ${fmt0(FC.sum(itemsOf(s.items)).tot[IX.kcal])} kcal</span></span><span class="chev">+</span></button>`).join('')}`;
+  if (F.recipes.length) out += `<h3>Rezepte</h3>${F.recipes.map(r => resRow(food('r:' + r.id))).join('')}`;
   return out || '<div class="empty">Tippe oben, was du gegessen hast – z. B. „Topfen“, „Semmel“ oder „Banane“.</div>';
 }
 function fSearchSheet() {
-  const fs = S.fs;
-  return `${sheetHead(fs.target === 'recipe' ? 'Zutat hinzufügen' : mealName(fs.m), fs.target === 'recipe' ? 'Zurück' : 'Fertig')}
-    <input type="search" class="inp" id="fq" data-in="fq" value="${h(fs.q)}" placeholder="Lebensmittel suchen …" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
-    ${fs.target === 'day' ? `<div class="toolbar"><button class="btn sec sm" data-act="fBarcode">${I.barcode} Barcode</button><button class="btn sec sm" data-act="fNewFood">+ Eigenes</button><button class="btn sec sm" data-act="fNewRecipe">+ Rezept</button></div>` : ''}
+  const fs = S.fs, rec = fs.target === 'recipe';
+  return `${sheetHead(rec ? 'Zutat hinzufügen' : 'Essen eintragen', rec ? 'Zurück' : 'Fertig')}
+    ${!rec && fs.date !== today() ? `<p class="tiny muted" style="margin:0 0 10px">für ${h(C.fmtShort(fs.date))}</p>` : ''}
+    ${rec ? '' : `<button class="btn full gembtn" data-act="giOpen">${I.gem} Von Gemini einfügen</button>`}
+    <input type="search" class="inp" id="fq" data-in="fq" value="${h(fs.q)}" placeholder="Oder selbst suchen …" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" style="margin-top:${rec ? 0 : 12}px">
     <div id="fres">${fResults()}</div>`;
 }
-function openSearch(m, target = 'day') { S.fs = { q: '', m, target, date: S.date }; openSheet(fSearchSheet); const i = $('#fq'); if (i) i.focus(); }
+function openSearch(target = 'day') { S.fs = { q: '', target, date: S.date }; openSheet(fSearchSheet); }
 function openAmount(k, opts = {}) {
   const f = opts.entry ? foodForEntry(opts.entry) : food(k); if (!f) { toast('Lebensmittel nicht gefunden.'); return; }
   const units = unitList(f), last = opts.entry || lastUse(k);
   let u = units[0], q = f.ml ? 250 : 100;
   if (last && units.find(x => x.label === last.u)) { u = units.find(x => x.label === last.u); q = last.q; }
   else if (units.find(x => x.por)) { u = units.find(x => x.por && /mittel/.test(x.label)) || units.find(x => x.por); q = 1; }
-  S.fa = { k, q, u: u.label, m: opts.m || (S.fs && S.fs.m) || defaultMeal(), editId: opts.entry ? opts.entry.id : null, target: opts.target || 'day', date: S.date, ri: opts.ri };
+  S.fa = { k, q, u: u.label, editId: opts.entry ? opts.entry.id : null, target: opts.target || 'day', date: S.date };
   openSheet(fAmountSheet);
 }
 function curFood() { const a = S.fa; if (a.editId) { const e = (getDay(a.date).food || []).find(x => x.id === a.editId); if (e) return foodForEntry(e); } return food(a.k); }
@@ -1281,15 +1357,14 @@ const faBack = () => S.fa.target === 'recipe' || (!S.fa.editId && S.fs && S.fs.t
 function fAmountSheet() {
   const a = S.fa, f = curFood(); if (!f) return sheetHead('Nicht gefunden');
   const units = unitList(f), u = units.find(x => x.label === a.u) || units[0];
+  const fixed = f.gone || f.src === 'est' || f.src === 'pack';
   return `${sheetHead(h(f.n), faBack() ? 'Zurück' : 'Abbrechen')}<div class="tiny muted" style="margin-top:-4px">${srcText(f)}${f.gone ? ' · (gelöscht – Werte vom Eintrag)' : ''}</div>
-    <div class="row" style="margin-top:14px"><input class="inp num" id="faq" data-in="faq" inputmode="decimal" value="${h(String(a.q).replace('.', ','))}" style="width:104px;flex:none;font-size:22px;font-weight:800;text-align:center" aria-label="Menge">
+    <div class="row" style="margin-top:14px"><input class="inp num" id="faq" data-in="faq" inputmode="decimal" value="${h(String(a.q).replace('.', ','))}" style="width:104px;flex:none;font-size:22px;font-weight:600;text-align:center" aria-label="Menge">
       <span class="selwrap"><select class="inp" data-ch="fau" aria-label="Einheit">${units.map(x => `<option value="${h(x.label)}" ${x.label === u.label ? 'selected' : ''}>${h(unitOpt(x, f))}</option>`).join('')}</select></span></div>
     <div id="fprev">${fPreview()}</div>
-    ${a.target === 'day' ? `<label class="lbl">Essen Nr.</label><div class="seg meals">${Array.from({ length: Math.max(mealCountOf(a.date), a.m) }, (_, i) => i + 1)
-      .map(m => `<button class="${a.m === m ? 'on' : ''}" data-act="faMeal" data-m="${m}" aria-label="Essen ${m}">${m}</button>`).join('')}</div>` : ''}
     <button class="btn full" style="margin-top:16px;min-height:52px" data-act="faSave">${a.editId ? 'Speichern' : 'Hinzufügen'}</button>
     <div class="row wrap" style="margin-top:10px">
-      ${f.gone ? '' : `<button class="btn ghost sm" data-act="faFav">${F.favs.includes(f.k) ? '★ Favorit' : '☆ Favorit'}</button><button class="btn ghost sm" data-act="faPortion">+ Eigene Portion</button>`}
+      ${fixed ? '' : `<button class="btn ghost sm" data-act="faFav">${F.favs.includes(f.k) ? '★ Favorit' : '☆ Favorit'}</button><button class="btn ghost sm" data-act="faPortion">+ Eigene Portion</button>`}
       ${a.editId ? `<button class="btn ghost sm" data-act="faCopy">Auf anderen Tag kopieren</button><button class="btn dangerghost sm" data-act="faDel">Löschen</button>` : ''}</div>`;
 }
 function faGrams() { const a = S.fa, f = curFood(); const u = unitList(f).find(x => x.label === a.u) || unitList(f)[0]; const q = C.num(a.q); return { f, u, q, g: q > 0 ? q * u.g : 0 }; }
@@ -1302,64 +1377,93 @@ function fPreview() {
 function makeEntry() {
   const a = S.fa, { f, u, q, g } = faGrams();
   if (!(q > 0)) { toast('Bitte eine Menge eingeben.'); return null; }
-  const e = { id: a.editId || uid(), m: a.m, k: f.k, n: f.n, q, u: u.label, ug: u.g, g: Math.round(g * 10) / 10 };
+  const old = a.editId ? (getDay(a.date).food || []).find(x => x.id === a.editId) : null;
+  const e = { id: a.editId || uid(), k: f.k, n: f.n, q, u: u.label, ug: u.g, g: Math.round(g * 10) / 10, t: (old && old.t) || Date.now() };
   if (baseUnit(f) === 'ml') e.ml = 1;
+  if (f.src === 'est') e.est = 1;
+  if (f.src === 'pack') e.pack = 1;
   // USDA-Werte kommen immer aus foods.json; alles andere wird mit dem Eintrag gespeichert
   if (f.src !== 'usda' && f.v) { e.v = f.v.slice(); if (f.miss) e.miss = f.miss.slice(); }
   return e;
 }
 
-/* ---------- Eigene Lebensmittel, Barcode, Rezepte ---------- */
-const NEWF = [['kcal', 'Energie (kcal)'], ['fat', 'Fett (g)'], ['sat', 'davon gesättigt (g)'], ['carb', 'Kohlenhydrate (g)'], ['sug', 'davon Zucker (g)'],
-  ['fib', 'Ballaststoffe (g)'], ['prot', 'Eiweiß (g)'], ['salt', 'Salz (g)']];
-function fNewSheet() {
-  const n = S.fnew;
-  return `${sheetHead(n.id ? 'Lebensmittel bearbeiten' : 'Eigenes Lebensmittel', 'Abbrechen')}
-    ${n.msg ? `<div class="banner">${n.msg}</div>` : ''}
-    <label class="lbl" style="margin-top:0">Name</label><input class="inp" data-in="fnew" data-f="n" value="${h(n.n)}" placeholder="z. B. Topfen 20 % (Marke)" autocapitalize="sentences">
-    <label class="lbl">Werte laut Packung pro 100</label>
-    <div class="seg"><button class="${n.ml ? '' : 'on'}" data-act="fnewMl" data-v="0">pro 100 g</button><button class="${n.ml ? 'on' : ''}" data-act="fnewMl" data-v="1">pro 100 ml (Getränk)</button></div>
-    <div class="grid2" style="margin-top:4px">${NEWF.map(([k, l]) => `<label><span class="lbl">${l}</span><input class="inp num" inputmode="decimal" data-in="fnew" data-f="${k}" value="${h(n[k] == null ? '' : String(n[k]).replace('.', ','))}"></label>`).join('')}</div>
-    <label class="lbl">Portion (optional)</label>
-    <div class="row"><input class="inp grow" data-in="fnew" data-f="pl" value="${h(n.pl || '')}" placeholder="z. B. 1 Becher"><input class="inp num" style="width:110px" inputmode="decimal" data-in="fnew" data-f="pg" value="${h(n.pg == null ? '' : String(n.pg).replace('.', ','))}" placeholder="${n.ml ? 'ml' : 'g'}"></div>
-    ${n.bc ? `<p class="tiny muted">Barcode ${h(n.bc)} – wird gespeichert, damit es beim nächsten Mal sofort gefunden wird.</p>` : ''}
-    <button class="btn full" style="margin-top:16px" data-act="fnewSave">Speichern</button>
-    ${n.id ? '<button class="btn dangerghost full" style="margin-top:10px" data-act="fnewDel">Löschen</button>' : ''}`;
+/* ---------- Von Gemini einfügen ---------- */
+function giResolve(items) {
+  return items.map(it => {
+    if (it.id != null) {
+      const f = F.byId.get('u:' + it.id);
+      return f ? { kind: 'usda', f, name: f.n, g: it.g, approx: it.approx, kcal: (f.v[IX.kcal] || 0) * it.g / 100 }
+        : { kind: 'missing', name: it.name, g: it.g };
+    }
+    if (it.pack) return { kind: 'pack', name: it.name, g: it.g, approx: it.approx, pack: it.pack, kcal: it.pack.kcal * it.g / 100 };
+    return { kind: 'est', name: it.name, g: it.g, approx: it.approx, est: it.est, kcal: it.est.kcal };
+  });
 }
-// Nach dem Speichern: aus „Mehr“ → zurück zur Liste; aus der Suche/Barcode → gleich Menge eintragen
-function openNewFood(pre = {}) { S.fnew = Object.assign({ n: '', ml: false }, pre); S.fnewBack = S.tab === 'more' ? 'page' : 'day'; openSheet(fNewSheet); }
-function editMyFood(id) {
-  const f = F.my.find(x => x.id === id); if (!f) return;
-  const v = f.v || [], n = { id, n: f.n, ml: !!f.ml, bc: f.bc, src: f.src, v0: v.slice(), init: {} };
-  for (const [k] of NEWF) n[k] = k === 'salt' ? (v[IX.na] == null ? null : Math.round(v[IX.na] * 2.5 / 1000 * 100) / 100) : v[IX[k]];
-  for (const [k] of NEWF) n.init[k] = n[k];
-  if (f.p && f.p[0]) { n.pl = f.p[0][0]; n.pg = f.p[0][1]; }
-  S.fnew = n; S.fnewBack = 'page'; openSheet(fNewSheet);
+function giSheet() {
+  const gi = S.gi, forDate = gi.date !== today() ? `<p class="tiny muted" style="margin:0 0 10px">für ${h(C.fmtShort(gi.date))}</p>` : '';
+  if (!gi.rows) return `${sheetHead('Von Gemini einfügen', 'Abbrechen')}${forDate}
+    <ol class="small steps-guide" style="margin-top:0;padding-left:20px">
+      <li>In Gemini sagen, was du gegessen hast.</li>
+      <li>Unter der Antwort auf <b>Kopieren</b> tippen.</li>
+      <li>Hier auf <b>Einfügen</b> tippen.</li></ol>
+    <button class="btn full" style="min-height:54px" data-act="giPaste">Aus Zwischenablage einfügen</button>
+    ${gi.msg ? `<div class="hint" style="margin-top:12px">${gi.msg}</div>` : ''}
+    <label class="lbl" for="giText">Oder hier hineinkopieren (lange tippen → Einfügen):</label>
+    <textarea class="inp" id="giText" data-in="giText" rows="4" placeholder="171287 | Ei, roh | 120">${h(gi.text)}</textarea>
+    <button class="btn sec full" style="margin-top:10px" data-act="giParse">Prüfen</button>
+    <button class="btn ghost full" style="margin-top:6px" data-act="giHelp">Gemini noch nicht eingerichtet? So geht’s</button>`;
+  const ok = gi.rows.filter(r => r.kind !== 'missing'), total = ok.reduce((a, r) => a + r.kcal, 0);
+  return `${sheetHead('Prüfen und eintragen', 'Abbrechen')}${forDate}
+    ${gi.rows.map((r, i) => r.kind === 'missing'
+      ? `<div class="entry"><span class="en"><b>${h(r.name)}</b><span class="tiny muted">Nicht in der Liste – wird nicht eingetragen. Bitte selbst suchen.</span></span>
+          <button class="xbtn" data-act="giDel" data-i="${i}" aria-label="${h(r.name)} entfernen">${I.x}</button></div>`
+      : `<div class="entry"><span class="en"><b>${h(r.name)}</b><span class="tiny muted">${r.approx ? '≈ ' : ''}${fmtQ(Math.round(r.g * 10) / 10)} g${r.kind === 'est' ? ' · geschätzt' : r.kind === 'pack' ? ' · Packung' : ''}</span></span>
+          <span class="kc">${fmt0(r.kcal)}</span><button class="xbtn" data-act="giDel" data-i="${i}" aria-label="${h(r.name)} entfernen">${I.x}</button></div>`).join('')}
+    <div class="kv" style="margin-top:6px"><span>Zusammen</span><span>${fmt0(total)} kcal</span></div>
+    <button class="btn full" style="margin-top:12px;min-height:54px" data-act="giSave" ${ok.length ? '' : 'disabled'}>${ok.length ? `${pl(ok.length, 'Eintrag', 'Einträge')} eintragen` : 'Nichts zum Eintragen'}</button>
+    <button class="btn ghost full" style="margin-top:6px" data-act="giReset">Andere Antwort einfügen</button>`;
 }
-function fBarcodeSheet() {
-  const b = S.fbc;
-  return `${sheetHead('Barcode', 'Abbrechen')}
-    <p class="small muted" style="margin-top:0">Zahl unter dem Strichcode eintippen (meist 13 Ziffern).<br>Tipp am iPhone: Feld lange drücken → <b>„Text scannen“</b> und die Ziffern mit der Kamera erfassen.</p>
-    <div class="row"><input class="inp num grow" id="fbc" data-in="fbc" inputmode="numeric" value="${h(b.code)}" placeholder="z. B. 9001234567890" enterkeyhint="search"><button class="btn" data-act="fbcGo" ${b.busy ? 'disabled' : ''}>${b.busy ? '…' : 'Suchen'}</button></div>
-    ${b.msg ? `<div class="hint" style="margin-top:12px">${b.msg}</div>` : ''}
-    <p class="tiny muted" style="margin-top:14px">Die Suche fragt Open Food Facts (offene Datenbank) – dabei wird nur der Barcode gesendet. Gefundene Produkte werden auf dem Gerät gespeichert und funktionieren danach auch offline.</p>`;
+function giRun() {
+  const gi = S.gi;
+  if (!F.db) { gi.msg = 'Die Lebensmittel-Liste ist noch nicht geladen. Bitte kurz warten oder einmal mit Internet öffnen.'; drawSheet(); return; }
+  const items = FC.parseGemini(gi.text);
+  if (!items.length) {
+    gi.msg = (gi.text || '').trim() ? 'Darin habe ich keine Liste von Gemini gefunden. Kopiere die ganze Antwort von Gemini – den Block mit den senkrechten Strichen.' : 'Die Zwischenablage ist leer. Kopiere zuerst die Antwort von Gemini.';
+    drawSheet(); return;
+  }
+  gi.rows = giResolve(items); gi.msg = ''; drawSheet();
 }
-async function barcodeLookup(code) {
-  const hit = F.my.find(x => x.bc === code); if (hit) return { food: hit, cached: true };
-  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const tm = setTimeout(() => ctl && ctl.abort(), 12000);
-  try {
-    const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_de,brands,nutriments,serving_quantity,quantity`, { signal: ctl ? ctl.signal : undefined });
-    if (r.status === 404) return { notFound: true };
-    if (!r.ok) return { error: 'Antwort ' + r.status };
-    const j = await r.json();
-    if (j.status !== 1 || !j.product) return { notFound: true };
-    const f = FC.offToFood(code, j.product);
-    if (f.v[IX.kcal] == null) return { incomplete: f };
-    return { food: f };
-  } catch (e) { return { error: navigator.onLine === false ? 'offline' : (e && e.name === 'AbortError' ? 'Zeitüberschreitung' : 'keine Verbindung') };
-  } finally { clearTimeout(tm); }
+
+/* ---------- Tag: Vorlage speichern, kopieren ---------- */
+function dayMenuSheet() {
+  return `${sheetHead(h(C.fmtShort(S.date)))}
+    <div class="list"><button class="li" data-act="fdSave">Als Vorlage speichern …<span class="chev">›</span></button>
+      <button class="li" data-act="fdCopy">Alles auf einen anderen Tag kopieren<span class="chev">›</span></button></div>`;
 }
+function fSetSheet() {
+  const es = dayEntries(getDay(S.date)), sel = S.fset.sel;
+  return `${sheetHead('Als Vorlage speichern', 'Abbrechen')}
+    <p class="small muted" style="margin-top:0">Was gehört dazu? Später fügst du alles mit einem Tipp ein (unter + → Vorlagen).</p>
+    ${es.map(e => `<div class="td"><button class="tdchk ${sel.includes(e.id) ? 'sel' : ''}" data-act="fsetTog" data-id="${e.id}" aria-pressed="${sel.includes(e.id)}" aria-label="${h(e.n)}">${I.check}</button>
+      <span class="tdtxt">${h(e.n)}<span class="tiny muted" style="display:block">${h(qtyText(e))} · ${fmt0(entryKcal(e))} kcal</span></span></div>`).join('')}
+    <label class="lbl" for="fsetIn">Name der Vorlage</label><input class="inp" id="fsetIn" data-in="fset" value="${h(S.fset.n)}" placeholder="z. B. Mein Frühstück" autocapitalize="sentences" autocomplete="off">
+    <button class="btn full" style="margin-top:14px" data-act="fsetSave">Speichern</button>`;
+}
+function copyEntryTo(d) {
+  const list = S.copy || []; if (!list.length) { closeSheet(); return; }
+  const day = dayMut(d), now = Date.now();
+  list.forEach((e, i) => day.food.push(Object.assign(clone(e), { id: uid(), t: now + i })));
+  saveDay(d); S.copy = null; closeSheet(); render(); toast(`Auf ${C.fmtShort(d)} kopiert.`);
+}
+function addSet(id, iso) {
+  const s = F.sets.find(x => x.id === id); if (!s) return;
+  const d = dayMut(iso), ids = [], now = Date.now();
+  s.items.forEach((it, i) => { const e = Object.assign(clone(it), { id: uid(), t: now + i }); ids.push(e.id); d.food.push(e); });
+  saveDay(iso); closeSheet(); render();
+  toast(`Vorlage „${s.n}“ eingefügt.`, () => { const dd = dayMut(iso); dd.food = dd.food.filter(e => !ids.includes(e.id)); saveDay(iso); render(); });
+}
+
+/* ---------- Rezepte ---------- */
 function recipeTotals(r) { return FC.sum(itemsOf(r.items)); }
 function fRecipeSheet() {
   const r = S.fr, t = recipeTotals(r), kc = t.tot[IX.kcal], raw = r.items.reduce((a, b) => a + b.g, 0);
@@ -1367,132 +1471,88 @@ function fRecipeSheet() {
   return `${sheetHead(r.id ? 'Rezept bearbeiten' : 'Neues Rezept', 'Abbrechen')}
     <label class="lbl" style="margin-top:0">Name</label><input class="inp" data-in="frn" value="${h(r.n)}" placeholder="z. B. Gulasch" autocapitalize="sentences">
     <label class="lbl">Zutaten (${r.items.length})</label>
-    ${r.items.map((e, i) => `<div class="entry"><span class="en"><b>${h(e.n)}</b><span class="tiny muted">${h(qtyText(e))}</span></span><span class="kc">${fmt0((entryVec(e) || [])[IX.kcal] * e.g / 100 || 0)}</span>
+    ${r.items.map((e, i) => `<div class="entry"><span class="en"><b>${h(e.n)}</b><span class="tiny muted">${h(qtyText(e))}</span></span><span class="kc">${fmt0(entryKcal(e))}</span>
       <button class="xbtn" data-act="frDel" data-i="${i}" aria-label="Zutat entfernen">${I.x}</button></div>`).join('') || '<div class="empty">Noch keine Zutaten.</div>'}
     <button class="btn sec full" style="margin-top:8px" data-act="frAdd">+ Zutat</button>
     <div class="grid2" style="margin-top:6px"><label><span class="lbl">Portionen (optional)</span><input class="inp num" inputmode="decimal" data-in="frs" value="${h(r.servings || '')}" placeholder="z. B. 4"></label>
       <label><span class="lbl">Gewicht fertig gekocht, g (optional)</span><input class="inp num" inputmode="decimal" data-in="frw" value="${h(r.total || '')}" placeholder="${fmt0(raw)}"></label></div>
     <p class="small muted" id="frsum">Gesamt ${fmt0(kc)} kcal · roh ${fmt0(raw)} g${sv > 0 ? ` · pro Portion ${fmt0(kc / sv)} kcal` : ''}</p>
-    <p class="tiny muted">Ohne Gewicht wird mit dem Rohgewicht gerechnet. Wiegst du den Topf nach dem Kochen (ohne Topf), stimmen die Werte pro 100 g genauer.</p>
+    <p class="tiny muted">Ohne Gewicht wird mit dem Rohgewicht gerechnet. Wiegst du das fertige Essen (ohne Topf), stimmen die Werte pro 100 g genauer.</p>
     <button class="btn full" style="margin-top:8px" data-act="frSave">Speichern</button>
     ${r.id ? '<button class="btn dangerghost full" style="margin-top:10px" data-act="frRemove">Rezept löschen</button>' : ''}`;
 }
 function openRecipe(r) { S.fr = r ? clone(r) : { n: '', items: [], servings: '', total: '' }; openSheet(fRecipeSheet); }
-function mealMenuSheet() {
-  const m = S.fmm, es = (getDay(S.date).food || []).filter(e => e.m === m);
-  return `${sheetHead(mealName(m))}
-    <div class="list">${es.length ? `<button class="li" data-act="fmmSave">Als Vorlage speichern …</button><button class="li" data-act="fmmCopy">Auf anderen Tag kopieren</button>` : ''}
-      <button class="li" data-act="fAdd" data-m="${m}">Lebensmittel hinzufügen</button></div>
-    ${F.sets.length ? `<h3>Vorlage einfügen</h3><div class="list">${F.sets.map(s => `<button class="li" data-act="fSetAdd" data-id="${s.id}" data-m="${m}">${h(s.n)}<span class="chev">+</span></button>`).join('')}</div>` : ''}`;
-}
-function copyEntryTo(d) {
-  const list = S.copy || []; if (!list.length) { closeSheet(); return; }
-  const day = dayMut(d); for (const e of list) day.food.push(Object.assign(clone(e), { id: uid() }));
-  saveDay(d); S.copy = null; closeSheet(); render(); toast(`Auf Tag ${C.dayNumber(start(), d)} kopiert.`);
-}
-function addSet(id, m, iso) {
-  const s = F.sets.find(x => x.id === id); if (!s) return;
-  const d = dayMut(iso), ids = [];
-  for (const it of s.items) { const e = Object.assign(clone(it), { id: uid(), m }); ids.push(e.id); d.food.push(e); }
-  saveDay(iso); closeSheet(); render();
-  toast(`Vorlage „${s.n}“ eingefügt.`, () => { const dd = dayMut(iso); dd.food = dd.food.filter(e => !ids.includes(e.id)); saveDay(iso); render(); });
+
+/* ---------- Tab „Gewicht“ ---------- */
+function renderWeight() {
+  const t = today(), s = FC.weightSeries(S.days), ch = FC.change30(s, t), last = s[s.length - 1], td = getDay(t);
+  let out = `<div class="pagehead"><h1>Gewicht</h1></div>
+    <section class="card"><div class="wrow"><h2 class="grow" style="margin:0"><label for="wIn">Heute</label></h2>
+      <input class="inp num" id="wIn" inputmode="decimal" data-ch="weight" data-d="${t}" value="${td.weight != null ? h(String(td.weight).replace('.', ',')) : ''}" placeholder="–" aria-label="Gewicht heute in kg"><span class="muted">kg</span></div>
+      <p class="tiny muted" style="margin:8px 0 0">Am besten morgens nach dem Aufstehen wiegen.</p></section>`;
+  if (!s.length) return out + '<div class="empty">Noch keine Wiegung.</div>';
+  const x0 = s[0].iso;
+  out += `<section class="card"><div class="kpi"><b class="num">${C.fmtNum(last.ma, 1)}</b><span class="muted">kg Trend (7-Tage-Schnitt)</span></div>
+    <p class="small muted" style="margin:6px 0 8px">Zuletzt gewogen: ${C.fmtNum(last.y, 1)} kg am ${h(C.fmtShort(last.iso))}${ch ? ` · in 30&nbsp;Tagen: <b style="color:var(--text);white-space:nowrap">${ch.kg > 0.05 ? '+' : ''}${C.fmtNum(ch.kg, 1)} kg</b>` : ''}</p>
+    ${s.length > 1 ? lineChart(s.map(p => ({ x: C.diffDays(x0, p.iso), y: p.y, iso: p.iso })), { extra: s.map(p => ({ x: C.diffDays(x0, p.iso), y: p.ma, iso: p.iso })) }) : ''}
+    <p class="tiny muted">Punkte = einzelne Wiegungen, gelbe Linie = Schnitt der letzten 7 Tage. Einzelne Ausreißer sind normal (Wasser, Salz).</p></section>
+    <section class="card"><h2>Wiegungen</h2>${s.slice(-30).reverse().map(p => `<button class="kv" style="width:100%" data-act="openDayFood" data-d="${p.iso}"><span>${h(C.fmtShort(p.iso))}</span><span>${C.fmtNum(p.y, 1)} kg</span></button>`).join('')}</section>`;
+  return out;
 }
 
 /* ---------- Seiten unter „Mehr“ ---------- */
-function foodMenuItems() {
-  return [['profile', 'Profil & Ziel', I.user, '', 'Verbrauch, Kalorienziel'], ['weight', 'Gewicht', I.scale, '', 'Verlauf, 7-Tage-Schnitt'],
-    ['myfoods', 'Eigene Lebensmittel', I.pot, '', 'Rezepte, Vorlagen, Barcodes'], ['steps', 'Schritte vom iPhone', I.steps, '', 'Kurzbefehl einrichten']];
-}
-PAGES.profile = () => {
-  const p = F.profile || {}, t = today();
-  const num = (k, ph, dec) => `<input class="inp num" inputmode="${dec ? 'decimal' : 'numeric'}" data-ch="prof" data-f="${k}" value="${p[k] != null && p[k] !== '' ? h(String(p[k]).replace('.', ',')) : ''}" placeholder="${ph}">`;
-  return `${pageHead('Profil & Ziel')}
-  <div class="card"><h2>Über dich</h2>
-    <label class="lbl" style="margin-top:0">Geschlecht (für die Formel)</label>
-    <div class="seg"><button class="${p.sex === 'm' ? 'on' : ''}" data-act="profSex" data-v="m">Mann</button><button class="${p.sex === 'w' ? 'on' : ''}" data-act="profSex" data-v="w">Frau</button></div>
-    <div class="grid2"><label><span class="lbl">Geburtsjahr</span>${num('birth', 'z. B. 1995')}</label><label><span class="lbl">Größe (cm)</span>${num('height', 'z. B. 180')}</label></div>
-    <label class="lbl">Gewicht (kg) – nur falls du dich nicht wiegst</label>${num('weight', 'z. B. 75', 1)}
-    <p class="tiny muted">${FC.weightAt(S.days, t) != null ? `Gerechnet wird mit deinem Trend-Gewicht: ${C.fmtNum(FC.weightAt(S.days, t), 1)} kg.` : 'Sobald du dich im Essen-Tab wiegst, wird automatisch dein Trend-Gewicht verwendet.'}</p></div>
-  <div class="card"><h2>Aktivität</h2><p class="small muted" style="margin-top:0">Gilt für Tage ohne Schrittzahl.</p>
-    <div class="actlist">${ACT.map(([f, l, d]) => `<button class="${(p.act || 1.2) === f ? 'on' : ''}" data-act="profAct" data-v="${f}"><b>${l}</b> <span class="small muted">· ${d}</span></button>`).join('')}</div>
-    <label class="lbl">Schritte verwenden, wenn eingetragen</label>
-    <div class="seg"><button class="${p.useSteps !== false ? 'on' : ''}" data-act="profSteps" data-v="1">Ja</button><button class="${p.useSteps === false ? 'on' : ''}" data-act="profSteps" data-v="0">Nein</button></div></div>
-  <div class="card"><h2>Ziel</h2>
-    <label class="lbl" style="margin-top:0">Überschuss pro Tag in kcal (z. B. 300 zum Zunehmen, −300 zum Abnehmen, 0 = halten)</label>${num('goal', '0')}
-    <p class="tiny muted">Der Rückblick über 30 Tage zählt nur Tage, an denen du Essen eingetragen hast.</p></div>
-  <div class="card" id="profRes">${profResult()}</div>`;
-};
-function profResult() {
-  const p = F.profile || {}, t = today(), kg = weightFor(t), td = tdeeFor(t);
-  return `<h2>Ergebnis heute</h2>
-    ${td ? `<div class="kv"><span>Grundumsatz (Mifflin-St Jeor)</span><span>${fmt0(td.bmr)} kcal</span></div>
-      <div class="kv"><span>Verbrauch ${td.how === 'steps' ? '(mit Schritten)' : '(Aktivität)'}</span><span>${fmt0(td.kcal)} kcal</span></div>
-      <div class="kv"><span>Ziel zum Essen</span><span>${fmt0(td.kcal + (Number(p.goal) || 0))} kcal</span></div>
-      <p class="tiny muted">Gerechnet mit ${C.fmtNum(kg, 1)} kg. Alles Schätzungen – der Gewichtsverlauf zeigt, ob es passt.</p>`
-    : '<p class="small muted" style="margin:0">Bitte Geschlecht, Geburtsjahr, Größe und Gewicht ausfüllen.</p>'}`;
-}
-PAGES.weight = () => {
-  const s = FC.weightSeries(S.days), t = today(), ch = FC.change30(s, t);
-  const last = s[s.length - 1];
-  return `${pageHead('Gewicht')}
-  <div class="card">${s.length ? `<div class="kpi"><b class="num">${C.fmtNum(last.ma, 1)} kg</b><span class="muted">Trend (7-Tage-Schnitt)</span></div>
-    <p class="small muted" style="margin:4px 0 8px">Zuletzt gewogen: ${C.fmtNum(last.y, 1)} kg am ${h(C.fmtShort(last.iso))}${ch ? ` · in 30&nbsp;Tagen: <b style="color:var(--text);white-space:nowrap">${ch.kg > 0 ? '+' : ''}${C.fmtNum(ch.kg, 1)} kg</b>` : ''}</p>
-    ${s.length > 1 ? lineChart(s.map(p => ({ x: C.diffDays(start(), p.iso), y: p.y, iso: p.iso })), { unit: 'kg', extra: s.map(p => ({ x: C.diffDays(start(), p.iso), y: p.ma })) }) : ''}
-    <p class="tiny muted">Punkte = einzelne Wiegungen, gelbe Linie = Schnitt der letzten 7 Tage. Einzelne Ausreißer sind normal (Wasser, Salz).</p>`
-    : '<div class="empty">Noch keine Wiegung. Trag dein Gewicht im Tab „Essen“ unten ein.</div>'}</div>
-  ${s.length ? `<div class="card"><h2>Wiegungen</h2>${s.slice(-20).reverse().map(p => `<button class="kv" style="width:100%" data-act="openDayFood" data-d="${p.iso}"><span>Tag ${C.dayNumber(start(), p.iso)} · ${h(C.fmtShort(p.iso))}</span><span>${C.fmtNum(p.y, 1)} kg</span></button>`).join('')}</div>` : ''}`;
-};
-PAGES.myfoods = () => {
-  const own = F.my.filter(x => !x.arch);
-  return `${pageHead('Eigene Lebensmittel')}
+PAGES.recipes = () => `${pageHead('Rezepte & Vorlagen')}
   <div class="card"><h2>Rezepte <span class="cnt">${F.recipes.length || ''}</span></h2>
     ${F.recipes.map(r => `<button class="li" data-act="frEdit" data-id="${r.id}"><span class="grow"><b>${h(r.n)}</b><div class="tiny muted">${pl(r.items.length, 'Zutat', 'Zutaten')} · ${fmt0((r.v || [])[IX.kcal])} kcal / 100 g</div></span><span class="chev">›</span></button>`).join('') || '<div class="empty">Noch keine Rezepte.</div>'}
     <button class="btn ghost full" style="margin-top:8px" data-act="fNewRecipe">+ Neues Rezept</button></div>
-  <div class="card"><h2>Lebensmittel <span class="cnt">${own.length || ''}</span></h2>
-    ${own.map(f => `<button class="li" data-act="fnewEdit" data-id="${f.id}"><span class="grow"><b>${h(f.n)}</b><div class="tiny muted">${f.src === 'off' ? 'Open Food Facts' : 'Eigenes'}${f.bc ? ' · Barcode ' + h(f.bc) : ''} ·${fmt0((f.v || [])[IX.kcal])} kcal / 100 ${f.ml ? 'ml' : 'g'}</div></span><span class="chev">›</span></button>`).join('') || '<div class="empty">Noch keine eigenen Lebensmittel.</div>'}
-    <button class="btn ghost full" style="margin-top:8px" data-act="fNewFood">+ Eigenes Lebensmittel</button></div>
   <div class="card"><h2>Vorlagen <span class="cnt">${F.sets.length || ''}</span></h2>
-    <p class="small muted" style="margin-top:0">Ein Essen als Vorlage speichern: im Essen-Tab beim Essen auf ··· tippen.</p>
-    ${F.sets.map(s => `<div class="li"><span class="grow"><b>${h(s.n)}</b><div class="tiny muted">${s.items.map(e => h(e.n)).join(', ')}</div></span><button class="xbtn" data-act="fSetDel" data-id="${s.id}" aria-label="Vorlage löschen">${I.x}</button></div>`).join('') || '<div class="empty">Noch keine Vorlagen.</div>'}</div>`;
+    <p class="small muted" style="margin-top:0">Neue Vorlage: im Essen-Tab bei „Gegessen“ auf ··· tippen.</p>
+    ${F.sets.map(s => `<div class="li"><span class="grow"><b>${h(s.n)}</b><div class="tiny muted">${s.items.map(e => h(e.n)).join(', ')}</div></span><button class="xbtn" data-act="fSetDel" data-id="${s.id}" aria-label="Vorlage ${h(s.n)} löschen">${I.x}</button></div>`).join('') || '<div class="empty">Noch keine Vorlagen.</div>'}</div>`;
+const geminiText = () => F.prompt || (F.prompt = FC.geminiPrompt(F.db.foods, APP_NAME));
+PAGES.gem = () => {
+  if (!F.db) {
+    if (!F.err) loadFoods();
+    return `${pageHead('Gemini einrichten')}<div class="card"><p class="muted" style="margin:0">${F.err ? 'Die Lebensmittel-Liste fehlt – bitte einmal mit Internet öffnen.' : 'Lade …'}</p></div>`;
+  }
+  const txt = geminiText();
+  return `${pageHead('Gemini einrichten')}
+  <div class="card"><h2>Einmal einrichten</h2>
+    <ol class="small steps-guide" style="margin-top:0;padding-left:20px">
+      <li>Am <b>PC</b> <b>gemini.google.com</b> öffnen – ein „Gem“ (eigener Gemini-Assistent) kann man nur dort anlegen. Links <b>Gems</b> → <b>Neues Gem</b>.</li>
+      <li>Als Name <b>${h(APP_NAME)} Essen</b> eintragen.</li>
+      <li>Diese App am PC im Browser öffnen, hier auf <b>Anweisung kopieren</b> klicken und alles ins Feld <b>Anweisungen</b> einfügen. <b>Speichern</b>.</li>
+      <li>Am iPhone in der <b>Gemini-App</b> das Gem „${h(APP_NAME)} Essen“ öffnen (Menü → Gems).</li></ol>
+    <button class="btn full" data-act="gemCopy">Anweisung kopieren</button>
+    <button class="btn ghost full" style="margin-top:6px" data-act="gemShare">Als Textdatei sichern</button>
+    <p class="tiny muted">Die Anweisung enthält die ganze Lebensmittel-Liste der App (${pl(F.db.foods.length, 'Lebensmittel', 'Lebensmittel')}, rund ${C.fmtNum(Math.round(txt.length / 1000))}.000 Zeichen). So kann Gemini die genauen USDA-Werte nehmen.</p></div>
+  <div class="card"><h2>Jeden Tag</h2>
+    <ol class="small steps-guide" style="margin-top:0;padding-left:20px">
+      <li>Im Gem einfach sagen, was du gegessen hast – z. B. „400 Gramm trockener Reis, 300 Gramm rohe Hühnerbrust und eine ganze Ananas“.</li>
+      <li>Unter der Antwort auf <b>Kopieren</b> tippen.</li>
+      <li>Hier unten auf das orange <b>+</b> → <b>Von Gemini einfügen</b>.</li></ol>
+    <p class="tiny muted">Sagst du nicht dazu, ob roh oder gekocht, nimmt Gemini bei Reis, Nudeln, Fleisch und Fisch die rohe Variante – weil du vor dem Kochen abwiegst. Was nicht in der Liste steht (z. B. ein Kebab), schätzt Gemini. Das steht dann als „geschätzt“ in der App.</p></div>
+  <div class="card"><h2>Falls etwas nicht klappt</h2>
+    <p class="small" style="margin-top:0"><b>Gemini sagt, der Text ist zu lang:</b> „Als Textdatei sichern“, die Datei im Gem unter <b>Wissen</b> hochladen und als Anweisung nur schreiben: <i>Halte dich genau an die Datei atatuerk-gemini.txt.</i></p>
+    <p class="small" style="margin-bottom:0"><b>Keine Gems:</b> In Gemini einen neuen Chat starten, die Anweisung als erste Nachricht einfügen und immer diesen Chat benutzen (am besten anheften).</p></div>`;
 };
-PAGES.steps = () => `${pageHead('Schritte vom iPhone')}
-  <div class="card"><h2>So geht's</h2>
-    <p class="small" style="margin-top:0">Die App darf selbst nicht in „Health“ schauen. Ein Kurzbefehl kopiert die heutigen Schritte, und du fügst sie im Essen-Tab mit <b>„Einfügen“</b> ein.</p>
-    <ol class="small steps-guide">
-      <li>App <b>Kurzbefehle</b> öffnen → <b>+</b> (neuer Kurzbefehl).</li>
-      <li>Aktion <b>„Health-Messwerte suchen“</b> hinzufügen (englisch „Find Health Samples“).<br>Einstellen: Typ <b>Schritte</b>, Startdatum <b>ist heute</b>.</li>
-      <li>Aktion <b>„Statistik berechnen“</b> (Calculate Statistics) hinzufügen → <b>Summe</b>.</li>
-      <li>Aktion <b>„In Zwischenablage kopieren“</b> (Copy to Clipboard) hinzufügen.</li>
-      <li>Kurzbefehl z. B. „Schritte kopieren“ nennen. Beim ersten Start fragt das iPhone, ob der Kurzbefehl Health lesen darf → <b>Erlauben</b>.</li>
-      <li>Abends: Kurzbefehl antippen → Logbuch öffnen → Essen-Tab → <b>Einfügen</b>.</li>
-    </ol>
-    <p class="tiny muted">Die genauen Namen der Aktionen können je nach iOS-Version leicht anders heißen. Du kannst die Zahl auch einfach eintippen.</p></div>`;
 function foodAbout() {
-  return `<p class="small"><b>Nährwerte:</b> USDA FoodData Central, Datensatz „SR Legacy“ (April 2018), gemeinfrei. ${F.db ? pl(F.db.foods.length, 'Lebensmittel', 'Lebensmittel') : ''} mit deutschen Namen. Werte werden nicht geschätzt – fehlt ein Wert bei der USDA, bleibt er leer.</p>
-    <p class="small"><b>Barcodes:</b> Open Food Facts (offene Datenbank, ODbL). Dabei wird nur der Barcode gesendet.</p>
-    <p class="small"><b>Kalorienbedarf:</b> Mifflin-St-Jeor-Formel; Referenzmengen für Calcium und Phosphor laut EU-Verordnung 1169/2011.</p>`;
-}
-function foodSearchHits(d, q) {
-  const names = [...new Set((d.food || []).map(e => e.n))].filter(n => C.findAll(n, q).length);
-  return names.length ? [`<div class="small"><span class="chip y">Essen</span> ${names.slice(0, 6).map(n => hl(n, q)).join(', ')}</div>`] : [];
+  return `<p class="small"><b>Nährwerte:</b> USDA FoodData Central, Datensatz „SR Legacy“ (April 2018), gemeinfrei. ${F.db ? pl(F.db.foods.length, 'Lebensmittel', 'Lebensmittel') : ''} mit deutschen Namen. Fehlt ein Wert bei der USDA, bleibt er leer.</p>
+    <p class="small"><b>Geschätzt:</b> Was Gemini schätzt, weil es nicht in der Liste steht, ist in der App immer als „geschätzt“ markiert. Die App selbst schickt nichts ins Internet.</p>
+    <p class="small"><b>Referenzmengen</b> für Calcium und Phosphor laut EU-Verordnung 1169/2011.</p>`;
 }
 
 /* ---------- Aktionen ---------- */
 window.FA = {
   fRetry() { F.err = null; loadFoods(); render(); },
-  fAdd(el) { openSearch(+el.dataset.m || defaultMeal()); },
-  // Neue Mahlzeit (Essen 6, 7 …) anlegen und gleich die Suche dafür öffnen
-  fMoreMeal() { const n = mealCountOf(S.date) + 1; extraMeals[S.date] = n; render(); openSearch(n); },
   fPick(el) {
     if (S.fs && S.fs.target === 'recipe') { openAmount(el.dataset.k, { target: 'recipe' }); return; }
-    openAmount(el.dataset.k, { m: S.fs ? S.fs.m : undefined });
+    openAmount(el.dataset.k);
   },
-  fEdit(el) { const e = (getDay(S.date).food || []).find(x => x.id === el.dataset.id); if (!e) return; S.fs = null; openAmount(e.k, { entry: e, m: e.m }); },
-  faMeal(el) { S.fa.m = +el.dataset.m; drawSheet(); },
+  fEdit(el) { const e = (getDay(S.date).food || []).find(x => x.id === el.dataset.id); if (!e) return; S.fs = null; openAmount(e.k, { entry: e }); },
   faSave() {
     const a = S.fa, e = makeEntry(); if (!e) return;
     // Zutat: Werte (auch USDA) ins Rezept übernehmen, damit es für sich allein stimmt
-    if (a.target === 'recipe') { delete e.m; if (!e.v) { const v = entryVec(e); if (v) e.v = v.slice(); } S.fr.items.push(e); S.fs = null; openSheet(fRecipeSheet); return; }
+    if (a.target === 'recipe') { delete e.t; if (!e.v) { const v = entryVec(e); if (v) e.v = v.slice(); } S.fr.items.push(e); S.fs = null; openSheet(fRecipeSheet); return; }
     const d = dayMut(a.date);
     if (a.editId) { const i = d.food.findIndex(x => x.id === a.editId); if (i >= 0) d.food[i] = e; else d.food.push(e); }
     else d.food.push(e);
@@ -1521,85 +1581,29 @@ window.FA = {
     toast(`${e.n} gelöscht.`, () => { dayMut(a.date).food.splice(i, 0, e); saveDay(a.date); render(); });
   },
   fNut() { S.fNut = !S.fNut; render(); },
-  fMealMenu(el) { S.fmm = +el.dataset.m; openSheet(mealMenuSheet); },
-  fmmCopy() { S.copy = clone((getDay(S.date).food || []).filter(e => e.m === S.fmm)); openCal('copy', S.date); openSheet(() => `${sheetHead('Auf welchen Tag kopieren?')}${calHtml()}`); },
-  fmmSave() {
-    S.fset = { n: mealName(S.fmm) };
-    openSheet(() => `${sheetHead('Als Vorlage speichern', '')}<label class="lbl" style="margin-top:0">Name der Vorlage</label>
-      <input class="inp" data-in="fset" value="${h(S.fset.n)}" autocapitalize="sentences">
-      <div class="row" style="margin-top:16px"><button class="btn ghost grow" data-act="closeSheet">Abbrechen</button><button class="btn grow" data-act="fsetSave">Speichern</button></div>`);
-  },
+  // Tag: Vorlage speichern / alles kopieren
+  fDayMenu() { openSheet(dayMenuSheet); },
+  fdSave() { S.fset = { n: '', sel: dayEntries(getDay(S.date)).map(e => e.id) }; openSheet(fSetSheet); },
+  fsetTog(el) { const s = S.fset.sel, i = s.indexOf(el.dataset.id); if (i >= 0) s.splice(i, 1); else s.push(el.dataset.id); drawSheet(); },
   fsetSave() {
-    const n = (S.fset.n || '').trim(); if (!n) { toast('Bitte einen Namen eingeben.'); return; }
-    const items = clone((getDay(S.date).food || []).filter(e => e.m === S.fmm)).map(e => { delete e.id; delete e.m; return e; });
+    const n = (S.fset.n || '').trim(), es = dayEntries(getDay(S.date)).filter(e => S.fset.sel.includes(e.id));
+    if (!es.length) { toast('Bitte mindestens einen Eintrag auswählen.'); return; }
+    if (!n) { toast('Bitte einen Namen eingeben.'); const i = $('#fsetIn'); if (i) i.focus(); return; }
+    const items = clone(es).map(e => { delete e.id; delete e.m; delete e.t; return e; });
     F.sets.push({ id: uid(), n, items }); saveSets(); closeSheet(); toast(`Vorlage „${n}“ gespeichert.`);
   },
-  fSetAdd(el) { addSet(el.dataset.id, +el.dataset.m || defaultMeal(), S.date); },
+  fdCopy() { S.copy = clone(dayEntries(getDay(S.date))); openCal('copy', S.date); openSheet(() => `${sheetHead('Auf welchen Tag kopieren?')}${calHtml()}`); },
+  fSetAdd(el) { addSet(el.dataset.id, S.fs ? S.fs.date : S.date); },
   async fSetDel(el) {
     const s = F.sets.find(x => x.id === el.dataset.id); if (!s) return;
     const ok = await confirmBox({ title: 'Vorlage löschen?', text: `„${h(s.n)}“ wird gelöscht. Bereits eingetragenes Essen bleibt.`, ok: 'Löschen', danger: true });
     closeSheet(); if (!ok) return; F.sets = F.sets.filter(x => x !== s); saveSets(); render();
   },
-  async fPasteSteps() {
-    let t = null;
-    try { if (navigator.clipboard && navigator.clipboard.readText) t = await navigator.clipboard.readText(); } catch (e) { t = null; }
-    const n = FC.parseSteps(t);
-    if (n == null) { toast(t == null ? 'Zwischenablage nicht lesbar – bitte ins Feld tippen oder einfügen.' : 'In der Zwischenablage ist keine Schrittzahl.'); const i = $('#fSteps'); if (i) i.focus(); return; }
-    const d = dayMut(S.date); d.steps = n; saveDay(S.date); render(); toast(`${C.fmtNum(n)} Schritte eingetragen.`);
-  },
   openDayFood(el) { S.tab = 'food'; S.tabWas = 'food'; S.page = null; setDate(el.dataset.d); },
-  // Barcode
-  fBarcode() { S.fbc = { code: '', msg: '', busy: false }; openSheet(fBarcodeSheet); const i = $('#fbc'); if (i) i.focus(); },
-  async fbcGo() {
-    const b = S.fbc, code = (b.code || '').replace(/\D/g, '');
-    if (code.length < 8 || code.length > 14) { b.msg = 'Bitte die 8 bis 13 Ziffern unter dem Strichcode eingeben.'; drawSheet(); return; }
-    b.busy = true; b.msg = 'Suche …'; drawSheet();
-    const r = await barcodeLookup(code); b.busy = false;
-    if (S.sheet !== fBarcodeSheet) return;
-    if (r.food) {
-      if (!r.cached) { F.my.push(r.food); saveMy(); }
-      openAmount('c:' + r.food.id, { m: S.fs && S.fs.m }); return;
-    }
-    if (r.incomplete) { openNewFood({ n: r.incomplete.n, bc: code, ml: !!r.incomplete.ml, msg: 'Produkt gefunden, aber ohne Kalorien. Bitte Werte von der Packung eintragen.' }); return; }
-    if (r.notFound) { openNewFood({ bc: code, msg: 'Diesen Barcode kennt Open Food Facts nicht. Trag die Werte von der Packung ein – beim nächsten Mal ist es gespeichert.' }); return; }
-    openNewFood({ bc: code, msg: `Suche nicht möglich (${h(r.error)}). Du kannst die Werte von der Packung eintragen.` });
-  },
-  // Eigenes Lebensmittel
-  fNewFood() { openNewFood(); },
-  fnewEdit(el) { editMyFood(el.dataset.id); },
-  fnewMl(el) { S.fnew.ml = el.dataset.v === '1'; drawSheet(); },
-  fnewSave() {
-    const n = S.fnew, name = (n.n || '').trim(), kcal = C.num(n.kcal);
-    if (!name) { toast('Bitte einen Namen eingeben.'); return; }
-    if (kcal == null || kcal < 0) { toast('Bitte mindestens die Kalorien eintragen.'); return; }
-    // Beim Bearbeiten: unveränderte Felder behalten ihren genauen Wert (kein Rundungsfehler durch Salz ↔ Natrium)
-    const v = n.v0 ? n.v0.slice() : FC.emptyVec();
-    for (const [k] of NEWF) {
-      const i = k === 'salt' ? IX.na : IX[k];
-      if (n.init && String(n[k] == null ? '' : n[k]) === String(n.init[k] == null ? '' : n.init[k])) continue;
-      const x = C.num(n[k]); if (x == null || x < 0) { v[i] = null; continue; }
-      v[i] = k === 'salt' ? Math.round(x / 2.5 * 1000 * 10) / 10 : x;
-    }
-    // Werte von Open Food Facts selbst geändert → als eigenes Lebensmittel kennzeichnen
-    const changed = n.v0 && JSON.stringify(v) !== JSON.stringify(n.v0);
-    const f = { id: n.id || uid(), n: name, v, p: [], src: n.src === 'off' && !changed ? 'off' : 'own' };
-    if (n.bc) f.bc = n.bc; if (n.ml) { f.ml = 1; f.d = 1; }
-    const pg = C.num(n.pg); if ((n.pl || '').trim() && pg > 0) f.p.push([(n.pl || '').trim(), pg]);
-    const i = F.my.findIndex(x => x.id === f.id); if (i >= 0) F.my[i] = f; else F.my.push(f);
-    saveMy();
-    if (S.fnewBack === 'page') { closeSheet(); render(); toast('Gespeichert.'); return; }
-    openAmount('c:' + f.id, { m: S.fs && S.fs.m });
-  },
-  async fnewDel() {
-    const id = S.fnew.id; const f = F.my.find(x => x.id === id); if (!f) return;
-    const ok = await confirmBox({ title: 'Lebensmittel löschen?', text: `„${h(f.n)}“ verschwindet aus der Suche. Schon eingetragenes Essen behält seine Werte.`, ok: 'Löschen', danger: true });
-    closeSheet(); if (!ok) return;
-    F.my = F.my.filter(x => x.id !== id); F.favs = F.favs.filter(k => k !== 'c:' + id); saveMy(); saveFavs(); render();
-  },
   // Rezepte
   fNewRecipe() { openRecipe(null); },
   frEdit(el) { const r = F.recipes.find(x => x.id === el.dataset.id); if (r) openRecipe(r); },
-  frAdd() { S.fs = { q: '', target: 'recipe' }; openSheet(fSearchSheet); const i = $('#fq'); if (i) i.focus(); },
+  frAdd() { S.fs = { q: '', target: 'recipe', date: S.date }; openSheet(fSearchSheet); },
   frDel(el) { S.fr.items.splice(+el.dataset.i, 1); drawSheet(); },
   frSave() {
     const r = S.fr, n = (r.n || '').trim();
@@ -1616,18 +1620,48 @@ window.FA = {
     const r = S.fr; const ok = await confirmBox({ title: 'Rezept löschen?', text: `„${h(r.n)}“ wird gelöscht. Schon eingetragenes Essen behält seine Werte.`, ok: 'Löschen', danger: true });
     closeSheet(); if (!ok) return; F.recipes = F.recipes.filter(x => x.id !== r.id); F.favs = F.favs.filter(k => k !== 'r:' + r.id); saveRecipes(); saveFavs(); render();
   },
-  // Profil
-  profSex(el) { F.profile = Object.assign({}, F.profile, { sex: el.dataset.v }); saveProfile(); render(); },
-  profAct(el) { F.profile = Object.assign({}, F.profile, { act: Number(el.dataset.v) }); saveProfile(); render(); },
-  profSteps(el) { F.profile = Object.assign({}, F.profile, { useSteps: el.dataset.v === '1' }); saveProfile(); render(); }
+  // Von Gemini einfügen
+  giOpen() { S.gi = { text: '', rows: null, msg: '', date: S.fs ? S.fs.date : S.date }; openSheet(giSheet); },
+  async giPaste() {
+    let t = null;
+    try { if (navigator.clipboard && navigator.clipboard.readText) t = await navigator.clipboard.readText(); } catch (e) { t = null; }
+    if (S.sheet !== giSheet) return;
+    if (t == null) { S.gi.msg = 'Die Zwischenablage ließ sich nicht lesen. Tipp lange ins Feld darunter und wähle „Einfügen“.'; drawSheet(); return; }
+    S.gi.text = t; giRun();
+  },
+  giParse() { giRun(); },
+  giDel(el) { S.gi.rows.splice(+el.dataset.i, 1); drawSheet(); },
+  giReset() { S.gi.rows = null; S.gi.text = ''; S.gi.msg = ''; drawSheet(); },
+  giHelp() { closeSheet(); go('gem'); },
+  giSave() {
+    const gi = S.gi, ok = gi.rows.filter(r => r.kind !== 'missing'); if (!ok.length) return;
+    const d = dayMut(gi.date), ids = [], now = Date.now();
+    ok.forEach((r, i) => {
+      const g = Math.round(r.g * 10) / 10;
+      const e = { id: uid(), k: r.kind === 'usda' ? r.f.k : 'g:' + uid(), n: r.name, q: g, u: 'g', ug: 1, g, t: now + i };
+      if (r.approx) e.approx = 1;
+      if (r.kind === 'est') { e.est = 1; e.v = FC.estVec(r.est, r.g); }
+      if (r.kind === 'pack') { e.pack = 1; e.v = FC.packVec(r.pack); }
+      ids.push(e.id); d.food.push(e);
+    });
+    saveDay(gi.date); closeSheet(); render();
+    toast(`${pl(ok.length, 'Eintrag', 'Einträge')} eingetragen.`, () => { const dd = dayMut(gi.date); dd.food = dd.food.filter(e => !ids.includes(e.id)); saveDay(gi.date); render(); });
+  },
+  // Gemini einrichten
+  async gemCopy() {
+    const txt = geminiText();
+    try { await navigator.clipboard.writeText(txt); toast('Anweisung kopiert – jetzt in Gemini einfügen.'); return; } catch (e) {}
+    openSheet(() => `${sheetHead('Anweisung', 'Fertig')}<p class="small muted" style="margin-top:0">Kopieren hat nicht geklappt. Ins Feld tippen → <b>Alles auswählen</b> → <b>Kopieren</b>.</p>
+      <textarea class="inp" rows="10" readonly>${h(txt)}</textarea>`);
+  },
+  async gemShare() { const r = await shareFile('atatuerk-gemini.txt', geminiText(), 'text/plain', `${APP_NAME}: Anweisung für Gemini`); if (r === 'downloaded') toast('Datei gespeichert.'); }
 };
 window.FIN = {
   fq(el) { S.fs.q = el.value; const r = $('#fres'); if (r) r.innerHTML = fResults(); },
   faq(el) { S.fa.q = el.value; const p = $('#fprev'); if (p) p.innerHTML = fPreview(); },
   fpo(el) { S.fpo[el.dataset.f] = el.value; },
   fset(el) { S.fset.n = el.value; },
-  fbc(el) { S.fbc.code = el.value; },
-  fnew(el) { S.fnew[el.dataset.f] = el.value; },
+  giText(el) { S.gi.text = el.value; },
   frn(el) { S.fr.n = el.value; },
   frs(el) { S.fr.servings = el.value; const s = $('#frsum'); if (s) { const t = recipeTotals(S.fr), sv = C.num(el.value), raw = S.fr.items.reduce((a, b) => a + b.g, 0); s.textContent = `Gesamt ${fmt0(t.tot[IX.kcal])} kcal · roh ${fmt0(raw)} g${sv > 0 ? ` · pro Portion ${fmt0(t.tot[IX.kcal] / sv)} kcal` : ''}`; } },
   frw(el) { S.fr.total = el.value; }
@@ -1638,41 +1672,30 @@ window.FCH = {
     if (!nu) return; const g = (C.num(a.q) || 0) * old.g;
     a.u = nu.label; a.q = nu.por ? 1 : Math.round(g / nu.g) || (nu.label === 'ml' ? 250 : 100); drawSheet();
   },
-  // Schritte/Gewicht/Profil: nur die Zusammenfassung neu zeichnen, damit das nächste Feld den Fokus behält
-  steps(el) {
-    const v = el.value.trim(), d = dayMut(S.date);
-    if (!v) d.steps = null; else { const n = FC.parseSteps(v); if (n == null) { toast('Bitte eine Zahl eingeben.'); return; } d.steps = n; el.value = C.fmtNum(n); }
-    saveDay(S.date); fRefresh();
-  },
+  // Gewicht für den Tag des Feldes (Essen-Tab: angezeigter Tag; Gewicht-Tab: heute)
   weight(el) {
-    const v = el.value.trim(), d = dayMut(S.date);
-    if (!v) d.weight = null; else { const n = C.num(v); if (!(n >= 20 && n <= 400)) { toast('Bitte das Gewicht in kg eingeben, z. B. 72,5.'); return; } d.weight = Math.round(n * 10) / 10; el.value = String(d.weight).replace('.', ','); }
-    saveDay(S.date); fRefresh();
-  },
-  prof(el) {
-    const f = el.dataset.f, v = el.value.trim(), n = C.num(v);
-    const ok = { birth: n >= 1900 && n <= Number(today().slice(0, 4)) - 10, height: n >= 100 && n <= 250, weight: n >= 20 && n <= 400, goal: n != null && Math.abs(n) <= 2000 };
-    F.profile = Object.assign({}, F.profile);
-    if (!v) delete F.profile[f]; else if (!ok[f]) { toast('Dieser Wert passt nicht – bitte prüfen.'); return; } else F.profile[f] = f === 'weight' ? Math.round(n * 10) / 10 : Math.round(n);
-    saveProfile(); const r = $('#profRes'); if (r) r.innerHTML = profResult();
+    const iso = el.dataset.d || S.date, v = el.value.trim(), d = dayMut(iso);
+    if (!v) d.weight = null;
+    else { const n = C.num(v); if (!(n >= 20 && n <= 400)) { toast('Bitte das Gewicht in kg eingeben, z. B. 72,5.'); return; } d.weight = Math.round(n * 10) / 10; el.value = String(d.weight).replace('.', ','); }
+    saveDay(iso);
+    if (S.tab === 'weight') render();
   }
 };
-function fRefresh() { const s = $('#fSum'); if (s) s.innerHTML = fSummary(S.date); }
 // Im Rezept-Ablauf führt „Zurück“ (und Tippen daneben) zum Rezept bzw. zur Suche statt alles zu schließen
 {
   const baseClose = A.closeSheet;
   A.closeSheet = function (el, ev) {
     if (S.sheet === fSearchSheet && S.fs && S.fs.target === 'recipe' && S.fr) { S.fs = null; openSheet(fRecipeSheet); return; }
     if (S.sheet === fAmountSheet && S.fa && faBack()) {
-      if (S.fa.target === 'recipe' && S.fr) { S.fs = { q: (S.fs && S.fs.q) || '', target: 'recipe' }; openSheet(fSearchSheet); return; }
+      if (S.fa.target === 'recipe' && S.fr) { S.fs = { q: (S.fs && S.fs.q) || '', target: 'recipe', date: S.date }; openSheet(fSearchSheet); return; }
       openSheet(fSearchSheet); return;
     }
     return baseClose.call(A, el, ev);
   };
 }
 window.FKEY = {
-  fq(t) { t.blur(); }, faq() { FA.faSave(); }, fbc() { FA.fbcGo(); },
-  fSteps(t) { t.blur(); }, fWeight(t) { t.blur(); }
+  fq(t) { t.blur(); }, faq() { FA.faSave(); }, fsetIn() { FA.fsetSave(); },
+  fWeight(t) { t.blur(); }, wIn(t) { t.blur(); }
 };
 </script>
 <script>boot().then(loadFoods);</script>
