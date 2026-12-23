@@ -7,8 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Atatürk">
-<meta name="theme-color" content="#000000">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f0ea" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
 <meta name="format-detection" content="telephone=no">
 <title>Atatürk</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,15 +17,30 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>
 /* Gestaltung nach Dieter Rams: so wenig Design wie möglich.
-   Schwarz und ruhige warme Grautöne; Orange nur für das Wichtigste, Gelb für Erfolge. Kein Blau. */
+   Dunkel oder hell je nach iPhone, ruhige warme Grautöne; Orange nur für das Wichtigste, Gelb für Erfolge. Kein Blau. */
 :root{
   --bg:#000000; --surface:#131211; --surface2:#1e1d1b; --panel:#171615; --line:#262422; --line2:#3a3733;
   --text:#f3f0ea; --muted:#a39d94; --faint:#6e6962;
   --orange:#ff7a1a; --accent:#ff7a1a; --on-accent:#140a03; --orange-l:#2a1608;
   --red:#ff5a4e; --red-l:#2e1210; --yellow:#ffd43b; --yellow-l:#262008;
+  --bar:rgba(0,0,0,.86); --mark:#5a4510; --toast:#f3f0ea; --toast-t:#1a1816; --toast-a:#b3400a; --edge:transparent;
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
   --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
   color-scheme:dark; accent-color:var(--orange);
+}
+/* Heller Modus: folgt automatisch der Einstellung am iPhone */
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f3f0ea; --surface:#ffffff; --surface2:#ece7de; --panel:#fbf9f5; --line:#e6e1d7; --line2:#cbc4b7;
+    --text:#1b1916; --muted:#625c53; --faint:#6f685f;
+    --orange:#b84a08; --accent:#ff7a1a; --on-accent:#140a03; --orange-l:#fbe6d6;
+    --red:#c22f25; --red-l:#fae3e0; --yellow:#8a6700; --yellow-l:#f6ecc9;
+    --bar:rgba(243,240,234,.9); --mark:#ffe08a; --toast:#1b1916; --toast-t:#f3f0ea; --toast-a:#ff9a4d; --edge:#e6e1d7;
+    color-scheme:light;
+  }
+  /* Uhr und Akku des iPhones sind in der App weiß: dahinter bleibt ein dunkler Streifen */
+  #head::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--safe-t);background:#000}
+  .btn.danger,.micbtn.on{color:#fff}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:rgba(255,122,26,.14)}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
@@ -41,11 +57,11 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--surface) inset;-webk
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
-mark{background:#5a4510;color:inherit;box-shadow:0 0 0 2px #5a4510;border-radius:3px;font-weight:600}
+mark{background:var(--mark);color:inherit;box-shadow:0 0 0 2px var(--mark);border-radius:3px;font-weight:600}
 .num{font-variant-numeric:tabular-nums}
 
 /* ---------- Grundlayout ---------- */
-#head{position:sticky;top:0;z-index:30;background:rgba(0,0,0,.86);-webkit-backdrop-filter:saturate(1.4) blur(18px);backdrop-filter:saturate(1.4) blur(18px);
+#head{position:sticky;top:0;z-index:30;background:var(--bar);-webkit-backdrop-filter:saturate(1.4) blur(18px);backdrop-filter:saturate(1.4) blur(18px);
   border-bottom:1px solid var(--line);padding:calc(var(--safe-t) + 6px) calc(var(--safe-r) + 6px) 8px calc(var(--safe-l) + 6px)}
 .dayrow{display:flex;align-items:center;justify-content:space-between;max-width:600px;margin:0 auto}
 .navbtn{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted)}
@@ -58,7 +74,7 @@ button.daytitle:active{background:var(--surface2)}
 .daydate{font-size:13px;color:var(--muted);margin-top:1px;letter-spacing:.1px}
 .todaypill{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--orange);border:1px solid var(--line2);border-radius:999px;padding:6px 14px;min-height:34px}
 #view{max-width:600px;margin:0 auto;padding:6px calc(var(--safe-r) + 14px) calc(100px + var(--safe-b)) calc(var(--safe-l) + 14px)}
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:rgba(0,0,0,.86);-webkit-backdrop-filter:saturate(1.4) blur(18px);backdrop-filter:saturate(1.4) blur(18px);
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--bar);-webkit-backdrop-filter:saturate(1.4) blur(18px);backdrop-filter:saturate(1.4) blur(18px);
   border-top:1px solid var(--line);padding:0 var(--safe-r) var(--safe-b) var(--safe-l)}
 .tab{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;letter-spacing:.2px;color:var(--faint)}
 .tab svg{width:24px;height:24px}
@@ -67,10 +83,10 @@ body.kb #tabs{display:none}
 body.kb #view{padding-bottom:40px}
 
 /* ---------- Bausteine ---------- */
-.card{background:var(--surface);border-radius:16px;padding:16px;margin:10px 0}
-/* Überschriften in Karten: klein, Großbuchstaben, grau – wie die Beschriftung auf einem Braun-Gerät */
-h2{font-size:12.5px;margin:0 0 12px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);display:flex;align-items:center;gap:8px}
-h2 .cnt{font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--text)}
+.card{background:var(--surface);border-radius:20px;padding:16px;margin:10px 0;box-shadow:inset 0 0 0 1px var(--edge)}
+/* Überschriften in Karten: gut lesbar, wie in den iPhone-Apps */
+h2{font-size:18px;margin:0 0 10px;font-weight:650;letter-spacing:-.2px;color:var(--text);display:flex;align-items:center;gap:8px}
+h2 .cnt{font-size:14px;font-weight:500;letter-spacing:0;color:var(--muted)}
 h3{font-size:11.5px;margin:20px 0 6px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--faint)}
 .pagehead{display:flex;align-items:center;gap:6px;margin:10px 0 6px;min-height:44px}
 .pagehead h1{font-size:28px;margin:0;font-weight:650;letter-spacing:-.5px}
@@ -148,10 +164,10 @@ label.lbl,span.lbl{display:block;font-size:13px;font-weight:500;color:var(--mute
   @keyframes fade{from{opacity:0}to{opacity:1}}
 }
 #toast{position:fixed;left:16px;right:16px;bottom:calc(76px + var(--safe-b));z-index:70;max-width:560px;margin:0 auto;display:none;
-  background:#f3f0ea;color:#1a1816;border-radius:12px;padding:6px 6px 6px 16px;align-items:center;gap:8px;font-size:15px}
+  background:var(--toast);color:var(--toast-t);border-radius:12px;padding:6px 6px 6px 16px;align-items:center;gap:8px;font-size:15px}
 #toast.show{display:flex}
 #toast.top{bottom:auto;top:calc(8px + var(--safe-t))}
-#toast button{min-height:44px;padding:0 14px;color:#c2410c;font-weight:600;border-radius:8px}
+#toast button{min-height:44px;padding:0 14px;color:var(--toast-a);font-weight:600;border-radius:8px}
 
 /* ---------- Kalender ---------- */
 .cal{margin-top:8px}
@@ -220,6 +236,17 @@ button.kv{min-height:44px;align-items:center;text-align:left}
 .selwrap::after{content:"▾";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--orange);pointer-events:none}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
 .toolbar .btn svg{width:20px;height:20px}
+.acc{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;text-align:left;border-top:1px solid var(--line);font-size:16px;font-weight:500}
+.acc .sum{margin-left:auto;font-size:14px;font-weight:400;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.acc svg{width:16px;height:16px;flex:none;color:var(--faint);transition:transform .15s}
+.acc.open svg{transform:rotate(90deg)}
+.accbox{padding:0 0 10px}
+.accs{margin:14px 0 -10px}
+.sub1{padding-left:14px;color:var(--muted)}
+.unk{color:var(--faint);font-weight:400}
+.mhead{display:flex;align-items:baseline;gap:8px;padding:12px 0 4px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.mhead b{font-weight:600;color:var(--text)} .mhead span{margin-left:auto;text-align:right}
+.mhead+.entry{border-top:0}
 .nut{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .nut .row{justify-content:space-between}
 .nut .v{font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
@@ -233,7 +260,7 @@ button.kv{min-height:44px;align-items:center;text-align:left}
 .brand{font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:13px 0 9px}
 .daytitle.date{font-size:clamp(16px,5vw,21px);letter-spacing:-.3px;padding:4px 6px}
 .tab.plusbtn{color:var(--on-accent)}
-.plusbtn .pc{width:58px;height:58px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;margin-top:-20px;box-shadow:0 0 0 5px #000}
+.plusbtn .pc{width:58px;height:58px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;margin-top:-20px;box-shadow:0 0 0 5px var(--bg)}
 .plusbtn .pc svg{width:28px;height:28px}
 .plusbtn:active .pc{filter:brightness(.88)}
 .gembtn svg{width:20px;height:20px}
@@ -855,7 +882,7 @@ const DayCore = (() => {
      ===================================================================== -->
 <script>
 'use strict';
-const APP_VERSION = '2.4.0'; // muss mit VERSION in sw.js übereinstimmen
+const APP_VERSION = '2.5.0'; // muss mit VERSION in sw.js übereinstimmen
 const APP_NAME = 'Atatürk';
 const C = Core;
 const $ = (s, r = document) => r.querySelector(s);
@@ -1486,11 +1513,12 @@ window.__app = { S, DB, C, render, setDate };
 const FoodCore = (() => {
   // Reihenfolge wie in foods.json ("nutrients")
   const KEYS = ['kcal', 'prot', 'fat', 'carb', 'fib', 'sug', 'sat', 'mufa', 'pufa', 'trans', 'chol', 'na', 'k', 'ca', 'mg', 'p', 'fe', 'zn', 'cu', 'mn', 'se',
-    'vitA', 'vitC', 'vitD', 'vitE', 'vitK', 'b1', 'b2', 'b3', 'b6', 'fol', 'b12', 'water', 'alc', 'caf'];
+    'vitA', 'vitC', 'vitD', 'vitE', 'vitK', 'b1', 'b2', 'b3', 'b6', 'fol', 'b12', 'water', 'alc', 'caf', 'starch']; // Neues immer hinten anhängen: alte Einträge tragen kürzere Listen, dort ist es dann „unbekannt“
   const IX = {}; KEYS.forEach((k, i) => IX[k] = i);
   const N = KEYS.length;
   // EU-Referenzmengen für die angezeigten Mineralstoffe (Verordnung (EU) 1169/2011, Anhang XIII)
-  const NRV = { ca: 800, p: 700 };
+  // (Niacin und Folat fehlen bewusst: Die USDA zählt sie anders als die EU)
+  const NRV = { ca: 800, p: 700, mg: 375, k: 2000, fe: 14, zn: 10, cu: 1, mn: 2, se: 55, vitA: 800, vitC: 80, vitD: 5, vitE: 12, vitK: 75, b1: 1.1, b2: 1.4, b6: 1.4, b12: 2.5 };
   const emptyVec = () => new Array(N).fill(null);
 
   // Summe vieler Einträge [{v (pro 100 g), g, miss?}]. miss[i] = bei mindestens einem Eintrag unbekannt, has[i] = bei mindestens einem bekannt.
@@ -1685,7 +1713,7 @@ function loadFoods() {
   if (F.db || F.loading) return F.loading;
   F.err = null;
   F.loading = fetch('foods.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(j => { for (const f of j.foods) { f.k = 'u:' + f.i; f.src = 'usda'; F.byId.set(f.k, f); } F.db = j; F.prompt = null; })
+    .then(j => { for (const f of j.foods) { f.k = 'u:' + f.i; f.src = 'usda'; F.byId.set(f.k, f); } F.db = j; F.prompt = null; upgradeRecipes(); })
     .catch(e => { F.err = (e && e.message) || String(e); })
     .finally(() => {
       F.loading = null; if (!S.settings) return;
@@ -1693,6 +1721,16 @@ function loadFoods() {
       if (S.sheet === fSearchSheet) { const r = $('#fres'); if (r) r.innerHTML = fResults(); }
     });
   return F.loading;
+}
+// Rezepte aus älteren Versionen um die Stärke ergänzen, alle anderen Werte bleiben gleich
+function upgradeRecipes() {
+  let ch = false; const i = IX.starch;
+  for (const r of F.recipes) {
+    if (!r.v || r.v.length > i || !(r.items || []).length) continue;
+    const x = FC.recipe(itemsOf(r.items), r.total || 0); while (r.v.length < i) r.v.push(null);
+    r.v[i] = x.v[i]; if (x.miss && x.miss[i]) { r.miss = r.miss || new Array(FC.N).fill(false); r.miss[i] = true; } ch = true;
+  }
+  if (ch) saveRecipes();
 }
 function food(k) {
   if (!k) return null;
@@ -1709,7 +1747,7 @@ function foodForEntry(e) {
   if (e.u !== 'g' && e.u !== 'ml' && e.ug > 0) g.p.push([e.u, e.ug]);
   return g;
 }
-const entryVec = e => e.v || (food(e.k) || {}).v || null;
+const entryVec = e => { if (e.v && (e.v.length >= FC.N || !String(e.k).startsWith('u:'))) return e.v; return (food(e.k) || {}).v || e.v || null; };
 const entryMiss = e => e.miss || (food(e.k) || {}).miss || null;
 const itemsOf = list => (list || []).map(e => ({ v: entryVec(e), g: e.g, miss: entryMiss(e) }));
 const dayTotals = day => FC.sum(itemsOf(day && day.food));
@@ -1766,39 +1804,49 @@ function renderFood() {
   let out = top;
   out += `<section class="card"><div class="kpi"><b class="num">${fmt0(eaten)}</b><span class="muted">kcal gegessen</span></div>
     <div class="macros">${mk('prot', 'Eiweiß')}${mk('fat', 'Fett')}${mk('carb', 'Kohlenhydr.')}</div>
-    ${S.fNut ? nutList(t) : ''}
-    <button class="btn ghost sm" style="margin-top:6px" data-act="fNut">${S.fNut ? 'Weniger anzeigen' : 'Alle Nährwerte'}</button></section>`;
+    ${list.length ? nutList(t) : ''}</section>`;
   out += `<section class="card"><div class="mealhead"><h2>Gegessen ${list.length ? `<span class="cnt">${C.fmtNum(list.length)}</span>` : ''}</h2>
       ${list.length ? `<button class="xbtn" data-act="fDayMenu" aria-label="Mehr zu diesem Tag">${I.more}</button>` : ''}</div>
-    ${list.length ? list.map(entryRow).join('') : '<div class="empty">Noch nichts eingetragen.<br>Tipp unten auf das orange <b style="color:var(--orange)">+</b>.</div>'}</section>`;
+    ${list.length ? meals(list, iso).map(m => `<div class="mhead"><b>${m.t ? hhmm(m.t) + ' Uhr' : 'Ohne Uhrzeit'}</b><span>${fmt0(m.items.reduce((a, e) => a + entryKcal(e), 0))} kcal · Stärke ${starchText(m.items)}</span></div>${m.items.map(entryRow).join('')}`).join('') : '<div class="empty">Noch nichts eingetragen.<br>Tipp unten auf das orange <b style="color:var(--orange)">+</b>.</div>'}</section>`;
   out += `<section class="card"><div class="wrow"><h2 class="grow" style="margin:0"><label for="fWeight">Gewicht</label></h2>
     <input class="inp num" id="fWeight" inputmode="decimal" data-ch="weight" data-d="${iso}" value="${day.weight != null ? h(String(day.weight).replace('.', ',')) : ''}" placeholder="–" aria-label="Gewicht in kg"><span class="muted">kg</span></div></section>`;
   return out;
 }
 function entryRow(e) {
-  const time = e.t && C.localISO(new Date(e.t)) === S.date ? ' · ' + hhmm(e.t) : '';
-  return `<button class="entry" data-act="fEdit" data-id="${e.id}"><span class="en"><b>${h(e.n)}</b><span class="tiny muted">${h(qtyText(e))}${e.est ? ' · geschätzt' : e.pack ? ' · Packung' : ''}${time}</span></span>
+  const st = starchText([e]);
+  return `<button class="entry" data-act="fEdit" data-id="${e.id}"><span class="en"><b>${h(e.n)}</b><span class="tiny muted">${h(qtyText(e))}${e.est ? ' · geschätzt' : e.pack ? ' · Packung' : ''} · Stärke ${st === 'unbekannt' ? '?' : st}</span></span>
     <span class="kc">${fmt0(entryKcal(e))}</span></button>`;
 }
-// Nur Makros und das Wichtigste – keine Vitamine
-const NUTS = [
-  ['Energie & Makros', [['kcal', 'Energie', 'kcal', 0], ['prot', 'Eiweiß', 'g', 1], ['fat', 'Fett', 'g', 1], ['sat', 'davon gesättigt', 'g', 1], ['carb', 'Kohlenhydrate', 'g', 1],
-    ['sug', 'davon Zucker', 'g', 1], ['fib', 'Ballaststoffe', 'g', 1], ['salt', 'Salz', 'g', 1], ['alc', 'Alkohol', 'g', 1], ['caf', 'Koffein', 'mg', 0], ['water', 'Wasser (aus Essen)', 'g', 0]]],
-  ['Mineralstoffe', [['ca', 'Calcium', 'mg', 0], ['p', 'Phosphor', 'mg', 0]]]
-];
+// Aufklappbar. Alkohol, Koffein, Wasser und einzelne Fettsäuren bleiben gespeichert, werden aber nicht gezeigt.
+const NUTS = {
+  mak: ['Makronährstoffe', [['prot', 'Eiweiß', 'g', 1], ['fat', 'Fett', 'g', 1], ['sat', 'davon gesättigt', 'g', 1, 1], ['carb', 'Kohlenhydrate', 'g', 1], ['starch', 'davon Stärke', 'g', 1, 1], ['sug', 'davon Zucker', 'g', 1, 1], ['fib', 'Ballaststoffe', 'g', 1], ['salt', 'Salz', 'g', 1]]],
+  vit: ['Vitamine', [['vitA', 'Vitamin A', 'µg', 0], ['vitC', 'Vitamin C', 'mg', 0], ['vitD', 'Vitamin D', 'µg', 1], ['vitE', 'Vitamin E', 'mg', 1], ['vitK', 'Vitamin K', 'µg', 0], ['b1', 'Vitamin B1', 'mg', 2], ['b2', 'Vitamin B2', 'mg', 2], ['b3', 'Niacin (B3)', 'mg', 1], ['b6', 'Vitamin B6', 'mg', 2], ['fol', 'Folat (B9)', 'µg', 0], ['b12', 'Vitamin B12', 'µg', 1]]],
+  min: ['Mineralstoffe', [['ca', 'Calcium', 'mg', 0], ['p', 'Phosphor', 'mg', 0], ['cap'], ['mg', 'Magnesium', 'mg', 0], ['k', 'Kalium', 'mg', 0], ['na', 'Natrium', 'mg', 0], ['fe', 'Eisen', 'mg', 1], ['zn', 'Zink', 'mg', 1], ['cu', 'Kupfer', 'mg', 2], ['mn', 'Mangan', 'mg', 1], ['se', 'Selen', 'µg', 0]]]
+};
+// „unbekannt“ = kein Lebensmittel hat einen Wert, „mind.“ = bei einem Teil fehlt er
+const nutVal = (t, k, unit, dec) => { const i = k === 'salt' ? IX.na : IX[k]; return !t.has[i] ? 'unbekannt' : `${t.miss[i] ? 'mind. ' : ''}${C.fmtNum(k === 'salt' ? t.tot[i] * 2.5 / 1000 : t.tot[i], dec)} ${unit}`; };
+const starchText = list => nutVal(FC.sum(itemsOf(list)), 'starch', 'g', 0);
+const caP = t => { const a = IX.ca, b = IX.p; return !t.has[a] || !t.has[b] || !(t.tot[b] > 0) ? 'unbekannt' : `${t.miss[a] || t.miss[b] ? 'ca. ' : ''}${C.fmtNum(t.tot[a] / t.tot[b], 1)} : 1`; };
 function nutList(t) {
-  let any = false, out = '';
-  for (const [title, rows] of NUTS) {
-    out += `<h3>${title}</h3>`;
-    for (const [k, l, unit, dec] of rows) {
-      const i = k === 'salt' ? IX.na : IX[k]; let v = t.tot[i]; if (k === 'salt') v = v * 2.5 / 1000;
-      const miss = t.miss[i]; if (miss) any = true;
-      const ref = FC.NRV[k];
-      out += `<div class="nut"><div class="row"><span>${l}${miss ? ' *' : ''}</span><span class="v">${C.fmtNum(v, dec)} ${unit}${ref ? ` <span class="muted" style="font-weight:400">· ${Math.round(v / ref * 100)} %</span>` : ''}</span></div>
+  const S0 = S.nutOpen || (S.nutOpen = {}), sums = { mak: `Stärke ${nutVal(t, 'starch', 'g', 0)}`, vit: '', min: `Ca : P ${caP(t)}` };
+  return `<div class="accs">${Object.keys(NUTS).map(g => {
+    const [title, rows] = NUTS[g], open = !!S0[g];
+    return `<button class="acc ${open ? 'open' : ''}" data-act="fNutG" data-g="${g}" aria-expanded="${open}">${title}<span class="sum">${open ? '' : sums[g]}</span>${I.right}</button>${open ? `<div class="accbox">${rows.map(([k, l, unit, dec, sub]) => {
+      if (k === 'cap') return `<div class="nut"><div class="row"><span>Calcium : Phosphor</span><span class="v">${caP(t)}</span></div></div>`;
+      const val = nutVal(t, k, unit, dec), un = val === 'unbekannt', ref = un ? 0 : FC.NRV[k], v = t.tot[IX[k]];
+      return `<div class="nut"><div class="row"><span class="${sub ? 'sub1' : ''}">${l}</span><span class="v ${un ? 'unk' : ''}">${val}${ref ? ` <span class="muted" style="font-weight:400">· ${Math.round(v / ref * 100)} %</span>` : ''}</span></div>
         ${ref ? `<div class="pbar thin ${v >= ref ? 'y' : ''}"><i style="width:${Math.min(100, v / ref * 100).toFixed(1)}%"></i></div>` : ''}</div>`;
-    }
+    }).join('')}<p class="tiny muted" style="margin:8px 0 0">${g === 'mak' ? 'Stärke gibt es bei der USDA nicht für alles. Fehlt sie, wird nichts geschätzt.' : '% der EU-Referenzmenge, nur aus Nahrung.'} „mind.“: Bei einem Teil fehlt der Wert.</p></div>` : ''}`;
+  }).join('')}</div>`;
+}
+// Mahlzeiten: Was innerhalb einer Stunde eingetragen wurde, gehört zusammen
+function meals(list, iso) {
+  const out = [];
+  for (const e of list) {
+    const t = e.t && C.localISO(new Date(e.t)) === iso ? e.t : null, g = out[out.length - 1];
+    if (g && ((t && g.last && t - g.last <= 3600000) || (!t && !g.last))) { g.items.push(e); if (t) g.last = t; } else out.push({ t, last: t, items: [e] });
   }
-  return out + `<p class="tiny muted">% = Anteil an der EU-Referenzmenge (VO 1169/2011).${any ? ' * Für mindestens ein Lebensmittel ist dieser Wert nicht bekannt (z. B. bei Geschätztem) – die Summe ist also eher höher.' : ''}</p>`;
+  return out;
 }
 
 /* ---------- Suchen & Hinzufügen ---------- */
@@ -1850,7 +1898,7 @@ function fAmountSheet() {
   const a = S.fa, f = curFood(); if (!f) return sheetHead('Nicht gefunden');
   const units = unitList(f), u = units.find(x => x.label === a.u) || units[0];
   const fixed = f.gone || f.src === 'est' || f.src === 'pack';
-  return `${sheetHead(h(f.n), faBack() ? 'Zurück' : 'Abbrechen')}<div class="tiny muted" style="margin-top:-4px">${srcText(f)}${f.gone ? ' · (gelöscht – Werte vom Eintrag)' : ''}</div>
+  return `${sheetHead(h(f.n), faBack() ? 'Zurück' : 'Abbrechen')}<div class="tiny muted">${srcText(f)}${f.gone ? ' · (gelöscht – Werte vom Eintrag)' : ''}</div>
     <div class="row" style="margin-top:14px"><input class="inp num" id="faq" data-in="faq" inputmode="decimal" value="${h(String(a.q).replace('.', ','))}" style="width:104px;flex:none;font-size:22px;font-weight:600;text-align:center" aria-label="Menge">
       <span class="selwrap"><select class="inp" data-ch="fau" aria-label="Einheit">${units.map(x => `<option value="${h(x.label)}" ${x.label === u.label ? 'selected' : ''}>${h(unitOpt(x, f))}</option>`).join('')}</select></span></div>
     <div id="fprev">${fPreview()}</div>
@@ -1864,7 +1912,8 @@ function fPreview() {
   const { f, u, g } = faGrams(); const v = f.v || [];
   const val = k => v[IX[k]] == null ? '–' : C.fmtNum(v[IX[k]] * g / 100, k === 'kcal' ? 0 : 1);
   return `<div class="macros"><div class="macro"><b>${val('kcal')}</b><span>kcal</span></div><div class="macro"><b>${val('prot')} g</b><span>Eiweiß</span></div><div class="macro"><b>${val('carb')} g</b><span>Kohlenhydr.</span></div></div>
-    <p class="tiny muted" style="margin:6px 2px 0">${u.por || u.label !== baseUnit(f) ? `= ${C.fmtNum(g, g % 1 ? 1 : 0)} ${baseUnit(f)} · ` : ''}Fett ${val('fat')} g · Zucker ${val('sug')} g · Ballaststoffe ${val('fib')} g</p>`;
+    <p class="tiny muted" style="margin:6px 2px 0">${u.por || u.label !== baseUnit(f) ? `= ${C.fmtNum(g, g % 1 ? 1 : 0)} ${baseUnit(f)} · ` : ''}Fett ${val('fat')} g · Zucker ${val('sug')} g · Ballaststoffe ${val('fib')} g</p>
+    <p class="small" style="margin:6px 2px 0">Stärke <b>${v[IX.starch] == null ? 'unbekannt' : val('starch') + ' g'}</b>${f.sq ? `<span class="tiny muted"> · gemessen bei USDA FDC ${f.sq}</span>` : ''}</p>`;
 }
 function makeEntry() {
   const a = S.fa, { f, u, q, g } = faGrams();
@@ -2033,9 +2082,9 @@ PAGES.gem = () => {
     <p class="small" style="margin:0"><b>Keine Skills zu sehen:</b> Skills gibt es erst ab 18 Jahren. Sonst einen neuen Chat starten, die kopierte Anweisung als erste Nachricht einfügen und immer diesen Chat benutzen (am besten anheften).</p></div>`;
 };
 function foodAbout() {
-  return `<p class="small"><b>Nährwerte:</b> USDA FoodData Central, Datensatz „SR Legacy“ (April 2018), gemeinfrei. ${F.db ? pl(F.db.foods.length, 'Lebensmittel', 'Lebensmittel') : ''} mit deutschen Namen. Fehlt ein Wert bei der USDA, bleibt er leer.</p>
+  return `<p class="small"><b>Nährwerte:</b> USDA FoodData Central, Datensatz „SR Legacy“ (April 2018), gemeinfrei. ${F.db ? pl(F.db.foods.length, 'Lebensmittel', 'Lebensmittel') : ''} mit deutschen Namen. Fehlt ein Wert bei der USDA, bleibt er leer. <b>Stärke</b> ist nur für einen Teil gemessen (${F.db ? F.db.foods.filter(f => f.v[IX.starch] != null).length : '–'} Lebensmittel). Sie wird nie geschätzt.</p>
     <p class="small"><b>Geschätzt:</b> Was Gemini schätzt, weil es nicht in der Liste steht, ist in der App immer als „geschätzt“ markiert. Dein Essen schickt die App nie ins Internet.</p>
-    <p class="small"><b>Referenzmengen</b> für Calcium und Phosphor laut EU-Verordnung 1169/2011.</p>`;
+    <p class="small"><b>Referenzmengen</b> laut EU-Verordnung 1169/2011.</p>`;
 }
 
 /* ---------- Aktionen ---------- */
@@ -2077,7 +2126,7 @@ window.FA = {
     const [e] = d.food.splice(i, 1); saveDay(a.date); closeSheet(); render();
     toast(`${e.n} gelöscht.`, () => { dayMut(a.date).food.splice(i, 0, e); saveDay(a.date); render(); });
   },
-  fNut() { S.fNut = !S.fNut; render(); },
+  fNutG(el) { S.nutOpen[el.dataset.g] = !S.nutOpen[el.dataset.g]; render(); },
   // Tag: Vorlage speichern / alles kopieren
   fDayMenu() { openSheet(dayMenuSheet); },
   fdSave() { S.fset = { n: '', sel: dayEntries(getDay(S.date)).map(e => e.id) }; openSheet(fSetSheet); },
