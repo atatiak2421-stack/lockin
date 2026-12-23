@@ -1,7 +1,7 @@
 // Service Worker: speichert die App für die Offline-Nutzung.
 // Bei jeder Änderung: dieselbe Nummer hier und bei APP_VERSION in index.html, dann beide Dateien gemeinsam hochladen.
 // Passen die beiden nicht zusammen (Upload halb fertig), wird das Update verworfen und später neu versucht – die alte Version läuft weiter.
-const APP_VERSION = '2.6.1';
+const APP_VERSION = '2.6.2';
 const VERSION = 'atatuerk-' + APP_VERSION;
 const OURS = key => /^(atatuerk|logbuch|lockin)-/.test(key); // andere Seiten auf derselben Adresse nicht anfassen
 const FILES = [

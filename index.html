@@ -216,9 +216,6 @@ button.kv{min-height:44px;align-items:center;text-align:left}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
 .toolbar .btn svg{width:20px;height:20px}
 
-.mhead{display:flex;align-items:baseline;gap:8px;padding:12px 0 4px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
-.mhead b{font-weight:600;color:var(--text)} .mhead span{margin-left:auto;text-align:right}
-.mhead+.entry{border-top:0}
 .nut{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .nut .row{justify-content:space-between}
 .nut .v{font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
@@ -343,10 +340,27 @@ body{letter-spacing:-.015em}
 .meal-jump svg:first-child{width:19px;color:var(--orange)}
 .meal-jump small{font-size:13px;color:var(--muted);font-weight:400}
 .meal-jump svg:last-child,.nut-line svg{width:15px;height:15px;color:var(--faint);flex:none}
-.section-title,.source-total{display:flex;align-items:baseline;justify-content:space-between}
-.section-title{margin:23px 2px 12px}
-.section-title h2{font-size:23px;line-height:1.25;letter-spacing:-.65px;margin:0;font-weight:680}
-.section-title span,.source-total span{font-size:13px;color:var(--muted)}
+.source-total{display:flex;align-items:baseline;justify-content:space-between}
+.section-title{margin:13px 0 4px}
+.nut-fold{width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 3px;text-align:left;font-size:23px;line-height:1.25;letter-spacing:-.65px;font-weight:680}
+.nut-fold span,.source-total span{font-size:13px;color:var(--muted);font-weight:400;letter-spacing:0;margin-left:auto}
+.nut-fold svg{width:16px;height:16px;color:var(--orange);flex:none}
+.nut-fold[aria-expanded=true] svg{transform:rotate(90deg)}
+.nut-fold[aria-expanded=false] span{visibility:hidden}
+.nut-fold[aria-expanded=false]{font-size:18px;letter-spacing:-.2px;font-weight:650;padding:0 16px;min-height:56px;background:var(--surface);border-radius:22px}
+.time-option{display:flex;align-items:center;gap:6px;min-height:51px;margin-top:12px}
+.time-option label{font-size:15px;font-weight:550;margin-right:auto}
+.time-option label small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.time-option input.inp{width:124px;max-width:45%;padding:10px;min-height:44px;text-align:center}
+.time-option button{width:36px;height:44px;display:grid;place-items:center;color:var(--muted)}
+.time-option button[hidden]{display:none}
+.time-option svg{width:17px;height:17px}
+.meal-time{color:var(--orange)}
+#spForm{font-weight:600;color:var(--orange)}
+#unit-hint:not(:empty){margin-top:7px;font-size:14px}
+.supp-options .time-option{margin-top:4px}
+.supp-options{border-top:1px solid var(--line);padding-top:4px;margin-top:12px}
+.supp-options .dly{margin-top:0}
 .nut-tabs{display:grid;grid-template-columns:1fr 1.15fr 1fr;background:#1a1a1c;border-radius:14px;padding:4px}
 .nut-tabs button{font-size:14px;color:var(--muted);padding:8px 0;border-radius:11px;font-weight:520;min-height:36px}
 .nut-tabs [aria-pressed=true]{background:#39393c;color:var(--text);font-weight:620;box-shadow:0 1px 5px #0003}
@@ -354,8 +368,6 @@ body{letter-spacing:-.015em}
 .empty-nutrients{margin:8px 0 12px;font-size:14px;color:var(--muted)}
 .empty-link{border-top:1px solid var(--line)}
 .nut-tabs.source-tabs{grid-template-columns:1fr 1fr;background:#101012;margin-bottom:16px}
-.mhead{padding:15px 0 7px}
-.mhead b{color:var(--orange)}
 .entry .kc{font-size:14px}
 .nut-link,.source-row{display:block;width:100%;text-align:left;padding:12px 0 11px;min-height:49px}
 .nut-line{display:flex;align-items:center;gap:6px;line-height:1.25}
@@ -767,13 +779,13 @@ const DayCore = (() => {
     const key = normName(n), match = (favs || []).filter(v => normName(v.n) === key || (v.w || []).length === 1 && (normName(v.w[0].n) === key || substance(v.w[0].n) && substance(v.w[0].n) === substance(n)));
     const exact = match.filter(v => normName(v.n) === key), fav = exact.length === 1 ? exact[0] : match.length === 1 ? match[0] : null;
     if (a != null) {
-      if (form && q !== 1) s.open.push('Wirkstoffmenge unklar (je Stück oder gesamt?)');
+      if (form && q !== 1) s.open.push('Menge unklar (je Stück oder gesamt?)');
       else s.w = [{ n, a, u }];
     } else if (fav && (!form || form === fav.form)) { s.fid = fav.id; s.n = fav.n; s.form = fav.form; s.bq = fav.bq; s.w = (fav.w || []).map(z => Object.assign({}, z)); if (!fav.form) { s.q = null; s.w.forEach(z => { z.a = null; }); s.open.push('Menge offen'); } }
     else if (fav) s.open.push(`Favorit ist als ${fav.form || 'Menge'} gespeichert`);
     else if (match.length > 1) s.open.push('mehrere Favoriten passen');
     if (s.form && s.q == null) s.open.push('Menge offen'); else if (!s.form && !s.w.length) s.open.push('Menge offen');
-    if (s.form && !s.w.length && a == null) s.open.push('Wirkstoffmenge offen');
+
     return s;
   }
   // Antwort von Gemini: Zeilen für Notiz, Schlaf, Nickerchen und Supplemente. „?“ = nicht gesagt, bleibt offen.
@@ -967,7 +979,7 @@ const DayCore = (() => {
      ===================================================================== -->
 <script>
 'use strict';
-const APP_VERSION = '2.6.1'; // muss mit VERSION in sw.js übereinstimmen
+const APP_VERSION = '2.6.2'; // muss mit VERSION in sw.js übereinstimmen
 const APP_NAME = 'Atatürk';
 const C = Core;
 const $ = (s, r = document) => r.querySelector(s);
@@ -1799,7 +1811,6 @@ const FC = FoodCore, IX = FC.IX;
 const F = { db: null, byId: new Map(), loading: null, err: null, my: [], recipes: [], sets: [], favs: [], myPortions: {} };
 const fmt0 = v => C.fmtNum(v, 0);
 const fmtQ = v => C.fmtNum(v, v % 1 ? (Math.abs(v * 10 % 1) > 0.001 ? 2 : 1) : 0);
-const hhmm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 
 function loadFoodState() {
   F.my = DB.get('myfoods') || []; F.recipes = DB.get('recipes') || []; F.sets = DB.get('mealsets') || [];
@@ -1853,8 +1864,8 @@ const entryMiss = e => e.miss || (food(e.k) || {}).miss || null;
 const itemsOf = list => (list || []).map(e => ({ v: entryVec(e), g: e.g, miss: entryMiss(e) }));
 const dayTotals = day => FC.sum(itemsOf(day && day.food));
 const entryKcal = e => ((entryVec(e) || [])[IX.kcal] || 0) * e.g / 100;
-// Reihenfolge des Tages: nach Uhrzeit des Eintragens (ältere Einträge ohne Uhrzeit zuerst)
-const dayEntries = day => ((day && day.food) || []).map((e, i) => [e, i]).sort((a, b) => (a[0].t || 0) - (b[0].t || 0) || a[1] - b[1]).map(x => x[0]);
+// Die gespeicherte Reihenfolge bleibt auch beim Nachtragen einer Uhrzeit erhalten.
+const dayEntries = day => (day && day.food) || [];
 // Basis der Werte: USDA immer pro 100 g; eigene Getränke pro 100 ml
 const baseUnit = f => f.ml && f.src !== 'usda' ? 'ml' : 'g';
 function srcText(f) {
@@ -1898,17 +1909,18 @@ function renderFood() {
       ${F.err ? '<button class="btn" data-act="fRetry">Nochmal versuchen</button>' : ''}</div>`;
   }
   const iso = S.date, day = own, t = dayTotals(day), list = dayEntries(day);
-  let out = backupBanner() + overview(t, list, iso) + nutrientPanel(t);
+  let out = backupBanner() + overview(t, list) + nutrientPanel(t);
   if (list.length) out += `<section class="card" id="daily-meals"><div class="mealhead"><h2>Mahlzeiten ${list.length ? `<span class="cnt">${pl(list.length, "Eintrag", "Einträge")}</span>` : ''}</h2>
       ${list.length ? `<button class="xbtn" data-act="fDayMenu" aria-label="Mehr zu diesem Tag">${I.more}</button>` : ''}</div>
-    ${list.length ? meals(list, iso).map(m => `<div class="mhead"><b>${m.t ? hhmm(m.t) + ' Uhr' : 'Ohne Uhrzeit'}</b><span>${fmt0(m.items.reduce((a, e) => a + entryKcal(e), 0))} kcal</span></div>${m.items.map(entryRow).join('')}`).join('') : '<div class="empty">Noch nichts eingetragen.<br>Tipp unten auf das orange <b style="color:var(--orange)">+</b>.</div>'}</section>`;
+    ${list.map(entryRow).join('')}</section>`;
   out += `<section class="card"><div class="wrow"><h2 class="grow" style="margin:0"><label for="fWeight">Gewicht</label></h2>
     <input class="inp num" id="fWeight" inputmode="decimal" data-ch="weight" data-d="${iso}" value="${day.weight != null ? h(String(day.weight).replace('.', ',')) : ''}" placeholder="–" aria-label="Gewicht in kg"><span class="muted">kg</span></div></section>`;
   return out + extras;
 }
 function entryRow(e) {
   const st = starchText([e]);
-  return `<button class="entry" data-act="fEdit" data-id="${e.id}"><span class="en"><b>${h(e.n)}</b><span class="tiny muted">${h(qtyText(e))}${e.est ? ' · geschätzt' : e.pack ? ' · Packung' : ''}${st === 'unbekannt' ? '' : ' · Stärke ' + st}</span></span>
+  const time = D.isHM(e.mealTime) ? `<span class="meal-time">${e.mealTime} Uhr</span> · ` : '';
+  return `<button class="entry" data-act="fEdit" data-id="${h(e.id)}"><span class="en"><b>${h(e.n)}</b><span class="tiny muted">${time}${h(qtyText(e))}${e.est ? ' · geschätzt' : e.pack ? ' · Packung' : ''}${st === 'unbekannt' ? '' : ' · Stärke ' + st}</span></span>
     <span class="kc">${fmt0(entryKcal(e))} kcal</span></button>`;
 }
 // Tageswerte. Alkohol, Koffein, Wasser und einzelne Fettsäuren bleiben gespeichert, werden aber nicht gezeigt.
@@ -1966,12 +1978,25 @@ Object.assign(A, {
     $('#toast').classList.remove('show');
     saveSettings(); closeSheet(); render();
   },
+  foldNutrients(el) {
+    const closed = el.getAttribute('aria-expanded') === 'true';
+    S.settings.nutrientsClosed = closed;
+    saveSettings();
+    el.setAttribute('aria-expanded', String(!closed));
+    $('#nut-content').hidden = closed;
+  },
   nutrientGroup(el) {
-    S.nutGroup = el.dataset.g;
+    if (el.getAttribute('aria-pressed') === 'true') {
+      const fold = $('.nut-fold');
+      fold.focus({preventScroll:true});
+      return A.foldNutrients(fold);
+    }
+    S.settings.nutrientGroup = el.dataset.g;
+    saveSettings();
     const prev = $('#nut-data');
-    prev.innerHTML = nutrientRows(dayTotals(getDay(S.date)), S.nutGroup);
-    $$('.nut-tabs button').forEach(b => b.setAttribute('aria-pressed', String(b === el)));
-    $('#basis').textContent = referenceLabel(S.nutGroup);
+    prev.innerHTML = nutrientRows(dayTotals(getDay(S.date)), el.dataset.g);
+    $$('#nut-content .nut-tabs button').forEach(b => b.setAttribute('aria-pressed', String(b === el)));
+    $('#basis').textContent = referenceLabel(el.dataset.g);
   },
   nutrientSource(el) {
     const key = el.dataset.key;
@@ -2012,9 +2037,9 @@ function goalDiff(v, goal, unit) {
   const diff = Math.round((goal - v) * 100) / 100;
   return diff === 0 ? 'Ziel erreicht' : fmtQ(Math.abs(diff)) + ' ' + unit + (diff > 0 ? ' übrig' : ' darüber');
 }
-function overview(t, list, iso) {
+function overview(t, list) {
   const eaten = t.tot[IX.kcal], goal = target('kcal'), partial = t.miss[IX.kcal];
-  const count = meals(list, iso).length;
+  const count = list.length;
   const left = Math.round((goal - Math.round(eaten)) * 100) / 100;
   const value = list.length && !t.has[IX.kcal] ? '–' : goal && !partial ? fmtQ(Math.abs(left)) : fmt0(eaten);
   const label = goal && !partial ? (left < 0 ? 'kcal darüber' : 'kcal übrig') : 'kcal gegessen';
@@ -2034,7 +2059,7 @@ function overview(t, list, iso) {
       }).join('')}</div>
     </div>
     ${goal ? `<div class="energy-goal"><span>${partial ? nutVal(t,'kcal','kcal',0) : fmt0(eaten) + ' kcal'} gegessen</span><span>Ziel ${fmtQ(goal)} kcal</span></div>` : ''}
-    <button class="meal-jump" data-act="${count ? 'showMeals' : 'plus'}">${I.food}<span>${count ? pl(count,'Mahlzeit','Mahlzeiten') : 'Essen eintragen'}</span>${count ? `<small>${pl(list.length, 'Eintrag', 'Einträge')}</small>${I.right}` : I.plus}</button>
+    <button class="meal-jump" data-act="${count ? 'showMeals' : 'plus'}">${I.food}<span>${count ? 'Mahlzeiten' : 'Essen eintragen'}</span>${count ? `<small>${pl(count, 'Eintrag', 'Einträge')}</small>${I.right}` : I.plus}</button>
   </section>`;
 }
 function referenceLabel(group) {
@@ -2042,12 +2067,14 @@ function referenceLabel(group) {
   return group !== 'mak' && S.settings.showReferences !== false ? 'EU-Referenz' : '';
 }
 function nutrientPanel(t) {
-  const group = S.nutGroup || 'vit';
+  const group = ['vit','min','mak'].includes(S.settings.nutrientGroup) ? S.settings.nutrientGroup : 'vit';
+  const closed = !!S.settings.nutrientsClosed;
   return `<section class="nut-section">
-    <div class="section-title"><h2>Nährstoffe</h2><span id="basis">${referenceLabel(group)}</span></div>
+    <h2 class="section-title"><button class="nut-fold" data-act="foldNutrients" aria-expanded="${!closed}" aria-controls="nut-content">Nährstoffe<span id="basis">${referenceLabel(group)}</span>${I.right}</button></h2>
+    <div id="nut-content" ${closed ? 'hidden' : ''}>
     <div class="nut-tabs" role="group" aria-label="Nährstoffgruppe" data-noswipe>${[['vit','Vitamine'],['min','Mineralstoffe'],['mak','Makros']].map(([key,title]) =>
       `<button data-act="nutrientGroup" data-g="${key}" aria-pressed="${group === key}">${title}</button>`).join('')}</div>
-    <div class="card nutrient-card" id="nut-data">${nutrientRows(t, group)}</div>
+    <div class="card nutrient-card" id="nut-data">${nutrientRows(t, group)}</div></div>
   </section>`;
 }
 const nutrientIndex = key => key === 'salt' ? IX.na : IX[key];
@@ -2118,15 +2145,24 @@ function sourceSheet(key) {
     ${missing.length ? `<p class="muted small">Angaben fehlen ganz oder teilweise bei ${h(missing.map(r => r.name).join(', '))}. Die Anteile beziehen sich auf die bekannte Menge.</p>` : ''}`;
 }
 
-// Mahlzeiten: Was innerhalb einer Stunde eingetragen wurde, gehört zusammen
-function meals(list, iso) {
-  const out = [];
-  for (const e of list) {
-    const t = e.t && C.localISO(new Date(e.t)) === iso ? e.t : null, g = out[out.length - 1];
-    if (g && ((t && g.last && t - g.last <= 3600000) || (!t && !g.last))) { g.items.push(e); if (t) g.last = t; } else out.push({ t, last: t, items: [e] });
-  }
-  return out;
+// Zeiten werden nur nach expliziter Eingabe gespeichert. Das Feld lässt sich auch auf dem iPhone leeren.
+function timeOption(id, value) {
+  const hm = D.isHM(value) ? value : '';
+  return `<div class="time-option"><label for="${id}">Uhrzeit<small>optional</small></label>
+    <input type="time" class="inp" id="${id}" data-in="optionalTime" data-ch="optionalTime" value="${hm}">
+    <button data-act="clearTime" aria-label="Uhrzeit entfernen" ${hm ? '' : 'hidden'}>${I.x}</button></div>`;
 }
+IN.optionalTime = el => {
+  const hm = D.isHM(el.value) ? el.value : '';
+  if (el.id === 'spT') S.sp.t = hm;
+  else S.fa.mealTime = hm;
+  el.nextElementSibling.hidden = !hm;
+};
+A.clearTime = el => {
+  const field = el.previousElementSibling;
+  field.value = '';
+  IN.optionalTime(field);
+};
 
 /* ---------- Suchen & Hinzufügen ---------- */
 function allFoods() { return [...F.recipes.map(r => food('r:' + r.id)), ...F.my.map(x => food('c:' + x.id)), ...(F.db ? F.db.foods : [])]; }
@@ -2167,7 +2203,7 @@ function openAmount(k, opts = {}) {
   let u = units[0], q = f.ml ? 250 : 100;
   if (last && units.find(x => x.label === last.u)) { u = units.find(x => x.label === last.u); q = last.q; }
   else if (units.find(x => x.por)) { u = units.find(x => x.por && /mittel/.test(x.label)) || units.find(x => x.por); q = 1; }
-  S.fa = { k, q, u: u.label, editId: opts.entry ? opts.entry.id : null, target: opts.target || 'day', date: S.date };
+  S.fa = { k, q, u: u.label, editId: opts.entry ? opts.entry.id : null, target: opts.target || 'day', date: S.date, mealTime: opts.entry?.mealTime || '' };
   openSheet(fAmountSheet);
 }
 function curFood() { const a = S.fa; if (a.editId) { const e = (getDay(a.date).food || []).find(x => x.id === a.editId); if (e) return foodForEntry(e); } return food(a.k); }
@@ -2181,6 +2217,7 @@ function fAmountSheet() {
     <div class="row" style="margin-top:14px"><input class="inp num" id="faq" data-in="faq" inputmode="decimal" value="${h(String(a.q).replace('.', ','))}" style="width:104px;flex:none;font-size:22px;font-weight:600;text-align:center" aria-label="Menge">
       <span class="selwrap"><select class="inp" data-ch="fau" aria-label="Einheit">${units.map(x => `<option value="${h(x.label)}" ${x.label === u.label ? 'selected' : ''}>${h(unitOpt(x, f))}</option>`).join('')}</select></span></div>
     <div id="fprev">${fPreview()}</div>
+    ${a.target === 'day' ? timeOption('mealTime', a.mealTime) : ''}
     <button class="btn full" style="margin-top:16px;min-height:52px" data-act="faSave">${a.editId ? 'Speichern' : 'Hinzufügen'}</button>
     <div class="row wrap" style="margin-top:10px">
       ${fixed ? '' : `<button class="btn ghost sm" data-act="faFav">${F.favs.includes(f.k) ? '★ Favorit' : '☆ Favorit'}</button><button class="btn ghost sm" data-act="faPortion">+ Eigene Portion</button>`}
@@ -2199,6 +2236,7 @@ function makeEntry() {
   if (!(q > 0)) { toast('Bitte eine Menge eingeben.'); return null; }
   const old = a.editId ? (getDay(a.date).food || []).find(x => x.id === a.editId) : null;
   const e = { id: a.editId || uid(), k: f.k, n: f.n, q, u: u.label, ug: u.g, g: Math.round(g * 10) / 10, t: (old && old.t) || Date.now() };
+  if (a.target === 'day' && D.isHM(a.mealTime)) e.mealTime = a.mealTime;
   if (baseUnit(f) === 'ml') e.ml = 1;
   if (f.src === 'est') e.est = 1;
   if (f.src === 'pack') e.pack = 1;
@@ -2278,7 +2316,11 @@ function fSetSheet() {
 function copyEntryTo(d) {
   const list = S.copy || []; if (!list.length) { closeSheet(); return; }
   const day = dayMut(d), now = Date.now();
-  list.forEach((e, i) => day.food.push(Object.assign(clone(e), { id: uid(), t: now + i })));
+  list.forEach((e, i) => {
+    const copy = Object.assign(clone(e), { id: uid(), t: now + i });
+    delete copy.mealTime;
+    day.food.push(copy);
+  });
   saveDay(d); S.copy = null; closeSheet(); render(); toast(`Auf ${C.fmtShort(d)} kopiert.`);
 }
 function addSet(id, iso) {
@@ -2414,7 +2456,7 @@ window.FA = {
     const n = (S.fset.n || '').trim(), es = dayEntries(getDay(S.date)).filter(e => S.fset.sel.includes(e.id));
     if (!es.length) { toast('Bitte mindestens einen Eintrag auswählen.'); return; }
     if (!n) { toast('Bitte einen Namen eingeben.'); const i = $('#fsetIn'); if (i) i.focus(); return; }
-    const items = clone(es).map(e => { delete e.id; delete e.m; delete e.t; return e; });
+    const items = clone(es).map(e => { delete e.id; delete e.m; delete e.t; delete e.mealTime; return e; });
     F.sets.push({ id: uid(), n, items }); saveSets(); closeSheet(); toast(`Vorlage „${n}“ gespeichert.`);
   },
   fdCopy() { S.copy = clone(dayEntries(getDay(S.date))); openCal('copy', S.date); openSheet(() => `${sheetHead('Auf welchen Tag kopieren?')}${calHtml()}`); },
@@ -2498,6 +2540,7 @@ window.FIN = {
   frw(el) { S.fr.total = el.value; }
 };
 window.FCH = {
+  optionalTime: IN.optionalTime,
   fau(el) {
     const a = S.fa, f = curFood(), units = unitList(f), old = units.find(x => x.label === a.u) || units[0], nu = units.find(x => x.label === el.value);
     if (!nu) return; const g = (C.num(a.q) || 0) * old.g;
@@ -2830,7 +2873,7 @@ IN.sln = el => { S.sl.naps[+el.dataset.i][el.dataset.f] = el.value; };
 
 /* ---------- Supplemente ---------- */
 const saveSupps = () => DB.set('supps', S.supps);
-const suppQty = e => D.formText(e.q, e.form);
+const suppQty = e => e.q == null ? '' : ['mg','g','µg','ml','IE'].includes(e.form) ? suppNumber(e.q) + ' ' + e.form : D.formText(e.q, e.form);
 const suppW = e => { const f = D.factor(e); return (e.w || []).filter(w => w.n).map(w => { const v = w.a == null || f == null ? 'offen' : `${fmtA(w.a * f)} ${w.u}`; return C.fold(w.n) === C.fold(e.n) ? v : `${w.n} ${v}`; }).join(', '); };
 // „Nehme ich jeden Tag“: fehlende Tage bis heute eintragen. Jeder Tag wird nur einmal befüllt.
 function runDaily() {
@@ -2846,7 +2889,7 @@ function runDaily() {
   if (ch) saveSupps();
 }
 function suppRow(e, fav) {
-  const on = !fav, sub = [suppQty(e), suppW(e), on ? e.t || e.zeit || '' : e.time || '', (on ? e.auto : e.daily) ? 'täglich' : ''].filter(Boolean).join(' · ');
+  const on = !fav, sub = [suppQty(e) || suppW(e), on ? e.t || e.zeit || '' : e.time || '', (on ? e.auto : e.daily) ? 'täglich' : ''].filter(Boolean).join(' · ');
   return `<div class="td ${on ? 'took' : ''}"><button class="tdchk ${on ? 'sel' : ''}" data-act="spTog" data-id="${h(e.id)}" data-on="${on ? 1 : ''}" aria-pressed="${on}" aria-label="${h(e.n)} ${on ? 'genommen, zurücknehmen' : 'als genommen eintragen'}">${I.check}</button>
     <button class="tdtxt" data-act="spOpen" data-id="${h(e.id)}" data-on="${on ? 1 : ''}">${h(e.n)}${sub ? `<span class="tiny muted" style="display:block">${h(sub)}</span>` : ''}</button></div>`;
 }
@@ -2855,73 +2898,92 @@ function suppCard(iso, day) {
   for (const v of favs) { const es = took.filter(e => e.fid === v.id); rows += es.length ? es.map(e => suppRow(e)).join('') : suppRow(v, true); }
   rows += took.filter(e => !favs.some(v => v.id === e.fid)).map(e => suppRow(e)).join('');
   return `<section class="card"><div class="mealhead"><h2>Supplemente ${took.length ? `<span class="cnt">${took.length} genommen</span>` : ''}</h2><button class="xbtn plus" data-act="spNew" aria-label="Supplement hinzufügen">${I.plus}</button></div>
-    ${rows}${took.some(e => (e.w || []).length) ? `${S.spSum ? suppSumHtml(day) : ''}<button class="btn ghost sm" data-act="spSum">${S.spSum ? 'Weniger anzeigen' : 'Wirkstoffe summieren'}</button>` : ''}</section>`;
+    ${rows}</section>`;
 }
-// Nahrung und Supplemente getrennt; zusammengezählt wird nur, was wirklich vergleichbar ist
-function suppSumHtml(day) {
-  const list = D.suppSums(day.supps), foods = day.food || [], t = F.db && foods.length ? dayTotals(day) : null;
-  return list.map(o => {
-    const i = o.s && o.u !== 'IE' ? IX[o.s.food] : null, fv = t && i != null && t.has[i] ? t.tot[i] : null, part = t && i != null && t.miss[i];
-    const val = v => `${fmtA(Math.round(v * 100) / 100)} ${o.u}`, ie = o.s && o.s.ie && o.u === 'µg' && o.known ? ` (${fmtA(Math.round(o.v / o.s.ie))} IE)` : '';
-    return `<div class="nut"><div class="row"><span>${h(o.n)}</span><span class="v">${o.known ? (o.open ? 'mind. ' : '') + val(o.v) + ie : 'offen'}</span></div>
-      ${fv != null ? `<div class="row tiny muted"><span>aus Nahrung</span><span>${part ? 'mind. ' : ''}${val(fv)}</span></div>${o.known ? `<div class="row tiny muted"><span>zusammen</span><span>${part || o.open ? 'mind. ' : ''}${val(o.v + fv)}</span></div>` : ''}` : o.s ? '' : '<div class="tiny muted">wird nicht mit Nahrung verrechnet</div>'}</div>`;
-  }).join('') + '<p class="tiny muted">„mind.“ = bei einem Teil ist der Wert unbekannt. Nur Summen, keine Empfehlung.</p>';
+// Die direkte Mengenangabe ersetzt das zusätzliche Formular für Packungsangaben.
+// Frühere Packungswerte bleiben beim Bearbeiten eines Eintrags oder Favoriten erhalten.
+const suppUnits = ['mg', 'µg', 'g', 'ml', 'IE', ...D.FORMS.filter(u => u && !['g','ml'].includes(u))];
+const suppNumber = n => n.toLocaleString('de-DE',{maximumFractionDigits:9});
+function amountHint(x) {
+  const q = Number(x.q.trim().replace(',', '.'));
+  if (!Number.isFinite(q) || q <= 0) return '';
+  if (x.form === 'mg') return `${suppNumber(q)} mg = ${suppNumber(q / 1000)} g`;
+  if (x.form === 'g') return `${suppNumber(q)} g = ${suppNumber(q * 1000)} mg`;
+  if (x.form === 'µg') return `${suppNumber(q)} µg = ${suppNumber(q / 1000)} mg`;
+  return '';
 }
 function openSupp(mode, src) {
-  const e = src ? clone(src) : { n: '', q: 1, form: 'Kapsel', bq: 1, w: [], time: null }, s = v => v == null ? '' : String(v).replace('.', ',');
-  S.sp = { mode, id: e.id || null, date: S.date, n: e.n, q: s(e.q), form: e.form, bq: s(e.bq || 1), t: (mode === 'entry' ? e.t : e.time) || '', w: (e.w || []).map(w => ({ n: w.n, a: s(w.a), u: w.u })) };
-  if (!S.sp.w.length) S.sp.w.push({ n: '', a: '', u: 'mg' }); S.sp.daily = dailyOf(S.sp); openSheet(suppSheet);
+  const e = src || {}, inherited = (e.w || []).length === 1 ? e.w[0] : null;
+  const legacy = !e.form && inherited && inherited.a > 0 && suppUnits.includes(inherited.u) && C.fold(inherited.n) === C.fold(e.n);
+  const q = legacy ? inherited.a : e.q;
+  S.sp = {mode, id:e.id || null, date:S.date, n:e.n || '', q:q == null ? '' : String(q).replace('.', ','),
+    form:legacy ? inherited.u : e.form || 'mg', bq:e.bq || 1, w:clone(e.w || []),
+    t:(mode === 'entry' ? e.t : e.time) || '', legacy:legacy ? inherited : null};
+  S.sp.daily = dailyOf(S.sp);
+  openSheet(suppSheet);
 }
 function suppSheet() {
-  const x = S.sp, m = x.mode, opt = (l, v) => l.map(o => `<option value="${h(o)}" ${o === v ? 'selected' : ''}>${h(o || 'ohne Stückzahl')}</option>`).join('');
+  const x = S.sp, m = x.mode;
   return `${sheetHead(m === 'new' ? 'Supplement' : m === 'fav' ? 'Favorit' : 'Einnahme', 'Abbrechen')}${m === 'fav' ? '' : forDay(x.date)}
-    <label class="lbl" style="margin-top:0" for="spN">Name</label><input class="inp" id="spN" data-in="sp" data-f="n" value="${h(x.n)}" placeholder="z. B. Magnesium" autocapitalize="sentences" autocomplete="off">
-    <div class="grid2"><label><span class="lbl">${m === 'entry' ? 'Genommen' : 'Ich nehme'}</span><input class="inp num" data-in="sp" data-f="q" inputmode="decimal" value="${h(x.q)}" placeholder="offen" ${x.form ? '' : 'disabled'} aria-label="Anzahl"></label>
-      <label><span class="lbl">Einheit</span><span class="selwrap"><select class="inp" data-ch="spForm" aria-label="Einheit">${opt(D.FORMS, x.form)}</select></span></label></div>
-    <div class="row" style="margin-top:14px"><span class="lbl" style="margin:0">Wirkstoffe laut Packung${x.form ? ' für' : ''}</span>${x.form ? `<input class="inp num mini" data-in="sp" data-f="bq" inputmode="decimal" value="${h(x.bq)}" aria-label="Bezugsmenge auf der Packung"><span class="small muted">${h({ Kapsel: 'Kapsel(n)', Tablette: 'Tablette(n)' }[x.form] || x.form)}</span>` : ''}</div>
-    ${x.w.map((w, i) => `<div class="row" style="margin-top:8px"><input class="inp grow" data-in="spw" data-f="n" data-i="${i}" value="${h(w.n)}" placeholder="${i ? 'Wirkstoff' : 'Wirkstoff (leer = Name)'}" autocapitalize="sentences" autocomplete="off" aria-label="Wirkstoff"><input class="inp num mini" data-in="spw" data-f="a" data-i="${i}" inputmode="decimal" value="${h(w.a)}" placeholder="–" aria-label="Menge">
-      <select class="inp unit" data-ch="spUnit" data-i="${i}" aria-label="Einheit des Wirkstoffs">${opt(['mg', 'µg', 'g', 'IE'], w.u)}</select>${x.w.length > 1 ? `<button class="xbtn slimx" data-act="spwDel" data-i="${i}" aria-label="Entfernen">${I.x}</button>` : ''}</div>`).join('')}
-    <button class="btn ghost sm" data-act="spwAdd">+ Wirkstoff</button>
-    <label class="lbl" for="spT">Uhrzeit (freiwillig)</label><input class="inp" type="time" id="spT" data-in="sp" data-f="t" value="${h(x.t)}">
-    <button class="td dly" data-act="spDaily" aria-pressed="${x.daily}"><span class="tdchk ${x.daily ? 'sel' : ''}">${I.check}</span><span class="tdtxt">Nehme ich jeden Tag<span class="tiny muted" style="display:block">Ab heute von selbst eingetragen. Ausgelassen? Kreis antippen.</span></span></button>
-    ${m === 'new' && x.daily ? '<button class="btn full" style="margin-top:12px;min-height:52px" data-act="spDo" data-m="fav">Speichern</button>' : m === 'new' ? `<button class="btn full" style="margin-top:16px;min-height:52px" data-act="spDo" data-m="both">Eintragen und als Favorit merken</button><div class="row" style="margin-top:4px"><button class="btn ghost sm grow" data-act="spDo" data-m="take">Nur eintragen</button><button class="btn ghost sm grow" data-act="spDo" data-m="fav">Nur Favorit</button></div>`
-      : m === 'fav' ? '<button class="btn full" style="margin-top:16px;min-height:52px" data-act="spDo" data-m="fav">Favorit speichern</button><button class="btn sec full" style="margin-top:8px" data-act="spDo" data-m="take">Mit diesen Werten eintragen</button><button class="btn dangerghost full" style="margin-top:4px" data-act="spDelFav">Favorit löschen</button>'
-      : `<button class="btn full" style="margin-top:16px;min-height:52px" data-act="spDo" data-m="entry">Speichern</button><div class="row" style="margin-top:4px"><button class="btn ghost sm grow" data-act="spDo" data-m="again">Nochmal genommen</button><button class="btn ghost sm grow" data-act="spDo" data-m="fav">${S.supps.some(v => v.id === (entryOf(x) || {}).fid) ? 'Favorit anpassen' : 'Als Favorit merken'}</button></div><button class="btn dangerghost full" data-act="spDelE">Doch nicht genommen</button>`}`;
+    <label class="lbl" style="margin-top:0" for="spN">Name</label>
+    <input class="inp" id="spN" data-in="sp" data-f="n" value="${h(x.n)}" placeholder="z. B. Magnesium" autocapitalize="sentences" autocomplete="off">
+    <div class="grid2"><label><span class="lbl">Menge (optional)</span><input id="spQ" class="inp num" data-in="sp" data-f="q" inputmode="decimal" value="${h(x.q)}" placeholder="–" maxlength="12" aria-describedby="unit-hint"></label>
+    <label><span class="lbl">Einheit</span><span class="selwrap"><select class="inp" id="spForm" data-ch="spForm" aria-label="Einheit">${suppUnits.map(u => `<option value="${h(u)}" ${u === x.form ? 'selected' : ''}>${h(u)}</option>`).join('')}</select></span></label></div>
+    <div id="unit-hint" class="tiny muted" aria-live="polite">${amountHint(x)}</div>
+    <div class="supp-options">
+      ${timeOption('spT', x.t)}
+      <button class="td dly" data-act="spDaily" aria-pressed="${x.daily}"><span class="tdchk ${x.daily ? 'sel' : ''}">${I.check}</span><span class="tdtxt">Täglich eintragen<span class="tiny muted" style="display:block">${x.daily ? 'Ab heute automatisch, auch ohne Uhrzeit.' : 'Aus'}</span></span></button>
+    </div>
+    ${m === 'new' ? `<button class="btn full" style="margin-top:16px" data-act="spDo" data-m="${x.daily ? 'both' : 'take'}">${x.daily ? 'Eintragen und täglich wiederholen' : 'Eintragen'}</button>
+      ${x.daily ? '' : '<button class="btn ghost full" data-act="spDo" data-m="both">Eintragen und als Favorit merken</button><button class="btn ghost full" data-act="spDo" data-m="fav">Nur als Favorit merken</button>'}`
+      : m === 'fav' ? '<button class="btn full" style="margin-top:16px" data-act="spDo" data-m="fav">Favorit speichern</button><button class="btn sec full" style="margin-top:8px" data-act="spDo" data-m="take">Eintragen</button><button class="btn dangerghost full" data-act="spDelFav">Favorit löschen</button>'
+      : `<button class="btn full" style="margin-top:16px" data-act="spDo" data-m="entry">Speichern</button>
+      <button class="btn ghost full" data-act="spDo" data-m="fav">${S.supps.some(v => v.id === (entryOf(x) || {}).fid) ? 'Auch Favorit anpassen' : 'Als Favorit merken'}</button>
+      <button class="btn ghost full" data-act="spDo" data-m="again">Nochmal genommen</button>
+      <button class="btn dangerghost full" data-act="spDelE">Doch nicht genommen</button>`}`;
 }
 const entryOf = x => (getDay(x.date).supps || []).find(e => e.id === x.id);
 function suppRead() {
-  const x = S.sp, n = x.n.trim(); if (!n) { toast('Bitte einen Namen eingeben.'); return null; }
-  const q = x.form ? numDE(x.q) : null, bq = x.form ? numDE(x.bq) || 1 : 1;
-  if (x.form && x.q.trim() && !(q > 0)) { toast('Bitte die Anzahl prüfen.'); return null; }
-  const w = []; for (const y of x.w) { const wn = y.n.trim(), a = numDE(y.a); if (y.a.trim() && !(a > 0)) { toast('Bitte die Wirkstoffmenge prüfen.'); return null; } if (wn || a != null) w.push({ n: wn || n, a, u: y.u }); }
-  return { n, q, form: x.form, bq, w, t: x.t || null };
+  const x = S.sp, n = x.n.trim();
+  if (!n) { toast('Bitte einen Namen eingeben.'); return null; }
+  const raw = x.q.trim().replace(',', '.'), q = raw ? Number(raw) : null;
+  if (raw && (!/^(?:\d+(?:\.\d{1,6})?|\.\d{1,6})$/.test(raw) || !(q > 0))) {
+    toast('Bitte eine positive Menge eingeben oder das Feld leer lassen.'); return null;
+  }
+  const w = clone(x.w);
+  if (x.legacy && (q !== x.legacy.a || x.form !== x.legacy.u || n !== x.legacy.n)) {
+    if (q == null) w.length = 0;
+    else if (['g','mg','µg','IE'].includes(x.form)) w[0] = {n, a:q, u:x.form};
+  }
+  return { n, q, form:q == null ? '' : x.form, bq:x.bq, w, t:D.isHM(x.t) ? x.t : null };
 }
+
 const dailyOf = x => { const id = x.mode === 'fav' ? x.id : (x.mode === 'entry' && (entryOf(x) || {}).fid) || null, v = S.supps.find(z => z.id === id); return !!(v && v.daily); };
-const nowHM = iso => iso === today() ? D.hmOf(Date.now()) : null;
+
 function suppTake(iso, v, fid, t, auto) { const e = { id: uid(), fid: fid || null, n: v.n, q: v.q, form: v.form, bq: v.bq || 1, w: clone(v.w || []), t: t || null, zeit: null, at: Date.now() }; if (auto) e.auto = 1; dayMut(iso).supps.push(e); saveDay(iso); return e; }
 Object.assign(A, {
-  spNew() { openSupp('new'); }, spSum() { S.spSum = !S.spSum; render(); },
+  spNew() { openSupp('new'); },
   spTog(el) {
     const id = el.dataset.id, iso = S.date, now = Date.now();
     if (S.spLast && now - S.spLast < 600) return; S.spLast = now; // Doppeltipp zählt nur einmal
     const back = snapDays([iso]), d = dayMut(iso);
     if (el.dataset.on) { const e = d.supps.find(x => x.id === id); if (!e) return; d.supps = d.supps.filter(x => x !== e); saveDay(iso); render(); toast(`${e.n} zurückgenommen.`, back); }
-    else { const v = S.supps.find(x => x.id === id); if (!v) return; suppTake(iso, v, v.id, nowHM(iso)); render(); toast(`${v.n} eingetragen.`, back); }
+    else { const v = S.supps.find(x => x.id === id); if (!v) return; suppTake(iso, v, v.id, v.time || null); render(); toast(`${v.n} eingetragen.`, back); }
   },
   spOpen(el) { const e = el.dataset.on ? (getDay(S.date).supps || []).find(x => x.id === el.dataset.id) : S.supps.find(x => x.id === el.dataset.id); if (e) openSupp(el.dataset.on ? 'entry' : 'fav', e); },
-  spwAdd() { S.sp.w.push({ n: '', a: '', u: 'mg' }); drawSheet(); }, spwDel(el) { S.sp.w.splice(+el.dataset.i, 1); drawSheet(); },
+
   spDo(el) {
     const x = S.sp, m = el.dataset.m, v = suppRead(); if (!v) return;
     const back0 = snapDays([x.date, today()]), favs0 = clone(S.supps), back = () => { S.supps = favs0; saveSupps(); back0(); }, old = x.mode === 'entry' ? entryOf(x) : null;
     let fid = x.mode === 'fav' ? x.id : old ? old.fid : null, msg = 'Gespeichert.';
     if (m === 'fav' || m === 'both') {
-      const cur = S.supps.find(z => z.id === fid), f = { id: cur ? cur.id : uid(), n: v.n, q: v.q, form: v.form, bq: v.bq, w: clone(v.w), time: x.mode === 'entry' ? (cur ? cur.time : null) : v.t };
+      const cur = S.supps.find(z => z.id === fid), f = { id: cur ? cur.id : uid(), n: v.n, q: v.q, form: v.form, bq: v.bq, w: clone(v.w), time: v.t };
       if (cur && cur.daily) { f.daily = 1; f.autoTo = cur.autoTo; }
       if (cur) S.supps[S.supps.indexOf(cur)] = f; else S.supps.push(f);
       saveSupps(); fid = f.id; if (old && !old.fid) old.fid = fid; msg = `Favorit „${v.n}“ gespeichert.`;
     }
-    if (m === 'both' || m === 'take') { suppTake(x.date, v, fid, v.t && x.mode !== 'fav' ? v.t : nowHM(x.date)); msg = `${v.n} eingetragen.`; }
-    if (m === 'again') { suppTake(x.date, v, fid, nowHM(x.date)); msg = `${v.n} nochmal eingetragen.`; }
+    if (m === 'both' || m === 'take') { suppTake(x.date, v, fid, v.t); msg = `${v.n} eingetragen.`; }
+    if (m === 'again') { suppTake(x.date, v, fid, v.t === old?.t ? null : v.t); msg = `${v.n} nochmal eingetragen.`; }
     if ((m === 'entry' || m === 'fav') && old) Object.assign(old, { n: v.n, q: v.q, form: v.form, bq: v.bq, w: v.w, t: v.t, zeit: v.t ? null : old.zeit });
     if (old) saveDay(x.date);
     // „jeden Tag“ ein- oder ausschalten; dafür braucht es einen Favoriten
@@ -2938,9 +3000,14 @@ Object.assign(A, {
   spDelE() { const x = S.sp, back = snapDays([x.date]), d = dayMut(x.date); d.supps = d.supps.filter(e => e.id !== x.id); saveDay(x.date); closeSheet(); render(); toast(`${x.n} zurückgenommen.`, back); },
   spDelFav() { const f0 = clone(S.supps), n = S.sp.n; S.supps = S.supps.filter(v => v.id !== S.sp.id); saveSupps(); closeSheet(); render(); toast(`Favorit „${n}“ gelöscht. Einnahmen bleiben.`, () => { S.supps = f0; saveSupps(); render(); }); }
 });
-IN.sp = el => { S.sp[el.dataset.f] = el.value; }; IN.spw = el => { S.sp.w[+el.dataset.i][el.dataset.f] = el.value; };
-FCH.spForm = el => { S.sp.form = el.value; if (el.value && !S.sp.q) S.sp.q = '1'; drawSheet(); }; FCH.spUnit = el => { S.sp.w[+el.dataset.i].u = el.value; };
-
+IN.sp = el => {
+  S.sp[el.dataset.f] = el.value;
+  if (el.dataset.f === 'q') $('#unit-hint').textContent = amountHint(S.sp);
+};
+FCH.spForm = el => {
+  S.sp.form = el.value;
+  $('#unit-hint').textContent = amountHint(S.sp);
+};
 /* ---------- Seite „Spracherkennung“: Einrichtung, Mikrofon- und Satztest ---------- */
 // Neutrale Sätze: [Vorlesen, [Bezeichnung, was im Ergebnis stehen muss]]
 const STT_TEST = [
