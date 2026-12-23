@@ -150,6 +150,7 @@ label.lbl,span.lbl{display:block;font-size:13px;font-weight:500;color:var(--mute
 #toast{position:fixed;left:16px;right:16px;bottom:calc(76px + var(--safe-b));z-index:70;max-width:560px;margin:0 auto;display:none;
   background:#f3f0ea;color:#1a1816;border-radius:12px;padding:6px 6px 6px 16px;align-items:center;gap:8px;font-size:15px}
 #toast.show{display:flex}
+#toast.top{bottom:auto;top:calc(8px + var(--safe-t))}
 #toast button{min-height:44px;padding:0 14px;color:#c2410c;font-weight:600;border-radius:8px}
 
 /* ---------- Kalender ---------- */
@@ -264,6 +265,35 @@ button.kv{min-height:44px;align-items:center;text-align:left}
 .td.done .tdtxt .tiny{display:block;color:var(--faint);margin-top:2px}
 .tdhead{width:100%;text-align:left;margin:-8px 0 -8px}
 .tdhead .chev{color:var(--faint);font-size:15px}
+/* ---------- Notiz, Schlaf, Supplemente ---------- */
+#upd{max-width:600px;margin:0 auto;padding:0 calc(var(--safe-r) + 14px) 0 calc(var(--safe-l) + 14px)}
+.micbtn{width:44px;height:44px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--orange);background:var(--surface2)}
+.micbtn svg{width:22px;height:22px}
+.micbtn.on{background:var(--red);color:#140a03}
+.notetxt{display:block;width:100%;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.5;min-height:32px;padding:4px 0 2px}
+.notetxt.none{color:var(--faint)}
+.draft{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;font-size:14.5px;color:var(--muted)}
+.draft i{width:8px;height:8px;border-radius:50%;background:var(--yellow);flex:none}
+.draft b{color:var(--orange);font-weight:500}
+.card.slim{padding:12px 16px}
+.card.slim h2{margin-bottom:2px}
+.slbtn{text-align:left;min-height:44px}
+.slbtn b{display:block;font-weight:500;font-size:18px}
+.took .tdtxt{color:var(--muted)}
+.td.dly{width:100%;text-align:left;margin-top:14px;border-bottom:1px solid var(--line)}
+.xbtn.plus{color:var(--orange)} .xbtn.plus svg{width:22px;height:22px}
+.slimx{width:32px}
+.inp.mini{width:76px;flex:none;text-align:right;padding-left:6px;padding-right:10px}
+.inp.unit{width:66px;flex:none;padding:11px 6px;text-align:center}
+input[type=time].inp{min-width:0;-webkit-appearance:none;appearance:none}
+input:disabled{opacity:.4}
+.warn{color:var(--yellow);font-weight:500} .okc{color:var(--text)}
+#rec{position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b));z-index:75;max-width:576px;margin:0 auto;display:none;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:8px 8px 8px 14px;font-size:15px}
+#rec.show{display:flex}
+#rec .dot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none}
+#rec .recl{color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;direction:rtl;text-align:left;unicode-bidi:plaintext}
+body.rec #toast{bottom:calc(144px + var(--safe-b))}
+@media (prefers-reduced-motion: no-preference){ #rec .dot{animation:pulse 1.2s ease-in-out infinite} @keyframes pulse{50%{opacity:.25}} }
 @media (prefers-reduced-motion: no-preference){
   .td.ok .tdchk::before{animation:tdpop .35s cubic-bezier(.2,.8,.2,1)}
   .td.ok{animation:tdout .35s ease-in .3s forwards}
@@ -274,8 +304,10 @@ button.kv{min-height:44px;align-items:center;text-align:left}
 </head>
 <body>
 <header id="head"></header>
+<div id="upd" role="status"></div>
 <main id="view"></main>
 <nav id="tabs"></nav>
+<div id="rec" role="status" aria-live="off"></div>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="fileIn" accept=".json,application/json" class="hidden">
@@ -354,11 +386,16 @@ const Core = (() => {
   }
 
   // ---------- Tage ----------
-  // Ein Tag: „Heute“ (Freitext), Essen, Schritte, Gewicht
-  function emptyDay() { return { heute: '', food: [], steps: null, weight: null }; }
+  // Ein Tag: „Heute“ (Freitext), Essen, Schritte, Gewicht, Schlaf (Nacht bis zu diesem Tag), Nickerchen, Supplemente.
+  // Schon reserviert, damit später nichts umgebaut werden muss (wird gesichert und nie gelöscht, hat aber noch keine Oberfläche):
+  //   mess:  [{ id, typ:'puls'|'temp', v, t:'HH:MM', ctx:'Ruhe'|'Training'|…, ort:'Ohr'|… }]   Puls in Schlägen/min, Temperatur in °C
+  //   sport: [{ id, n, t:'HH:MM', min, note }]
+  function emptyDay() { return { heute: '', food: [], steps: null, weight: null, sleep: null, naps: [], supps: [] }; }
   function dayHasEntry(day) {
     if (!day) return false;
-    return !!((day.heute || '').trim() || (day.food && day.food.length) || day.steps != null || day.weight != null);
+    const some = k => !!(day[k] && day[k].length);
+    return !!((day.heute || '').trim() || some('food') || day.steps != null || day.weight != null
+      || day.sleep || some('naps') || some('supps') || some('mess') || some('sport') || (day.training || '').trim() || some('tr') || day.alt);
   }
   const isStoredEmpty = day => !dayHasEntry(day);
 
@@ -388,15 +425,15 @@ const Core = (() => {
     });
   }
   function summarize(data) {
-    let days = 0, food = 0, first = null, last = null;
+    let days = 0, food = 0, notes = 0, nights = 0, supps = 0, first = null, last = null;
     for (const k in data) {
       if (!k.startsWith('d:')) continue;
       if (!data[k]) continue;
       const d = JSON.parse(JSON.stringify(data[k])); migrateDay(d); if (!dayHasEntry(d)) continue;
-      days++; food += (d.food || []).length;
+      days++; food += (d.food || []).length; if ((d.heute || '').trim()) notes++; if (d.sleep) nights++; supps += (d.supps || []).length;
       const i = k.slice(2); if (!first || i < first) first = i; if (!last || i > last) last = i;
     }
-    return { days, food, first, last };
+    return { days, food, notes, nights, supps, first, last };
   }
 
   return { DAY, iso, parse, addDays, diffDays, dayNumber, dateOfDay, localISO, isISO, weekday, fmtLong, fmtShort, fmtDM, monthName, MO, WDS,
@@ -405,11 +442,386 @@ const Core = (() => {
 </script>
 
 <!-- =====================================================================
+     TAG – Notiz, Schlaf, Supplemente: reine Funktionen (getestet in tools/test-tag.mjs)
+     ===================================================================== -->
+<script id="core-day">
+const DayCore = (() => {
+  const pad = n => String(n).padStart(2, '0');
+  const MIN = 60000;
+
+  /* ---------- Schlaf ----------
+     day.sleep = { bed:'22:00', bedD:'2026-01-05', bedT:ms, wake:'07:00', wakeT:ms, wach:[30] } – liegt immer am Tag des Aufwachens.
+     bedT/wakeT sind echte Zeitpunkte: So stimmt die Dauer auch über Mitternacht und bei der Zeitumstellung. */
+  const toMs = (iso, hm) => { const [y, m, d] = iso.split('-').map(Number), [H, M] = hm.split(':').map(Number); return new Date(y, m - 1, d, H, M).getTime(); };
+  const hmOf = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  const isoOf = ms => Core.localISO(new Date(ms));
+  const isHM = s => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+  // An welchem Kalendertag war man im Bett? Vor der Aufwachzeit = selber Tag, sonst am Vortag
+  const bedDate = (iso, bed, wake) => (wake ? bed < wake : bed < '12:00') ? iso : Core.addDays(iso, -1);
+  function mkSleep(iso, bed, wake, wach, old) {
+    const s = { bed: bed || null, bedD: null, bedT: null, wake: wake || null, wakeT: null, wach: (wach || []).filter(x => x > 0) };
+    if (s.bed) { s.bedD = bedDate(iso, s.bed, s.wake); s.bedT = old && old.bed === s.bed && old.bedD === s.bedD && old.bedT ? old.bedT : toMs(s.bedD, s.bed); }
+    if (s.wake) s.wakeT = old && old.wake === s.wake && old.wakeT ? old.wakeT : toMs(iso, s.wake);
+    return s;
+  }
+  const sum = a => (a || []).reduce((x, y) => x + y, 0);
+  function sleepInfo(s) {
+    if (!s) return null;
+    const wach = sum(s.wach), span = s.bedT && s.wakeT ? Math.round((s.wakeT - s.bedT) / MIN) : null;
+    return { span, wach, net: span == null ? null : span - wach };
+  }
+  const fmtDur = m => { const h = Math.floor(m / 60), r = Math.round(m % 60); return h && r ? `${h} h ${r} min` : h ? `${h} h` : `${r} min`; };
+  // „Wach“ getippt: Was wird daraus? open/now = Zeitpunkte in ms, old = schon eingetragene Nacht an diesem Tag
+  function planWake(old, open, now) {
+    const dur = Math.round((now - open) / MIN), iso = isoOf(now), hr = new Date(open).getHours();
+    if (dur < 5) return { kind: 'cancel' };
+    if (dur > 20 * 60) return { kind: 'stale', iso };
+    const nap = { kind: 'nap', iso, nap: { min: dur, from: hmOf(open) } };
+    if (old && old.bedT && old.wakeT) {
+      const gap = Math.round((open - old.wakeT) / MIN);
+      if (gap < 0) return { kind: 'conflict', iso };
+      if (gap <= 240 && hr < 11) return { kind: 'merge', iso, sleep: Object.assign({}, old, { wake: hmOf(now), wakeT: now, wach: gap > 0 ? [...(old.wach || []), gap] : (old.wach || []).slice() }) };
+      return nap;
+    }
+    if (hr >= 10 && hr < 19 && dur <= 240) return nap;
+    return { kind: 'sleep', iso, sleep: { bed: hmOf(open), bedD: isoOf(open), bedT: open, wake: hmOf(now), wakeT: now, wach: (old && old.wach) || [] } };
+  }
+
+  /* ---------- Supplemente ----------
+     Favorit  { id, n, q, form, bq, w:[{n,a,u}], time, daily:1, autoTo:'JJJJ-MM-TT' }   Einnahme { id, fid, n, q, form, bq, w, t:'HH:MM'|null, zeit:'morgens'|null, at }
+     daily = wird jeden Tag von selbst eingetragen (Einnahme mit auto:1). autoTo = bis zu diesem Tag erledigt, darum kommt Abgehaktes nicht zurück.
+     q = genommene Anzahl (z. B. 2 Kapseln), w = Wirkstoffe laut Packung für bq Stück. form '' = nur Wirkstoffmenge, ohne Stückzahl.
+     Eine Einnahme trägt ihre Werte selbst: Ändert man den Favoriten, bleibt Vergangenes gleich. */
+  const FORMS = ['Kapsel', 'Tablette', 'Tropfen', 'Messlöffel', 'Löffel', 'Beutel', 'Stück', 'g', 'ml', ''];
+  const PLURAL = { Kapsel: 'Kapseln', Tablette: 'Tabletten' };
+  const formText = (q, form) => !form ? '' : `${q == null ? 'Menge offen' : Core.fmtNum(q, q % 1 ? (Math.abs(q * 10 % 1) > 0.001 ? 2 : 1) : 0)} ${q === 1 ? form : PLURAL[form] || form}`;
+  const UG = { 'µg': 1, mg: 1000, g: 1000000 };
+  // Nur Stoffe, deren Angabe auf der Packung und in der USDA-Liste wirklich dasselbe meint.
+  // Bewusst NICHT dabei: Vitamin A und E (Umrechnung hängt von der Form ab), Folsäure (USDA rechnet in Äquivalenten), Vitamin K ohne Angabe K1/K2.
+  const SUBST = {};
+  const sub = (key, label, food, fu, names, ie) => { const o = { key, label, food, fu, ie: ie || 0 }; for (const n of names) SUBST[n] = o; };
+  sub('mg', 'Magnesium', 'mg', 'mg', ['magnesium']); sub('ca', 'Calcium', 'ca', 'mg', ['calcium', 'kalzium']);
+  sub('zn', 'Zink', 'zn', 'mg', ['zink']); sub('fe', 'Eisen', 'fe', 'mg', ['eisen']); sub('cu', 'Kupfer', 'cu', 'mg', ['kupfer']);
+  sub('mn', 'Mangan', 'mn', 'mg', ['mangan']); sub('se', 'Selen', 'se', 'µg', ['selen']); sub('k', 'Kalium', 'k', 'mg', ['kalium']);
+  sub('p', 'Phosphor', 'p', 'mg', ['phosphor']); sub('vitC', 'Vitamin C', 'vitC', 'mg', ['vitaminc', 'ascorbinsaeure']);
+  sub('vitD', 'Vitamin D', 'vitD', 'µg', ['vitamind', 'vitamind3', 'd3'], 0.025); // 1 IE = 0,025 µg
+  sub('vitK1', 'Vitamin K1', 'vitK', 'µg', ['vitamink1']); sub('b1', 'Vitamin B1', 'b1', 'mg', ['vitaminb1', 'thiamin', 'b1']);
+  sub('b2', 'Vitamin B2', 'b2', 'mg', ['vitaminb2', 'riboflavin', 'b2']); sub('b3', 'Niacin (B3)', 'b3', 'mg', ['niacin', 'vitaminb3', 'b3', 'niacinamid', 'nicotinamid']);
+  sub('b6', 'Vitamin B6', 'b6', 'mg', ['vitaminb6', 'b6']); sub('b12', 'Vitamin B12', 'b12', 'µg', ['vitaminb12', 'b12', 'cobalamin']);
+  sub('caf', 'Koffein', 'caf', 'mg', ['koffein', 'coffein']);
+  const normName = n => Core.fold(n).replace(/[^a-z0-9]/g, '');
+  const substance = n => SUBST[normName(n)] || null;
+  const factor = e => !e.form ? 1 : e.q != null && e.bq > 0 ? e.q / e.bq : null;
+  // Tagessumme je Wirkstoff. Einheiten werden nur umgerechnet, wenn das eindeutig ist (g/mg/µg; IE nur bei Vitamin D).
+  function suppSums(list) {
+    const m = new Map();
+    for (const e of list || []) {
+      const f = factor(e);
+      for (const w of e.w || []) {
+        if (!w.n) continue;
+        const s = substance(w.n), ieOnly = w.u === 'IE' && !(s && s.ie), key = (s ? s.key : normName(w.n)) + (ieOnly ? '|IE' : '');
+        if (!m.has(key)) m.set(key, { key, n: s ? s.label : w.n, s, u: ieOnly ? 'IE' : s ? s.fu : w.u, v: 0, open: false, known: false });
+        const o = m.get(key);
+        if (w.a == null || f == null) { o.open = true; continue; }
+        o.known = true;
+        const a = w.a * f;
+        o.v += ieOnly ? a : (w.u === 'IE' ? a * s.ie : a * UG[w.u]) / UG[o.u];
+      }
+    }
+    return [...m.values()];
+  }
+
+  /* ---------- Sprache → Text ----------
+     Nur Satzzeichen, Großschreibung am Satzanfang und Füllwörter. Der Wortlaut bleibt. */
+  const FILL = /(^|[\s,])(?:[äö]h+m*|h+m+|mhm+)(?=[\s,.!?…]|$)/giu;
+  const NOCOMMA = new Set(['und', 'oder', 'so', 'als', 'ohne', 'auch', 'nur', 'eben', 'gerade', 'vor', 'allem', 'je', 'nicht', 'schon', 'vielleicht', 'wahrscheinlich', 'halt', 'aber']);
+  function cleanSpeech(segs) {
+    const out = [];
+    for (let s of [].concat(segs || [])) {
+      s = String(s || '').replace(/\s+/g, ' ');
+      s = s.replace(FILL, '$1').replace(FILL, '$1').replace(/\s+/g, ' ').replace(/\s+([,.!?…])/g, '$1').replace(/,{2,}/g, ',').replace(/([.!?…]),/g, '$1').trim().replace(/^[,.\s]+/, '');
+      if (!s) continue;
+      s = s.replace(/(\S+) (weil|obwohl|dass|sondern)(?= )/gi, (a, w, c) => /[,.!?;:]$/.test(w) || NOCOMMA.has(w.toLowerCase()) ? a : `${w}, ${c}`);
+      s = s.replace(/,$/, '');
+      if (!/[.!?…]$/.test(s)) s += '.';
+      out.push(s.charAt(0).toUpperCase() + s.slice(1));
+    }
+    return out.join(' ');
+  }
+  // Neue Notiz unten anhängen, Bestehendes bleibt unverändert
+  const appendNote = (old, neu) => { const a = String(old || '').replace(/\s+$/, ''), b = String(neu || '').trim(); return !b ? String(old || '') : a ? a + '\n' + b : b; };
+
+  /* ---------- Satz → Schlaf und Einnahme erkennen ----------
+     Ergebnis ist immer nur ein Vorschlag. Was nicht eindeutig ist, bleibt offen (null). */
+  const ONES = { null: 0, ein: 1, eine: 1, einen: 1, einer: 1, einem: 1, eins: 1, zwei: 2, zwo: 2, drei: 3, vier: 4, fuenf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwoelf: 12,
+    dreizehn: 13, vierzehn: 14, fuenfzehn: 15, sechzehn: 16, siebzehn: 17, achtzehn: 18, neunzehn: 19 };
+  const TENS = { zwanzig: 20, dreissig: 30, vierzig: 40, fuenfzig: 50, sechzig: 60, siebzig: 70, achtzig: 80, neunzig: 90 };
+  function numWord(f) {
+    if (f == null) return null;
+    if (/^\d{1,3}(\.\d{3})+$/.test(f)) return Number(f.replace(/\./g, ''));
+    if (/^\d+([.,]\d+)?$/.test(f)) return Number(f.replace(',', '.'));
+    if (f in ONES) return ONES[f];
+    if (f in TENS) return TENS[f];
+    if (f === 'anderthalb') return 1.5;
+    let m = f.match(/^(\w+?)(?:und)?einhalb$/); if (m && ONES[m[1]] >= 1) return ONES[m[1]] + 0.5;
+    m = f.match(/^(\w+?)und(\w+)$/); if (m && ONES[m[1]] >= 1 && ONES[m[1]] < 10 && TENS[m[2]]) return ONES[m[1]] + TENS[m[2]];
+    for (const [w, k] of [['tausend', 1000], ['hundert', 100]]) {
+      const i = f.indexOf(w); if (i < 0) continue;
+      const a = i ? numWord(f.slice(0, i)) : 1, b = i + w.length < f.length ? numWord(f.slice(i + w.length)) : 0;
+      return a == null || b == null || a % 1 ? null : a * k + b;
+    }
+    return null;
+  }
+  const FORMW = { kapsel: 'Kapsel', kapseln: 'Kapsel', kapserl: 'Kapsel', tablette: 'Tablette', tabletten: 'Tablette', brausetablette: 'Tablette', brausetabletten: 'Tablette', tropfen: 'Tropfen',
+    messloeffel: 'Messlöffel', loeffel: 'Löffel', teeloeffel: 'Löffel', essloeffel: 'Löffel', beutel: 'Beutel', sachet: 'Beutel', pille: 'Stück', pillen: 'Stück' };
+  const UNITW = { mg: 'mg', milligramm: 'mg', 'µg': 'µg', 'μg': 'µg', ug: 'µg', mcg: 'µg', mikrogramm: 'µg', microgramm: 'µg', g: 'g', gramm: 'g', ie: 'IE', iu: 'IE', einheiten: 'IE' };
+  const KNOWN = ['Vitamin A', 'Vitamin B1', 'Vitamin B2', 'Vitamin B3', 'Vitamin B6', 'Vitamin B12', 'Vitamin C', 'Vitamin D3', 'Vitamin D', 'Vitamin E', 'Vitamin K1', 'Vitamin K2', 'Vitamin K', 'B12', 'D3', 'K2',
+    'Magnesium', 'Zink', 'Eisen', 'Calcium', 'Kalzium', 'Kalium', 'Selen', 'Jod', 'Kupfer', 'Mangan', 'Folsäure', 'Biotin', 'Niacin', 'Niacinamid', 'Omega 3', 'Fischöl', 'Kreatin', 'Creatin', 'Taurin', 'Glycin',
+    'Melatonin', 'Multivitamin', 'Vitamin B Komplex', 'B Komplex', 'Elektrolyte', 'Kollagen', 'Probiotika', 'Ashwagandha'];
+  const VERB = new Set(['genommen', 'eingenommen', 'geschluckt', 'gnommen', 'gnumma']);
+  const NEG = new Set(['nicht', 'net', 'ned', 'nie', 'vergessen', 'ausgelassen', 'weggelassen']);
+  const isKein = f => /^(kein|keine|keinen|keiner|ka|kan)$/.test(f);
+  const WANT = new Set(['will', 'wollte', 'moechte', 'muss', 'musste', 'soll', 'sollte', 'werde', 'wuerde', 'nehmen', 'kaufen', 'gekauft', 'bestellt', 'bestellen', 'brauche', 'leer']);
+  const PARTS = { morgens: 'morgens', frueh: 'morgens', vormittags: 'vormittags', vormittag: 'vormittags', mittags: 'mittags', mittag: 'mittags', nachmittags: 'nachmittags', nachmittag: 'nachmittags', abends: 'abends', abend: 'abends', nachts: 'nachts', nacht: 'nachts' };
+  const AM = new Set(['morgens', 'vormittags']), PM = new Set(['nachmittags', 'abends']);
+
+  function tokens(text) {
+    const out = [], re = /\d+(?:[.,:]\d+)*|[\p{L}µμ][\p{L}\d]*|[.,;!?\n]/gu; let m;
+    while ((m = re.exec(text))) { const f = /^[.,;!?\n]$/.test(m[0]) ? (/[,;]/.test(m[0]) ? ',' : '.') : /^[µμ]g$/.test(m[0]) ? 'µg' : Core.fold(m[0]); out.push({ w: m[0], f }); }
+    // „400mg“ → 400 + mg ist schon getrennt; „B 12“ / „D 3“ / „K 2“ zusammenziehen
+    for (let i = 0; i + 1 < out.length; i++) if (/^(b|d|k)$/.test(out[i].f) && /^(1|2|3|6|12)$/.test(out[i + 1].f) && !(out[i + 2] && (FORMW[out[i + 2].f] || UNITW[out[i + 2].f]))) out.splice(i, 2, { w: out[i].w + out[i + 1].w, f: out[i].f + out[i + 1].f });
+    return out;
+  }
+  // Uhrzeit ab Stelle i lesen → { h, m, amb: 12-Stunden-Angabe, end, strict: auch ohne „um“ eindeutig eine Uhrzeit }
+  function timeAt(T, i) {
+    const f = k => T[k] ? T[k].f : '', hour = k => { const n = numWord(f(k)); return n != null && n % 1 === 0 && n >= 0 && n <= 24 && !/^(eine|einen|einer|einem)$/.test(f(k)) ? n : null; };
+    const mk = (h, m, end, strict, exact) => { while (m < 0) { m += 60; h--; } if (m > 59) return null; const amb = !exact && h <= 12; if (h < 0) h = amb ? 11 : 23; if (h === 24) h = 0; return { h, m, amb, start: i, end, strict }; };
+    if (f(i) === 'mitternacht') return mk(0, 0, i + 1, true, true);
+    let x = f(i).match(/^(\d{1,2})[:.](\d{2})$/);
+    if (x && +x[1] < 25 && +x[2] < 60) { const uhr = f(i + 1) === 'uhr'; if (f(i).includes(':') || uhr) return mk(+x[1], +x[2], i + 1 + (uhr ? 1 : 0), true, +x[1] > 12 || x[1].length === 2 && x[1][0] === '0'); }
+    if (f(i) === 'kurz' && /^(vor|nach)$/.test(f(i + 1))) { const t = timeAt(T, i + 2); return t ? Object.assign(t, { start: i, approx: true }) : null; }
+    if (f(i) === 'halb') { const n = hour(i + 1); return n ? mk(n, -30, i + 2, true) : null; }
+    if (f(i) === 'dreiviertel') { const n = hour(i + 1); return n ? mk(n, -15, i + 2, true) : null; }
+    if (f(i) === 'viertel') {
+      if (/^(nach|ueber)$/.test(f(i + 1))) { const n = hour(i + 2); return n != null ? mk(n, 15, i + 3, true) : null; }
+      if (f(i + 1) === 'vor') { const n = hour(i + 2); return n ? mk(n, -15, i + 3, true) : null; }
+      const n = hour(i + 1); return n ? mk(n, -45, i + 2, true) : null; // „viertel elf“ = 10:15
+    }
+    const n = hour(i) != null ? hour(i) : numWord(f(i)); if (n == null) return null;
+    let k = i + 1; if (/^(minuten|min)$/.test(f(k)) && /^(vor|nach)$/.test(f(k + 1))) k++;
+    if (/^(vor|nach)$/.test(f(k)) && n > 0 && n < 30) {
+      const half = f(k + 1) === 'halb', b = hour(k + 1 + (half ? 1 : 0));
+      if (b != null && b <= 24 && !/^(stunde|stunden|minuten|tage|tagen)$/.test(f(k + 2 + (half ? 1 : 0)))) return mk(b, (half ? -30 : 0) + (f(k) === 'vor' ? -n : n), k + 2 + (half ? 1 : 0), true);
+    }
+    if (hour(i) == null) return null;
+    if (f(i + 1) === 'uhr') { const mm = numWord(f(i + 2)); if (mm != null && mm % 1 === 0 && mm > 0 && mm < 60 && !FORMW[f(i + 3)] && !UNITW[f(i + 3)] && !/^(stunde|stunden|minuten|min)$/.test(f(i + 3)) && !/^ein/.test(f(i + 2))) return mk(n, mm, i + 3, true, n > 12); return mk(n, 0, i + 2, true, n > 12); }
+    if (/^(stunde|stunden|std|h|minuten|minute|min)$/.test(f(i + 1)) || FORMW[f(i + 1)] || UNITW[f(i + 1)]) return null;
+    return mk(n, 0, i + 1, false, n > 12);
+  }
+  function findTimes(T) {
+    const out = [];
+    for (let i = 0; i < T.length; i++) {
+      const t = timeAt(T, i); if (!t) continue;
+      let p = i - 1; while (p >= 0 && /^(so|ca|circa|etwa|ungefaehr|rund|schon|erst)$/.test(T[p].f)) p--;
+      const pre = p >= 0 ? T[p].f : ''; const has = /^(um|gegen|von|bis|ab|vor|nach)$/.test(pre);
+      if (!t.strict && !/^(um|gegen|von|bis|ab)$/.test(pre)) continue;
+      if (has) t.start = p; t.pre = pre;
+      out.push(t); i = t.end - 1;
+    }
+    return out;
+  }
+  function findDurations(T) {
+    const out = [], f = k => T[k] ? T[k].f : '', isH = s => /^(stunde|stunden|std|h|stunderl|stuenderl)$/.test(s), isM = s => /^(minuten|minute|min|minuterl)$/.test(s);
+    for (let i = 0; i < T.length; i++) {
+      let min = null, end = i;
+      if (/^halbe?s?$/.test(f(i)) && isH(f(i + 1))) { min = 30; end = i + 2; }
+      else if (f(i) === 'viertelstunde') { min = 15; end = i + 1; } else if (f(i) === 'dreiviertelstunde') { min = 45; end = i + 1; } else if (f(i) === 'halbstunde') { min = 30; end = i + 1; }
+      else {
+        const n = numWord(f(i));
+        if (n != null && isH(f(i + 1))) { min = n * 60; end = i + 2; let k = f(end) === 'und' ? end + 1 : end; const n2 = numWord(f(k)); if (n2 != null && isM(f(k + 1))) { min += n2; end = k + 2; } }
+        else if (n != null && isM(f(i + 1)) && !/^(vor|nach)$/.test(f(i + 2) === 'vor' || f(i + 2) === 'nach' ? (numWord(f(i + 3)) != null || f(i + 3) === 'halb' ? f(i + 2) : '') : '')) { min = n; end = i + 2; }
+      }
+      if (min == null || !(min > 0)) continue;
+      const start = i; let p = i - 1; while (p >= 0 && /^(ein|eine|einer|a|ane|ca|circa|etwa|ungefaehr|fast|knapp|so)$/.test(f(p))) p--;
+      if (!/^(seit|vor|nach|alle)$/.test(f(p))) out.push({ min: Math.round(min), start: Math.min(start, p + 1), end });
+      i = end - 1;
+    }
+    return out;
+  }
+
+  function parseDay(text, date, favs) {
+    const T = tokens(text), f = k => T[k] ? T[k].f : '', times = findTimes(T), durs = findDurations(T);
+    const stop = (a, b) => { for (let k = a; k < b; k++) if (f(k) === '.') return true; return false; };
+    const open = [], ev = [];
+
+    // ----- Schlaf: Stichwörter suchen -----
+    for (let i = 0; i < T.length; i++) {
+      const x = f(i);
+      if (x === 'bett' && /^(ins|im|zu)$/.test(f(i - 1))) ev.push({ k: 'bed', w: 1, start: i - 1, end: i + 1 });
+      else if (x === 'bett' && /^(dem|vom)$/.test(f(i - 1))) ev.push({ k: 'wake', w: 2, start: i - 1, end: i + 1 });
+      else if (x === 'eingeschlafen') ev.push({ k: 'bed', w: 2, start: i, end: i + 1 });
+      else if (x === 'niedergelegt') ev.push({ k: 'bed', w: 1, start: i, end: i + 1 });
+      else if (x === 'schlafen' && (/^(gegangen|gelegt)$/.test(f(i + 1)) || times.some(t => t.end === i))) ev.push({ k: 'bed', w: 1, start: i, end: i + 1 + (/^(gegangen|gelegt)$/.test(f(i + 1)) ? 1 : 0) });
+      else if (x === 'aufgestanden') ev.push({ k: 'wake', w: 2, start: i, end: i + 1 });
+      else if (x === 'aufgewacht') ev.push({ k: 'wake', w: 1, start: i, end: i + 1 });
+      else if (/^(wach|munter|wachgelegen)$/.test(x)) {
+        if (f(i + 1) === 'geworden' || times.some(t => t.end === i && t.pre !== 'bis')) ev.push({ k: 'wake', w: 1, start: i, end: i + 1 + (f(i + 1) === 'geworden' ? 1 : 0) });
+        else ev.push({ k: 'awake', start: i, end: i + 1 + (f(i + 1) === 'gelegen' ? 1 : 0) });
+      }
+      else if (/^(nickerchen|mittagsschlaf|mittagsschlaefchen|powernap)$/.test(x)) ev.push({ k: 'nap', start: i, end: i + 1 });
+      else if (x === 'geschlafen') ev.push({ k: 'slept', start: i, end: i + 1 });
+    }
+    const between = (a, b) => ev.some(e => e.start >= a && e.end <= b);
+    const prevEnd = e => { let p = 0; for (const o of ev) if (o.end <= e.start && o.end > p) p = o.end; for (let k = p; k < e.start; k++) if (f(k) === '.') p = k + 1; return p; };
+    const bad = (a, b) => { for (let k = Math.max(0, a); k < b; k++) if (NEG.has(f(k)) || isKein(f(k))) return true; return false; };
+    const wants = (a, b) => { for (let k = Math.max(0, a); k < b; k++) if (WANT.has(f(k)) && f(k) !== 'leer') return true; return false; };
+    const ref = (a, b) => { let r = null; for (let k = a; k < b; k++) if (f(k) === 'vorgestern') r = -2; else if (f(k) === 'gestern') r = -1; else if (f(k) === 'heute' || f(k) === 'heit') r = 0; return r; };
+    const part = (a, b) => { let r = null; for (let k = a; k < b; k++) { if (PARTS[f(k)]) r = PARTS[f(k)]; else if (f(k) === 'morgen' && /^(heute|gestern|am)$/.test(f(k - 1))) r = 'morgens'; } return r; };
+    const near = (list, e, L, R) => {
+      const l = list.filter(t => !t.used && t.end <= e.start && e.start - t.end <= L && !stop(t.end, e.start) && !between(t.end, e.start)).pop();
+      return l || list.find(t => !t.used && t.start >= e.end && t.start - e.end <= R && !stop(e.end, t.start) && !between(e.end, t.start)) || null;
+    };
+    // „von zehn bis sieben“ → zwei Uhrzeiten, die zusammengehören
+    const rangeFor = e => { for (let k = times.length - 1; k > 0; k--) { const a = times[k - 1], b = times[k]; if (!a.used && !b.used && a.pre === 'von' && b.pre === 'bis' && b.start - a.end <= 1 && (b.end <= e.start && e.start - b.end <= 4 && !between(b.end, e.start) || a.start >= e.end && a.start - e.end <= 2)) return [a, b]; } return null; };
+    const nights = [], napsOut = [], wachs = [];
+    for (const e of ev) {
+      const p = prevEnd(e);
+      if (e.k === 'bed' || e.k === 'wake') {
+        const t = near(times, e, 6, 2); if (!t) continue;
+        const a = Math.min(t.start, e.start), b = Math.max(t.end, e.end); t.used = true;
+        if (bad(a - 1, b) || wants(p, b)) continue;
+        nights.push({ k: e.k, w: e.w, t, ref: ref(p, b), part: part(p, b + (t.start > e.start ? 3 : 0)), pos: e.start });
+      } else if (e.k === 'slept') {
+        const r = rangeFor(e); if (!r) continue; r[0].used = r[1].used = true;
+        if (bad(r[0].start - 1, e.end) || wants(p, e.end)) continue;
+        const pr = part(p, e.end);
+        if (PM.has(pr) || pr === 'mittags') napsOut.push({ r, ref: ref(p, e.end) });
+        else { nights.push({ k: 'bed', w: 1, t: r[0], ref: ref(p, e.end), part: null, pos: e.start - 1 }, { k: 'wake', w: 1, t: r[1], ref: null, part: null, pos: e.start }); }
+      } else if (e.k === 'awake' || e.k === 'nap') {
+        const r = rangeFor(e), d = r ? null : near(durs, e, e.k === 'nap' ? 4 : 3, 3);
+        if (r) r[0].used = r[1].used = true; if (d) d.used = true;
+        const a = r ? r[0].start : d ? Math.min(d.start, e.start) : e.start;
+        if (bad(a - 1, e.end) || wants(p, e.end)) continue;
+        if (e.k === 'nap') { if (r || d) napsOut.push({ r, min: d && d.min, ref: ref(p, e.end) }); else open.push('Nickerchen: Dauer offen'); }
+        else if (r || d) wachs.push({ min: d ? d.min : (((r[1].h * 60 + r[1].m) - (r[0].h * 60 + r[0].m)) % 720 + 720) % 720, ref: ref(p, e.end), night: part(p, e.end) === 'nachts' });
+      }
+    }
+    // ----- Uhrzeiten auflösen: „um zehn ins Bett“ = 22:00, „um sieben aufgestanden“ = 07:00 -----
+    const pick = k => { const l = nights.filter(n => n.k === k); if (!l.length) return null; const w = Math.max(...l.map(n => n.w)), c = l.filter(n => n.w === w); return k === 'bed' ? c[0] : c[c.length - 1]; };
+    const bed = pick('bed'), wake = pick('wake'), sleeps = {};
+    const hm = (h, m) => pad(h) + ':' + pad(m), slot = d => sleeps[d] || (sleeps[d] = { date: d, bed: null, wake: null, wach: [] });
+    let bedH = null;
+    if (bed) { const { h, m, amb } = bed.t; bedH = !amb ? h : AM.has(bed.part) ? h % 12 : PM.has(bed.part) ? h % 12 + 12 : h === 12 ? 0 : h >= 6 && h !== 0 ? h + 12 : h; bed.hm = hm(bedH, m); }
+    let wakeD = date;
+    if (wake) {
+      const { h, m, amb } = wake.t; wakeD = Core.addDays(date, wake.ref || 0);
+      let H = h;
+      if (amb) {
+        if (PM.has(wake.part)) H = h % 12 + 12; else if (AM.has(wake.part)) H = h % 12;
+        else if (bed) { const span = x => ((x * 60 + m) - (bedH * 60 + bed.t.m) + 1440) % 1440; const a = h % 12, b = h % 12 + 12; H = span(a) >= 180 && span(a) <= 840 ? a : span(b) >= 180 && span(b) <= 840 ? b : null; }
+        else H = h >= 4 ? h : null;
+      }
+      if (H == null) open.push('Aufwachzeit unklar'); else slot(wakeD).wake = hm(H, m);
+    }
+    if (bed) {
+      let d = wake && wake.pos > bed.pos ? wakeD : date;
+      if (bed.ref != null && !(wake && wake.pos > bed.pos)) d = bedH >= 12 ? Core.addDays(date, bed.ref + 1) : bed.ref === -1 ? date : Core.addDays(date, bed.ref);
+      if (d > date) open.push(`${bed.hm} ins Bett: gehört zur kommenden Nacht, bitte morgen eintragen`); else slot(d).bed = bed.hm;
+    }
+    for (const w of wachs) { const d = wake ? wakeD : Object.keys(sleeps)[0] || (w.night ? Core.addDays(date, w.ref || 0) : null); if (d && w.min > 0 && w.min < 720) slot(d).wach.push(w.min); }
+    for (const s of Object.values(sleeps)) if (s.bed && s.wake) { const i = sleepInfo(mkSleep(s.date, s.bed, s.wake, s.wach)); if (i.net <= 0) s.wach = []; }
+    const naps = napsOut.map(n => {
+      const d = Core.addDays(date, n.ref || 0); if (!n.r) return { date: d, min: n.min, from: null };
+      const c = t => { const h = t.amb && t.h < 9 ? t.h + 12 : t.h; return h * 60 + t.m; }, a = c(n.r[0]); let b = c(n.r[1]); if (b <= a) b += 720;
+      return { date: d, min: b - a, from: hm(Math.floor(a / 60) % 24, a % 60) };
+    });
+
+    // ----- Einnahme -----
+    const words = n => tokens(n).map(t => t.f).filter(x => x !== ',' && x !== '.'), pats = [];
+    for (const v of favs || []) { pats.push({ p: words(v.n), n: v.n }); if ((v.w || []).length === 1 && v.w[0].n) pats.push({ p: words(v.w[0].n), n: v.w[0].n }); }
+    for (const n of KNOWN) pats.push({ p: words(n), n });
+    pats.sort((a, b) => b.p.length - a.p.length);
+    const hits = [], bound = ev.filter(e => e.k !== 'slept' || times.some(t => t.used && t.end <= e.start && e.start - t.end < 5));
+    for (let i = 0; i < T.length; i++) {
+      const p = pats.find(q => q.p.length && q.p.every((x, k) => f(i + k) === x) && !(/^\d+$/.test(q.p[q.p.length - 1]) && (FORMW[f(i + q.p.length)] || UNITW[f(i + q.p.length)])));
+      if (p) { hits.push({ n: p.n, start: i, end: i + p.p.length }); i += p.p.length - 1; continue; }
+      const m = f(i).match(/^(.{3,}?)(kapseln?|tabletten?|tropfen)$/); // „Magnesiumkapsel“
+      if (m) { const q = pats.find(z => z.p.length === 1 && z.p[0] === m[1]); if (q) hits.push({ n: q.n, start: i, end: i + 1, form: FORMW[m[2]] }); }
+    }
+    const STOPW = /^(und|oder|genommen|eingenommen|geschluckt|heute|gestern|in|im|am|um|zu|zum|vor|nach|hab|habe|ich|mit|von|morgens|abends|mittags|nachts|dann|noch|auch|nicht|,|\.|)$/;
+    for (let i = 0; i < T.length; i++) if (FORMW[f(i)] && !hits.some(x => x.start - i <= 2 && x.start > i || i - x.end <= 2 && i >= x.end)) {
+      if (!STOPW.test(f(i + 1)) && /^\p{Lu}/u.test(T[i + 1].w) && !PARTS[f(i + 1)]) hits.push({ n: T[i + 1].w, start: i + 1, end: i + 2 }); // unbekanntes Produkt: so übernehmen, wie es gesagt wurde
+      else hits.push({ n: null, start: i, end: i, bare: true });
+    }
+    hits.sort((a, b) => a.start - b.start);
+    const supps = []; let last = null;
+    hits.forEach((x, hi) => {
+      const nextHit = hits[hi + 1], prevHit = hits[hi - 1];
+      let lo = 0; for (const e of bound) if (e.end <= x.start && e.end > lo) lo = e.end; for (let k = lo; k < x.start; k++) if (f(k) === '.') lo = k + 1;
+      let hiEnd = T.length; for (const e of bound) if (e.start >= x.end && e.start < hiEnd) hiEnd = e.start; for (let k = x.end; k < hiEnd; k++) if (f(k) === '.') { hiEnd = k; break; }
+      const left = prevHit ? Math.max(lo, prevHit.end) : lo;
+      // Menge
+      let q = null, form = x.form || null, a = null, u = null, vague = false, kf = -1;
+      const cnt = k => { const t = f(k); if (/^(a|ane|an)$/.test(t)) return 1; if (/^halbe?$/.test(t)) return 0.5; if (/^(paar|einige|mehrere)$/.test(t)) { vague = true; return null; } return numWord(t); };
+      if (x.bare) { form = FORMW[f(x.start)]; q = x.start - 1 >= left ? cnt(x.start - 1) : null; }
+      else {
+        if (form && x.start - 1 >= left) q = cnt(x.start - 1);
+        for (let k = x.start - 1; !form && k >= Math.max(left, x.start - 3); k--) if (FORMW[f(k)]) { form = FORMW[f(k)]; kf = k; if (k - 1 >= left) q = cnt(k - 1); }
+        for (let k = x.start - 1; k >= Math.max(left, x.start - 4); k--) if (UNITW[f(k)] && numWord(f(k - 1)) != null && k - 1 >= left) { a = numWord(f(k - 1)); u = UNITW[f(k)]; break; }
+        const rEnd = nextHit ? Math.min(hiEnd, nextHit.start) : hiEnd;
+        for (let k = x.end; k < Math.min(rEnd, x.end + 5); k++) {
+          if (/^(und|,)$/.test(f(k)) && nextHit && nextHit.start - k <= 4) break;
+          if (VERB.has(f(k))) break;
+          if (!form && FORMW[f(k)]) { form = FORMW[f(k)]; q = k - 1 >= x.end ? cnt(k - 1) : null; }
+          if (a == null && UNITW[f(k)] && k - 1 >= x.end && numWord(f(k - 1)) != null) { a = numWord(f(k - 1)); u = UNITW[f(k)]; }
+        }
+      }
+      // Wirklich genommen? Verneinung, Vorhaben und bloße Erwähnung zählen nicht
+      let verb = false, neg = false, want = false, but = false;
+      for (let k = Math.max(left, (kf >= 0 ? kf : x.start) - 3); k < x.start; k++) if (isKein(f(k)) || (k === x.start - 1 && /^(nicht|net|ned)$/.test(f(k)))) neg = true;
+      for (let k = left; k < x.start; k++) if (WANT.has(f(k))) want = true;
+      for (let k = x.end; k < Math.min(hiEnd, x.end + 16); k++) {
+        if (VERB.has(f(k))) { verb = true; for (let j = k + 1; j < Math.min(hiEnd, k + 5); j++) { if (/^(nicht|net|ned)$/.test(f(j))) { if (!hits.some(z => z.start >= k && z.start < j)) neg = true; break; } if (!/^(hab|habe|ich|heute|gestern|heit)$/.test(f(j))) break; } break; }
+        if (/^(aber|sondern|dafuer)$/.test(f(k))) but = true;
+        if (!but && NEG.has(f(k))) neg = true;
+        if (!but && WANT.has(f(k))) want = true;
+      }
+      if (!verb && last && last.ok && prevHit) for (let k = prevHit.end; k < x.start; k++) if (VERB.has(f(k))) verb = true;
+      if (!verb) for (let k = Math.max(lo, x.start - 4); k < x.start; k++) if (VERB.has(f(k))) verb = true;
+      const ok = !neg && !want && (verb || (!x.bare && ((form && q != null) || a != null)));
+      let r = ref(lo, x.start), zeit = part(left, x.start), t = null;
+      const inherit = prevHit && prevHit.start >= lo;
+      if (r == null && inherit && last) r = last.r; if (!zeit && inherit && last) zeit = last.zeit; if (!zeit) zeit = part(x.end, Math.min(hiEnd, x.end + 4, nextHit ? nextHit.start : 1e9));
+      const tm = times.find(z => !z.used && z.start >= left && z.end <= Math.min(hiEnd, nextHit ? nextHit.start : 1e9));
+      if (tm && ok) { if (!tm.amb) t = hm(tm.h, tm.m); else if (AM.has(zeit)) t = hm(tm.h % 12, tm.m); else if (PM.has(zeit)) t = hm(tm.h % 12 + 12, tm.m); if (t) tm.used = true; }
+      last = { ok, r, zeit }; if (!ok) return;
+      const d = Core.addDays(date, r || 0);
+      if (x.bare) { open.push(`${vague || q == null ? form : formText(q, form)}: Produkt offen`); return; }
+      const s = { date: d, n: x.n, fid: null, q, form: form || '', bq: 1, w: [], t, zeit: t ? null : zeit, open: [] };
+      const key = normName(x.n), match = (favs || []).filter(v => normName(v.n) === key || (v.w || []).length === 1 && (normName(v.w[0].n) === key || substance(v.w[0].n) && substance(v.w[0].n) === substance(x.n)));
+      const exact = match.filter(v => normName(v.n) === key), fav = exact.length === 1 ? exact[0] : match.length === 1 ? match[0] : null;
+      if (a != null) {
+        if (form && q !== 1) s.open.push('Wirkstoffmenge unklar (je Stück oder gesamt?)');
+        else s.w = [{ n: x.n, a, u }];
+      } else if (fav && (!form || form === fav.form)) { s.fid = fav.id; s.n = fav.n; s.form = fav.form; s.bq = fav.bq; s.w = (fav.w || []).map(z => Object.assign({}, z)); if (!fav.form) { s.q = null; s.w.forEach(z => { z.a = null; }); s.open.push('Menge offen'); } }
+      else if (fav) { s.fid = null; s.open.push(`Favorit ist als ${fav.form || 'Menge'} gespeichert`); }
+      else if (match.length > 1) s.open.push('mehrere Favoriten passen');
+      if (s.form && s.q == null) s.open.push('Menge offen'); else if (!s.form && !s.w.length) s.open.push('Menge offen');
+      if (s.form && !s.w.length && a == null) s.open.push('Wirkstoffmenge offen');
+      supps.push(s);
+    });
+    return { sleeps: Object.values(sleeps).filter(s => s.bed || s.wake || s.wach.length), naps, supps, open };
+  }
+  return { toMs, hmOf, isoOf, isHM, bedDate, mkSleep, sleepInfo, fmtDur, planWake, FORMS, formText, factor, substance, suppSums, cleanSpeech, appendNote, numWord, tokens, findTimes, parseDay };
+})();
+</script>
+
+<!-- =====================================================================
      APP
      ===================================================================== -->
 <script>
 'use strict';
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.3.0'; // muss mit VERSION in sw.js übereinstimmen
 const APP_NAME = 'Atatürk';
 const C = Core;
 const $ = (s, r = document) => r.querySelector(s);
@@ -466,8 +878,10 @@ const DB = {
   },
   get(k) { const e = this.mem[k]; return e ? e.v : undefined; },
   keys() { return Object.keys(this.mem); },
-  set(k, v) { this.mem[k] = { t: Date.now(), v }; this.dirty.add(k); this.schedule(); },
-  del(k) { delete this.mem[k]; this.dirty.add(k); this.schedule(); },
+  // Sofort auch in die Reserve: Wird die App gleich nach dem Tippen beendet, geht nichts verloren. flush() räumt sie wieder weg.
+  set(k, v) { const o = this.mem[k]; this.mem[k] = { t: Math.max(Date.now(), ((o && o.t) || 0) + 1), v }; // immer neuer als der alte Stand, auch wenn die Uhr verstellt wird
+    this.dirty.add(k); try { localStorage.setItem(this.LS + k, JSON.stringify(this.mem[k])); } catch (e) {} this.schedule(); },
+  del(k) { delete this.mem[k]; this.dirty.add(k); try { localStorage.removeItem(this.LS + k); } catch (e) {} this.schedule(); },
   schedule() { clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 350); },
   async flush() {
     clearTimeout(this.timer);
@@ -486,6 +900,7 @@ const DB = {
     }
     for (const k of ks) {
       try {
+        if (this.dirty.has(k)) continue; // inzwischen neu geändert: Reserve behalten
         if (ok || !this.mem[k]) localStorage.removeItem(this.LS + k);
         else localStorage.setItem(this.LS + k, JSON.stringify(this.mem[k]));
       } catch (e) { console.warn('LS', e); }
@@ -501,7 +916,7 @@ const DB = {
 };
 
 /* ---------------- Zustand ---------------- */
-const S = { settings: null, days: {}, todos: [], tab: 'food', page: null, pageArg: null, date: null, sheet: null, cal: null };
+const S = { settings: null, days: {}, todos: [], supps: [], sleepNow: null, draft: null, rec: null, tab: 'food', page: null, pageArg: null, date: null, sheet: null, cal: null };
 function today() { return C.localISO(); }
 function getDay(iso) { return S.days[iso] || C.emptyDay(); }
 function dayMut(iso) {
@@ -522,7 +937,17 @@ function loadState() {
   if (!stored) saveSettings();
   S.days = {};
   for (const k of DB.keys()) if (k.startsWith('d:') && C.isISO(k.slice(2)) && DB.get(k)) S.days[k.slice(2)] = DB.get(k);
+  // Texte und Übungen aus der ganz alten Version stehen wieder unter „Heute“. Das Original bleibt unter „alt“ erhalten.
+  for (const k in S.days) {
+    const d = S.days[k]; if (!('training' in d) && !('tr' in d)) continue;
+    const has = (d.training || '').trim() || (d.tr || []).length; if (has) d.alt = clone({ training: d.training, tr: d.tr });
+    const ex = DB.get('exercises'); C.migrateDay(d, Array.isArray(ex) ? id => { const e = ex.find(x => x && x.id === id); return e ? { name: e.name || e.n || 'Übung', type: e.type || 'reps' } : null; } : null);
+    DB.set('d:' + k, d);
+  }
   S.todos = DB.get('todos') || [];
+  S.supps = DB.get('supps') || []; S.sleepNow = DB.get('sleepnow') || null; S.draft = DB.get('draft') || null;
+  if (typeof runDaily === 'function') runDaily();
+  const tn = DB.get('tdnew'); if (tn) { S.tdNew = tn; DB.del('tdnew'); }
   if (typeof loadFoodState === 'function') loadFoodState();
 }
 function entryDays() { return Object.keys(S.days).filter(k => C.dayHasEntry(S.days[k])); }
@@ -541,6 +966,9 @@ const I = {
   pot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h20M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/></svg>',
   todo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16.2 9.8"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',
+  day: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   gem: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.5 4.8 2.7 7 7.5 7.5-4.8.5-7 2.7-7.5 7.5-.5-4.8-2.7-7-7.5-7.5 4.8-.5 7-2.7 7.5-7.5zM19 15.5c.25 2.1 1.15 3 3.25 3.25-2.1.25-3 1.15-3.25 3.25-.25-2.1-1.15-3-3.25-3.25 2.1-.25 3-1.15 3.25-3.25z"/></svg>'
 };
@@ -551,10 +979,11 @@ function toast(msg, undo) {
   const t = $('#toast');
   toastUndo = undo || null;
   t.innerHTML = `<span class="grow">${h(msg)}</span>${undo ? '<button data-act="undo">Rückgängig</button>' : ''}`;
-  t.classList.add('show');
+  t.classList.toggle('top', !!S.sheet); t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => { t.classList.remove('show'); toastUndo = null; }, undo ? 6000 : 2600);
 }
-function openSheet(fn) { S.sheet = fn; drawSheet(true); }
+// Offener Hinweis würde sonst über den Knöpfen des Fensters liegen; Hinweise bei offenem Fenster stehen oben
+function openSheet(fn) { $('#toast').classList.remove('show'); S.sheet = fn; drawSheet(true); }
 function drawSheet(first) {
   const el = $('#sheet');
   if (!S.sheet) { el.classList.remove('open'); el.innerHTML = ''; document.documentElement.style.overflow = ''; return; }
@@ -602,7 +1031,7 @@ function renderHead() {
 }
 function renderTabs() {
   const tab = (k, l, ic) => `<button class="tab ${S.tab === k ? 'on' : ''}" data-act="tab" data-t="${k}" aria-label="${l}">${ic}<span>${l}</span></button>`;
-  $('#tabs').innerHTML = tab('food', 'Essen', I.food) + tab('todo', 'To-do', I.todo)
+  $('#tabs').innerHTML = tab('food', 'Tag', I.day) + tab('todo', 'To-do', I.todo)
     + `<button class="tab plusbtn" data-act="plus" aria-label="Essen eintragen"><span class="pc">${I.plus}</span></button>`
     + tab('weight', 'Gewicht', I.scale) + tab('more', 'Mehr', I.more);
 }
@@ -624,6 +1053,7 @@ function setDate(iso) {
 function renderMore() {
   const items = [
     ['gem', 'Gemini einrichten', I.gem, 'Essen einsprechen'],
+    ['speech', 'Spracherkennung', I.mic, 'Einrichten und testen'],
     ['recipes', 'Rezepte & Vorlagen', I.pot, 'Eigene Gerichte, gespeichertes Essen'],
     ['backup', 'Backup', I.save, backupStatusText()],
     ['settings', 'Einstellungen', I.gear, 'Speicher, Daten löschen'],
@@ -678,7 +1108,7 @@ function calHtml() {
   for (let i = 0; i < wd; i++) cells += '<div></div>';
   for (let d = 1; d <= dim; d++) {
     const iso = C.iso(c.y, c.m, d), day = S.days[iso];
-    const has = day && ((day.food && day.food.length) || day.weight != null);
+    const has = !!day && C.dayHasEntry(Object.assign({}, day, { supps: (day.supps || []).filter(e => !e.auto) })); // nur Automatisches = kein Punkt
     const cls = [has ? 'has' : '', iso === t ? 'today' : '', iso === c.sel ? 'sel' : ''].join(' ');
     cells += `<button class="${cls}" data-act="calPick" data-d="${iso}" ${iso > t ? 'disabled' : ''}>${d}</button>`;
   }
@@ -706,8 +1136,9 @@ function backupBanner() {
     <button class="btn sm" data-act="page" data-p="backup">Backup</button><button class="btn ghost sm" data-act="snooze">Später</button></div>`;
 }
 // Im Backup steht weiter „logbuch“ als Kennung, damit alte und neue Backups zusammenpassen
+const LOCAL_ONLY = new Set(['stt', 'draft', 'tdnew']); // Server-Kennwort, Zustimmung und Entwürfe bleiben am Gerät
 function collectBackup() {
-  const data = {}; for (const k of DB.keys()) data[k] = DB.get(k);
+  const data = {}; for (const k of DB.keys()) if (!LOCAL_ONLY.has(k)) data[k] = DB.get(k);
   return { app: 'logbuch', format: 1, appVersion: APP_VERSION, exported: new Date().toISOString(), data };
 }
 function backupName() { return `atatuerk-backup-${today()}.json`; }
@@ -743,6 +1174,7 @@ async function doBackup(mode) {
   else if (r !== 'failed') markBackup();
 }
 function markBackup() { S.settings.lastBackup = Date.now(); S.settings.backupSnooze = null; saveSettings(); DB.flush(); toast('Backup erstellt.'); render(); }
+const extraText = s => `${pl(s.notes, 'Notiz', 'Notizen')} · ${pl(s.nights, 'Nacht', 'Nächte')} · ${pl(s.supps, 'Einnahme', 'Einnahmen')}`;
 PAGES.backup = () => {
   const b = collectBackup(); const sum = C.summarize(b.data);
   const kb = Math.round(JSON.stringify(b).length / 1024);
@@ -751,6 +1183,7 @@ PAGES.backup = () => {
     <p class="small muted" style="margin-top:0">Deine Daten liegen nur auf diesem iPhone. Sichere sie regelmäßig als Datei, am besten in iCloud Drive.</p>
     <div class="kv"><span>Letztes Backup</span><span>${S.settings.lastBackup ? h(C.fmtShort(C.localISO(new Date(S.settings.lastBackup)))) : 'noch nie'}</span></div>
     <div class="kv"><span>Inhalt</span><span>${pl(sum.days, 'Tag', 'Tage')} · ${pl(sum.food, 'Essens-Eintrag', 'Essens-Einträge')}</span></div>
+    <div class="kv"><span></span><span>${extraText(sum)}</span></div>
     <div class="kv"><span>Größe</span><span>ca. ${C.fmtNum(kb)} KB</span></div>
     <button class="btn full" style="margin-top:12px;min-height:54px" data-act="backupShare">${I.save.replace('<svg', '<svg width="22" height="22"')} Backup speichern</button>
     <p class="tiny muted">Am iPhone öffnet sich das Teilen-Menü: wähle <b>„In Dateien sichern“</b> → iCloud Drive.</p>
@@ -766,12 +1199,14 @@ async function handleRestoreFile(file) {
   const s = C.summarize(obj.data);
   const dt = obj.exported ? new Date(obj.exported) : null;
   const ok = await confirmBox({ title: 'Backup laden?', ok: 'Ja, wiederherstellen', danger: true,
-    text: `<b>${pl(s.days, 'Tag', 'Tage')}, ${pl(s.food, 'Essens-Eintrag', 'Essens-Einträge')}</b>${s.first ? `<br>Zeitraum: ${h(C.fmtShort(s.first))} bis ${h(C.fmtShort(s.last))}` : ''}${dt ? `<br>Erstellt: ${h(C.fmtShort(C.localISO(dt)))}, ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}` : ''}
+    text: `<b>${pl(s.days, 'Tag', 'Tage')}, ${pl(s.food, 'Essens-Eintrag', 'Essens-Einträge')}<br>${extraText(s)}</b>${s.first ? `<br>Zeitraum: ${h(C.fmtShort(s.first))} bis ${h(C.fmtShort(s.last))}` : ''}${dt ? `<br>Erstellt: ${h(C.fmtShort(C.localISO(dt)))}, ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}` : ''}
       <br><br>Achtung: Die aktuellen Daten auf diesem Gerät werden durch das Backup <b>ersetzt</b>.` });
   closeSheet();
   if (!ok) return;
+  const keep = DB.get('stt');
   await DB.clearAll();
-  for (const k in obj.data) DB.set(k, obj.data[k]);
+  for (const k in obj.data) if (!LOCAL_ONLY.has(k)) DB.set(k, obj.data[k]);
+  if (keep) DB.set('stt', keep);
   await DB.flush();
   loadState(); S.date = today();
   render(); toast('Backup geladen.');
@@ -783,11 +1218,11 @@ PAGES.settings = () => `${pageHead('Einstellungen')}
     <button class="btn sec full" style="margin-top:10px" data-act="page" data-p="backup">Zum Backup</button></div>
   <div class="card"><h2>Speicher</h2><div class="kv"><span>Speicherort</span><span>${DB.idb ? 'IndexedDB (dieses Gerät)' : 'localStorage (Reserve)'}</span></div>
     <div class="kv"><span>Tage mit Einträgen</span><span>${C.fmtNum(entryDays().length)}</span></div>
-    <p class="tiny muted">Alles bleibt auf diesem Gerät. Kein Konto, kein Server, kein Tracking.</p>
+    <p class="tiny muted">Alle Einträge bleiben auf diesem Gerät. Kein Konto, kein Tracking. Nur wenn du dem Einsprechen zustimmst, geht der Ton der Aufnahme an die Spracherkennung.</p>
     <button class="btn dangerghost full" style="margin-top:10px" data-act="wipe">Alle Daten löschen …</button></div>`;
 PAGES.about = () => `${pageHead('Über die App')}
   <div class="card"><h2>${h(APP_NAME)}</h2><div class="kv"><span>Version</span><span>${APP_VERSION}</span></div>
-    <p class="small">Dein Kalorien-Tracker mit To-do-Liste. Alle Daten bleiben auf deinem Gerät.</p>
+    <p class="small">Dein Tagebuch für Essen, Schlaf und Supplemente mit To-do-Liste. Alle Einträge bleiben auf deinem Gerät.</p>
     ${typeof foodAbout === 'function' ? foodAbout() : ''}</div>`;
 
 /* ---------------- Aktionen ---------------- */
@@ -824,7 +1259,7 @@ const A = {
   backupDl() { doBackup('download'); },
   restorePick() { const f = $('#fileIn'); f.value = ''; f.click(); },
   async wipe() {
-    const ok = await confirmBox({ title: 'Alle Daten löschen?', danger: true, ok: 'Endgültig löschen', text: 'Essen, Gewicht, To-dos, Rezepte und Einstellungen werden von diesem Gerät gelöscht. <b>Das lässt sich nicht rückgängig machen.</b> Mach vorher ein Backup!' });
+    const ok = await confirmBox({ title: 'Alle Daten löschen?', danger: true, ok: 'Endgültig löschen', text: 'Notizen, Schlaf, Supplemente, Essen, Gewicht, To-dos, Rezepte und Einstellungen werden von diesem Gerät gelöscht. <b>Das lässt sich nicht rückgängig machen.</b> Mach vorher ein Backup!' });
     closeSheet(); if (!ok) return;
     await DB.clearAll(); loadState(); S.date = today(); S.tab = 'food'; S.tabWas = 'food'; S.page = null; render(); toast('Alle Daten gelöscht.');
   }
@@ -976,13 +1411,16 @@ document.addEventListener('focusout', () => setTimeout(() => { const a = documen
 })();
 // Beim Verlassen sofort speichern; beim Zurückkommen neuen Tag und Updates prüfen
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') DB.flush();
-  else {
-    if (S.lastToday && S.lastToday !== today()) { if (S.date === S.lastToday) S.date = today(); render(); }
-    S.lastToday = today();
-    if (window.SWREG) SWREG.update().catch(() => {});
-  }
+  if (document.visibilityState === 'hidden') { recStop(); DB.flush(); }
+  else { dayTurn(); if (window.SWREG) { SWREG.update().catch(() => {}); if (SWREG.waiting && navigator.serviceWorker.controller) Upd.show(SWREG.waiting); } }
 });
+// Neuer Tag (auch wenn die App über Mitternacht offen ist). Offene Fenster behalten ihr Datum.
+function dayTurn() {
+  const t = today(); if (!S.lastToday || S.lastToday === t) return;
+  const a = document.activeElement; if (S.sheet || (a && a.matches && a.matches('input,textarea'))) return;
+  if (S.date === S.lastToday) S.date = t; S.lastToday = t; runDaily(); render();
+}
+setInterval(dayTurn, 20000);
 window.addEventListener('pagehide', () => DB.flush());
 
 /* ---------------- Start ---------------- */
@@ -993,17 +1431,13 @@ async function boot() {
   render();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     try {
-      S.hadController = !!navigator.serviceWorker.controller;
-      const reg = await navigator.serviceWorker.register('sw.js');
+      const had = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (Upd.go) location.reload(); else if (had) Upd.show(null); });
+      const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
       window.SWREG = reg;
+      if (reg.waiting && had) Upd.show(reg.waiting);
       reg.addEventListener('updatefound', () => {
-        const nw = reg.installing; if (!nw) return;
-        nw.addEventListener('statechange', () => {
-          if (nw.state === 'activated' && S.hadController) {
-            const t = $('#toast'); toastUndo = () => location.reload();
-            t.innerHTML = '<span class="grow">Neue Version ist da.</span><button data-act="undo">Neu laden</button>'; t.classList.add('show'); clearTimeout(toastT);
-          }
-        });
+        const nw = reg.installing; if (nw) nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) Upd.show(nw); });
       });
     } catch (e) { console.warn('SW', e); }
   }
@@ -1260,10 +1694,11 @@ function recents(max = 15) {
 
 /* ---------- Tab „Essen“ ---------- */
 function renderFood() {
+  const own = getDay(S.date), top = backupBanner() + noteCard(S.date, own) + sleepCard(S.date, own) + suppCard(S.date, own);
   if (!F.db) {
     // Nach einem Fehler NICHT automatisch neu laden (sonst zeichnet sich der Tab endlos neu) – nur über „Nochmal versuchen“
     if (!F.err) loadFoods();
-    return `<div class="card"><h2>Essen</h2><p class="muted">${F.err ? 'Die Lebensmittel-Liste konnte nicht geladen werden. Bitte einmal mit Internet öffnen.' : 'Lade Lebensmittel …'}</p>
+    return top + `<div class="card"><h2>Essen</h2><p class="muted">${F.err ? 'Die Lebensmittel-Liste konnte nicht geladen werden. Bitte einmal mit Internet öffnen.' : 'Lade Lebensmittel …'}</p>
       ${F.err ? '<button class="btn" data-act="fRetry">Nochmal versuchen</button>' : ''}</div>`;
   }
   const iso = S.date, day = getDay(iso), t = dayTotals(day), eaten = t.tot[IX.kcal], list = dayEntries(day);
@@ -1271,7 +1706,7 @@ function renderFood() {
     const g = t.tot[IX[k]], e = eaten > 0 ? Math.round(g * (k === 'fat' ? 9 : 4) / eaten * 100) : 0;
     return `<div class="macro"><b>${fmt0(g)} g</b><span>${l}</span>${eaten > 0 ? `<span>${e} % der kcal</span>` : ''}</div>`;
   };
-  let out = backupBanner();
+  let out = top;
   out += `<section class="card"><div class="kpi"><b class="num">${fmt0(eaten)}</b><span class="muted">kcal gegessen</span></div>
     <div class="macros">${mk('prot', 'Eiweiß')}${mk('fat', 'Fett')}${mk('carb', 'Kohlenhydr.')}</div>
     ${S.fNut ? nutList(t) : ''}
@@ -1537,7 +1972,7 @@ PAGES.gem = () => {
 };
 function foodAbout() {
   return `<p class="small"><b>Nährwerte:</b> USDA FoodData Central, Datensatz „SR Legacy“ (April 2018), gemeinfrei. ${F.db ? pl(F.db.foods.length, 'Lebensmittel', 'Lebensmittel') : ''} mit deutschen Namen. Fehlt ein Wert bei der USDA, bleibt er leer.</p>
-    <p class="small"><b>Geschätzt:</b> Was Gemini schätzt, weil es nicht in der Liste steht, ist in der App immer als „geschätzt“ markiert. Die App selbst schickt nichts ins Internet.</p>
+    <p class="small"><b>Geschätzt:</b> Was Gemini schätzt, weil es nicht in der Liste steht, ist in der App immer als „geschätzt“ markiert. Dein Essen schickt die App nie ins Internet.</p>
     <p class="small"><b>Referenzmengen</b> für Calcium und Phosphor laut EU-Verordnung 1169/2011.</p>`;
 }
 
@@ -1697,6 +2132,469 @@ window.FKEY = {
   fq(t) { t.blur(); }, faq() { FA.faSave(); }, fsetIn() { FA.fsetSave(); },
   fWeight(t) { t.blur(); }, wIn(t) { t.blur(); }
 };
+</script>
+
+<!-- =====================================================================
+     TAG – Oberfläche: Notiz mit Mikrofon, Schlaf, Supplemente, Update
+     ===================================================================== -->
+<script>
+'use strict';
+const D = DayCore;
+const forDay = iso => iso === today() ? '' : `<p class="tiny muted" style="margin:0 0 10px">für ${h(C.fmtShort(iso))}</p>`;
+// Zahl aus einem Feld: „2.000“ = zweitausend, „12,5“ = zwölfeinhalb
+const numDE = v => { const s = String(v == null ? '' : v).trim().replace(/\s/g, ''); return /^\d/.test(s) ? D.numWord(s) : null; };
+const fmtA = v => C.fmtNum(v, v % 1 ? (v < 10 ? 2 : 1) : 0).replace(/(,\d*?)0+$/, '$1').replace(/,$/, '');
+// Tage vor einer Änderung merken → Funktion, die alles wieder so herstellt
+function snapDays(isos) {
+  const old = [...new Set(isos)].map(d => [d, S.days[d] ? clone(S.days[d]) : null]), sn = S.sleepNow;
+  return () => { for (const [d, v] of old) { S.days[d] = v || C.emptyDay(); saveDay(d); } setSleepNow(sn); render(); };
+}
+
+/* ---------- Spracheingabe ----------
+   Zwei Wege, beide erst nach Zustimmung:
+   „server“  = eigene Aufnahme → WAV im Arbeitsspeicher → eigener kleiner Server → Text (für die App am Home-Bildschirm)
+   „browser“ = Erkennung des Browsers. Am iPhone gibt es die nur in Safari, NICHT in Apps am Home-Bildschirm (WebKit-Bug 225298).
+   Einstellungen liegen unter „stt“ nur auf diesem Gerät, nie im Backup. Ton wird nirgends gespeichert. */
+const Speech = {
+  MAX: 58, // Sekunden pro Aufnahme
+  cfg() { return DB.get('stt') || {}; },
+  save(o) { DB.set('stt', Object.assign({}, this.cfg(), o)); },
+  get home() { return navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches); },
+  get ios() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); },
+  get SR() { return window.SpeechRecognition || window.webkitSpeechRecognition; },
+  engine() { return this.cfg().url ? 'server' : this.SR && !(this.ios && this.home) ? 'browser' : null; },
+  allowed(e) { return !!this.cfg()[e === 'server' ? 'okServer' : 'okBrowser']; },
+  ERR: {
+    denied: 'Das Mikrofon ist nicht freigegeben. Du kannst hier tippen. Freigeben: iPhone-Einstellungen → Safari → Mikrofon.',
+    nomic: 'Kein Mikrofon gefunden. Du kannst hier tippen.', offline: 'Kein Netz. Die Spracherkennung braucht Internet, Tippen geht immer.',
+    service: 'Die Spracherkennung ist hier nicht verfügbar. Du kannst hier tippen.', server: 'Die Spracherkennung hat nicht geantwortet. Du kannst es nochmal versuchen oder tippen.',
+    auth: 'Der Server hat das Kennwort abgelehnt. Prüf es unter Mehr → Spracherkennung.', empty: 'Ich habe nichts verstanden. Nochmal versuchen oder hier tippen.', none: 'Für das Einsprechen fehlt noch die Einrichtung (Mehr → Spracherkennung). Tippen geht immer.'
+  },
+  // Aufnahme starten. cb: live(text), done({ text } | { err, blob })
+  async start(eng, cb) { return eng === 'browser' ? this.viaBrowser(cb) : this.viaServer(cb); },
+  viaBrowser(cb) {
+    const R = new this.SR(); let stopped = false, ended = false, err = null, keep = [], cur = [], brk = [], last = '', lastT = 0, started = false;
+    R.lang = 'de-AT'; R.continuous = true; R.interimResults = true; R.maxAlternatives = 1;
+    const joined = () => cur.join(' ').replace(/\s+/g, ' ').trim();
+    // Deutliche Sprechpause = Satzende – außer das letzte Wort verlangt eine Fortsetzung
+    const OPENW = /^(und|oder|aber|weil|dass|der|die|das|den|dem|ein|eine|einen|einem|einer|nach|vor|mit|um|von|bis|in|im|am|zu|zum|zur|ich|hab|habe|bin|war|so|sehr|ziemlich|nicht|kein|keine)$/i;
+    const segs = () => { const w = joined().split(' ').filter(Boolean), out = []; let p = 0; for (const b of brk) if (b > p && b < w.length && !OPENW.test(w[b - 1])) { out.push(w.slice(p, b).join(' ')); p = b; } if (p < w.length) out.push(w.slice(p).join(' ')); return [...keep, ...out]; };
+    const finish = () => { if (ended) return; ended = true; clearTimeout(guard); const text = D.cleanSpeech(segs()); cb.done(text ? { text } : { err: err || 'empty' }); };
+    R.onstart = R.onaudiostart = () => { started = true; };
+    R.onresult = e => {
+      started = true; cur = Array.from(e.results, r => r[0].transcript.trim());
+      const t = joined(), n = Date.now();
+      if (t !== last) { if (last && n - lastT > 1500) brk.push(last.split(' ').length); last = t; lastT = n; }
+      cb.live([...keep, t].join(' '));
+    };
+    R.onerror = e => { err = { 'not-allowed': 'denied', 'audio-capture': 'nomic', network: 'offline', 'service-not-allowed': 'service', 'language-not-supported': 'service', 'no-speech': 'empty' }[e.error] || err || 'service'; if (e.error !== 'no-speech') stopped = true; };
+    // Safari beendet nach Pausen von selbst: Text behalten und weiter zuhören, bis man stoppt
+    R.onend = () => { if (stopped) return finish(); keep = segs(); cur = []; brk = []; last = ''; try { R.start(); } catch (x) { finish(); } };
+    const guard = setTimeout(() => { if (!started) { err = 'service'; stopped = true; try { R.abort(); } catch (x) {} finish(); } }, 6000);
+    try { R.start(); } catch (x) { err = 'service'; stopped = true; setTimeout(finish, 0); }
+    return { stop() { stopped = true; try { R.stop(); } catch (x) {} setTimeout(finish, 2500); }, cancel() { stopped = ended = true; clearTimeout(guard); try { R.abort(); } catch (x) {} } };
+  },
+  async record() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) throw 'service';
+    let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { throw e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') ? 'nomic' : 'denied'; }
+    const mr = new MediaRecorder(st), parts = []; mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+    const off = () => st.getTracks().forEach(t => t.stop());
+    const end = new Promise(res => { mr.onstop = () => { off(); res(new Blob(parts, { type: mr.mimeType || 'audio/mp4' })); }; mr.onerror = () => { off(); res(null); }; });
+    mr.start(1000);
+    return { stop() { if (mr.state !== 'inactive') mr.stop(); return end; }, cancel() { try { mr.stop(); } catch (e) {} off(); } };
+  },
+  // Aufnahme (am iPhone mp4) → WAV, 16 kHz, mono: Das versteht jeder Anbieter
+  async wav(blob) {
+    const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(); let buf;
+    try { buf = await ac.decodeAudioData(await blob.arrayBuffer()); } finally { try { ac.close(); } catch (e) {} }
+    const R = 16000, oc = new OfflineAudioContext(1, Math.max(1, Math.ceil(buf.duration * R)), R), src = oc.createBufferSource();
+    src.buffer = buf; src.connect(oc.destination); src.start(); const x = (await oc.startRendering()).getChannelData(0);
+    const v = new DataView(new ArrayBuffer(44 + x.length * 2)), str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    str(0, 'RIFF'); v.setUint32(4, 36 + x.length * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, R, true); v.setUint32(28, R * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, x.length * 2, true);
+    for (let i = 0; i < x.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i])) * 32767, true);
+    return new Blob([v], { type: 'audio/wav' });
+  },
+  async send(blob) {
+    const c = this.cfg(); if (!c.url || !c.okServer) return { err: 'none' };
+    if (navigator.onLine === false) return { err: 'offline', blob };
+    const ab = new AbortController(), t = setTimeout(() => ab.abort(), 30000);
+    try {
+      const r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'audio/wav', 'X-App-Key': c.key || '' }, body: await this.wav(blob), signal: ab.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (r.status === 401 || r.status === 403) return { err: 'auth', blob };
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const text = D.cleanSpeech(String((await r.json()).text || '')); return text ? { text } : { err: 'empty' };
+    } catch (e) { return { err: navigator.onLine === false ? 'offline' : 'server', blob }; } finally { clearTimeout(t); }
+  },
+  async viaServer(cb) {
+    if (navigator.onLine === false) { setTimeout(() => cb.done({ err: 'offline' }), 0); return { stop() {}, cancel() {} }; }
+    let r; try { r = await this.record(); } catch (e) { setTimeout(() => cb.done({ err: typeof e === 'string' ? e : 'service' }), 0); return { stop() {}, cancel() {} }; }
+    return { stop: async () => { cb.work(); const b = await r.stop(); cb.done(b && b.size ? await this.send(b) : { err: 'empty' }); }, cancel() { r.cancel(); } };
+  }
+};
+// Aufnahme-Leiste: überall sichtbar, solange zugehört wird
+let recTick = null;
+function drawRec() {
+  const r = S.rec, el = $('#rec'); clearInterval(recTick); document.body.classList.toggle('rec', !!r);
+  if (!r) { el.className = ''; el.innerHTML = ''; return; }
+  el.className = 'show';
+  el.innerHTML = r.work ? '<span class="grow">Text wird erkannt …</span><button class="btn ghost sm" data-act="recCancel">Abbrechen</button>'
+    : `<i class="dot"></i><span class="num" id="recT">0:00</span><span class="grow recl" id="recL">${h(r.live || 'Ich höre zu …')}</span><button class="btn sm" data-act="recStop">Stopp</button>`;
+  if (!r.work) { const f = () => { const s = Math.floor((Date.now() - r.t0) / 1000), t = $('#recT'); if (t) t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (r.eng === 'server' && s >= Speech.MAX) recStop(); }; f(); recTick = setInterval(f, 500); }
+}
+// then({ text } | { err, blob }) – wird genau einmal aufgerufen
+async function recStart(eng, then) {
+  if (S.rec) return;
+  const r = S.rec = { eng, t0: Date.now(), live: '', work: false, ctl: null, halt: false }; drawRec(); render();
+  const mine = () => S.rec === r;
+  const cb = {
+    live(t) { if (!mine()) return; r.live = t; const l = $('#recL'); if (l) l.textContent = t.slice(-90); },
+    work() { if (mine()) { r.work = true; drawRec(); render(); } },
+    done(x) { if (!mine()) return; S.rec = null; drawRec(); render(); then(x); }
+  };
+  r.ctl = eng === 'browser' ? Speech.viaBrowser(cb) : await Speech.viaServer(cb);
+  if (!mine()) r.ctl.cancel(); else { r.t0 = Date.now(); if (r.halt) r.ctl.stop(); }
+}
+function recStop() { const r = S.rec; if (!r || r.work || r.halt) return; r.halt = true; if (r.ctl) r.ctl.stop(); }
+function askSpeech(eng, go) {
+  S.askGo = go;
+  openSheet(() => `${sheetHead('Darf ich zuhören?', '')}
+    <p class="small" style="margin-top:0">${eng === 'server' ? `Deine Aufnahme geht zur Umwandlung in Text an <b>${h(hostOf(Speech.cfg().url))}</b>.` : 'Die Umwandlung in Text macht dein Browser. Dabei kann der Ton an den Hersteller gehen (Safari: Apple, Chrome: Google).'} Die App selbst speichert keinen Ton.</p>
+    <p class="small muted">Zum Ausprobieren gibt es neutrale Sätze unter Mehr → Spracherkennung. Zurücknehmen kannst du das dort auch.</p>
+    <button class="btn full" data-act="askYes" data-e="${eng}">Einverstanden</button><button class="btn ghost full" style="margin-top:6px" data-act="askNo">Lieber tippen</button>`);
+}
+const hostOf = u => { try { return new URL(u).host; } catch (e) { return '?'; } };
+
+/* ---------- „Heute“: Notiz ---------- */
+function noteTitle(iso) { const n = C.diffDays(iso, today()); return n === 0 ? 'Heute' : n === 1 ? 'Gestern' : 'Notiz'; }
+function noteCard(iso, day) {
+  const txt = (day.heute || '').trim(), dr = S.draft, on = !!S.rec;
+  return `<section class="card"><div class="mealhead"><h2>${noteTitle(iso)}</h2><button class="micbtn ${on ? 'on' : ''}" data-act="mic" aria-label="${on ? 'Aufnahme stoppen' : 'Notiz einsprechen'}">${on ? I.stop : I.mic}</button></div>
+    ${dr ? `<button class="draft" data-act="noteDraft"><i></i><span class="grow">Nicht gespeicherte Notiz${dr.date !== iso ? ' vom ' + h(C.fmtDM(dr.date)) : ''}</span><b>Öffnen</b></button>` : ''}
+    <button class="notetxt ${txt ? '' : 'none'}" data-act="${txt ? 'noteEdit' : 'noteNew'}">${txt ? h(txt) : 'Einsprechen oder hier tippen …'}</button></section>`;
+}
+// Entwurf liegt gesichert im Speicher, bis man speichert oder verwirft
+function setDraft(d) { S.draft = d; if (d) DB.set('draft', d); else if (DB.get('draft') !== undefined) DB.del('draft'); }
+function openNote(d, hint, blob) { S.nr = { hint: hint || '', blob: blob || null, off: {}, items: [], open: [] }; setDraft(d); noteParse(); openSheet(noteSheet); if (!hint && !d.text) { const t = $('#noteIn'); if (t) t.focus(); } }
+function noteItems() {
+  const dr = S.draft; if (!dr || dr.mode === 'edit') return { items: [], open: [] };
+  const r = D.parseDay(dr.text, dr.date, S.supps), items = [], at = d => d === dr.date ? '' : ' · ' + C.fmtShort(d).replace(/ \d{4}$/, '');
+  for (const s of r.sleeps) {
+    const old = getDay(s.date).sleep, m = mergeSleep(s, old), info = D.sleepInfo(m), clash = old && ((s.bed && old.bed && s.bed !== old.bed) || (s.wake && old.wake && s.wake !== old.wake)), same = old && !clash && (!s.bed || s.bed === old.bed) && (!s.wake || s.wake === old.wake) && (s.bed || s.wake) && String(m.wach) === String(old.wach);
+    items.push({ key: 's' + s.date, kind: 'sleep', d: s, def: !clash && !same, warn: clash ? `ersetzt ${old.bed || '?'}–${old.wake || '?'}` : same ? 'schon eingetragen' : '',
+      t: 'Schlaf ' + (s.bed || s.wake ? `${s.bed || '?'}–${s.wake || '?'}` : `${s.wach.join(' + ')} min wach`) + at(s.date), sub: [s.wach.length && (s.bed || s.wake) ? `${s.wach.join(' + ')} min wach` : '', info.net != null ? `≈ ${D.fmtDur(info.net)}` : ''].filter(Boolean).join(' · ') });
+  }
+  r.naps.forEach((n, i) => { const dup = (getDay(n.date).naps || []).some(x => x.min === n.min && (x.from || null) === (n.from || null)); items.push({ key: 'n' + i, kind: 'nap', d: n, def: !dup, warn: dup ? 'schon eingetragen' : '', t: `Nickerchen ${D.fmtDur(n.min)}${at(n.date)}`, sub: n.from ? `ab ${n.from}` : '' }); });
+  r.supps.forEach((s, i) => {
+    const dup = (getDay(s.date).supps || []).some(x => (s.fid && x.fid === s.fid) || C.fold(x.n) === C.fold(s.n)) || r.supps.slice(0, i).some(x => x.date === s.date && C.fold(x.n) === C.fold(s.n));
+    items.push({ key: 'e' + i + C.fold(s.n), kind: 'supp', d: s, def: !dup, warn: dup ? 'an dem Tag schon eingetragen' : '', t: s.n + at(s.date), sub: [suppQty(s), suppW(s), s.t || s.zeit || '', s.open.filter(x => x !== 'Menge offen' || !s.form).join(', ')].filter(Boolean).join(' · ') });
+  });
+  return { items, open: r.open };
+}
+function noteParse() { if (S.nr) Object.assign(S.nr, noteItems()); }
+const noteOn = it => S.nr.off[it.key] == null ? it.def : S.nr.off[it.key];
+function noteRecHtml() {
+  const { items, open } = S.nr, n = items.filter(noteOn).length;
+  return (items.length || open.length ? `<h3 style="margin-top:14px">Erkannt – stimmt das?</h3>${items.map((it, i) => `<div class="td"><button class="tdchk ${noteOn(it) ? 'sel' : ''}" data-act="noteTog" data-i="${i}" aria-pressed="${noteOn(it)}" aria-label="${h(it.t)}">${I.check}</button>
+      <span class="tdtxt">${h(it.t)}<span class="tiny muted" style="display:block">${h(it.sub)}${it.warn ? `${it.sub ? ' · ' : ''}<b class="warn">${h(it.warn)}</b>` : ''}</span></span></div>`).join('')}
+      ${open.length ? `<p class="tiny muted" style="margin:8px 0 0">Bleibt offen, steht nur in der Notiz: ${h(open.join(' · '))}</p>` : ''}` : '')
+    + `<button class="btn full" style="margin-top:14px;min-height:52px" data-act="noteSave">${n ? `Notiz und ${pl(n, 'Eintrag', 'Einträge')} speichern` : 'Speichern'}</button>
+      ${n ? '<button class="btn ghost full" style="margin-top:4px" data-act="noteOnly">Nur die Notiz speichern</button>' : ''}`;
+}
+function noteSheet() {
+  const dr = S.draft, nr = S.nr, ed = dr.mode === 'edit';
+  return `${sheetHead(ed ? 'Notiz bearbeiten' : 'Neue Notiz', 'Später')}${forDay(dr.date)}
+    ${nr.hint ? `<div class="hint" style="margin-bottom:10px">${h(nr.hint)}${nr.blob ? '<br><button class="btn ghost sm" data-act="noteRetry">Nochmal versuchen</button>' : ''}</div>` : ''}
+    <textarea class="inp auto" id="noteIn" data-in="noteT" rows="4" autocapitalize="sentences" placeholder="Wie war’s?" aria-label="Notiz">${h(dr.text)}</textarea>
+    <div id="noteRec">${noteRecHtml()}</div>
+    <button class="btn dangerghost full" style="margin-top:4px" data-act="noteDrop">${ed ? 'Änderung verwerfen' : 'Verwerfen'}</button>`;
+}
+function mergeSleep(s, old) {
+  const o = old || {}, iso = s.date, times = s.bed || s.wake;
+  return D.mkSleep(iso, s.bed || o.bed, s.wake || o.wake, times ? (s.wach.length ? s.wach : o.wach) : [...(o.wach || []), ...s.wach], old);
+}
+function noteStore(withItems) {
+  const dr = S.draft; if (!dr) return;
+  const its = withItems ? S.nr.items.filter(noteOn) : [], text = dr.text.trim();
+  if (!text && dr.mode !== 'edit') { toast('Die Notiz ist leer.'); return; }
+  const back = snapDays([dr.date, ...its.map(i => i.d.date)]);
+  const day = dayMut(dr.date); day.heute = dr.mode === 'edit' ? text : D.appendNote(day.heute, text); saveDay(dr.date);
+  its.forEach((it, i) => {
+    const d = dayMut(it.d.date), x = it.d;
+    if (it.kind === 'sleep') {
+      // „Schlafen“ war schon getippt und nur das Aufstehen wurde gesagt → zusammenführen
+      if (S.sleepNow && x.wake) { const w = D.toMs(x.date, x.wake); if (S.sleepNow < w && w - S.sleepNow < 20 * 3600000) { if (!x.bed && !(d.sleep && d.sleep.bed)) x.bed = D.hmOf(S.sleepNow); setSleepNow(null); } }
+      d.sleep = mergeSleep(x, d.sleep);
+    } else if (it.kind === 'nap') d.naps.push({ id: uid(), min: x.min, from: x.from });
+    else { const e = Object.assign({ id: uid(), at: Date.now() + i }, x); delete e.open; delete e.date; d.supps.push(e); }
+    saveDay(it.d.date);
+  });
+  S.nr = null; setDraft(null); closeSheet(); render(); DB.flush();
+  toast(its.length ? `Notiz und ${pl(its.length, 'Eintrag', 'Einträge')} gespeichert.` : 'Notiz gespeichert.', back);
+}
+Object.assign(A, {
+  mic() {
+    if (S.rec) { recStop(); return; }
+    const date = S.date, base = S.draft && S.draft.mode === 'new' && S.draft.date === date ? S.draft.text : '';
+    if (S.draft && !base && S.draft.text) { A.noteDraft(); toast('Zuerst diese Notiz speichern oder verwerfen.'); return; }
+    const eng = Speech.engine(), draft = t => ({ date, text: D.appendNote(base, t || ''), mode: 'new' });
+    const go = () => recStart(eng, r => openNote(draft(r.text), r.err ? Speech.ERR[r.err] : '', r.blob));
+    if (!eng) openNote(draft(), Speech.ERR.none); else if (!Speech.allowed(eng)) { S.askNo = () => openNote(draft()); askSpeech(eng, go); } else go();
+  },
+  recStop() { recStop(); },
+  recCancel() { const r = S.rec; S.rec = null; if (r && r.ctl) r.ctl.cancel(); drawRec(); render(); },
+  askYes(el) { Speech.save(el.dataset.e === 'server' ? { okServer: Date.now() } : { okBrowser: Date.now() }); const g = S.askGo; S.askGo = null; closeSheet(); if (g) g(); },
+  askNo() { S.askGo = null; const n = S.askNo; S.askNo = null; closeSheet(); if (n) n(); },
+  noteNew() { if (S.draft) A.noteDraft(); else openNote({ date: S.date, text: '', mode: 'new' }); },
+  noteEdit() { if (S.draft) { A.noteDraft(); return; } openNote({ date: S.date, text: (getDay(S.date).heute || '').trim(), mode: 'edit' }); },
+  noteDraft() { if (S.draft) openNote(S.draft); },
+  noteTog(el) { const it = S.nr.items[+el.dataset.i]; S.nr.off[it.key] = !noteOn(it); $('#noteRec').innerHTML = noteRecHtml(); },
+  noteSave() { noteStore(true); }, noteOnly() { noteStore(false); },
+  noteDrop() { const d = S.draft; S.nr = null; setDraft(null); closeSheet(); render(); if (d && d.text.trim()) toast('Verworfen.', () => { openNote(d); render(); }); },
+  async noteRetry() { const b = S.nr.blob, d = S.draft; S.nr.hint = 'Text wird erkannt …'; S.nr.blob = null; drawSheet(); const r = await Speech.send(b); if (S.draft !== d || !S.nr) return; if (r.text) setDraft(Object.assign({}, d, { text: D.appendNote(d.text, r.text) })); S.nr.hint = r.err ? Speech.ERR[r.err] : ''; S.nr.blob = r.blob || null; noteParse(); if (S.sheet === noteSheet) drawSheet(); }
+});
+IN.noteT = el => { S.draft.text = el.value; setDraft(S.draft); autosize(el); noteParse(); $('#noteRec').innerHTML = noteRecHtml(); };
+
+// „Später“ oder daneben tippen: Entwurf behalten. Leeres und Unverändertes braucht keinen Entwurf.
+{
+  const base = A.closeSheet;
+  A.closeSheet = function (el, ev) {
+    if (S.sheet !== noteSheet) return base.call(A, el, ev);
+    const d = S.draft, t = d ? d.text.trim() : ''; S.nr = null;
+    if (d && (d.mode === 'edit' ? t === (getDay(d.date).heute || '').trim() : !t)) setDraft(null);
+    closeSheet(); render(); DB.flush();
+  };
+}
+
+/* ---------- Schlaf ---------- */
+function setSleepNow(ms) { S.sleepNow = ms || null; if (ms) DB.set('sleepnow', ms); else if (DB.get('sleepnow') !== undefined) DB.del('sleepnow'); }
+function sleepCard(iso, day) {
+  const s = day.sleep, i = D.sleepInfo(s), now = iso === today(), run = now && S.sleepNow, naps = day.naps || [];
+  const big = i && i.net != null ? `<b class="num">≈ ${D.fmtDur(i.net)}</b>` : s && (s.bed || s.wake) ? `<b class="num">${s.bed || '?'}–${s.wake || '?'}</b>` : '';
+  const sub = [i && i.net != null ? `geschätzt · ${s.bed}–${s.wake}` : s ? 'Zeiten unvollständig' : '', i && i.wach ? `${D.fmtDur(i.wach)} wach${i.net != null ? ' abgezogen' : ''}` : '', naps.length ? `Nickerchen ${naps.map(n => D.fmtDur(n.min)).join(' + ')}` : ''].filter(Boolean).join(' · ');
+  return `<section class="card slim"><h2>Schlaf</h2><div class="row"><button class="grow slbtn" data-act="slEdit">${run ? `<b>Schlafen seit ${D.hmOf(S.sleepNow)}</b>` : ''}${big}<span class="tiny muted">${sub ? h(sub) : run ? '' : 'Zeiten nachtragen'}</span></button>
+    ${now ? `<button class="btn ${run ? '' : 'sec'} sm" data-act="${run ? 'slWake' : 'slBed'}">${run ? 'Wach' : 'Schlafen'}</button>` : ''}</div></section>`;
+}
+function openSleep(iso, pre) { const d = getDay(iso), s = Object.assign({}, d.sleep, pre); S.sl = { date: iso, bed: s.bed || '', wake: s.wake || '', wach: (s.wach || []).map(String), naps: clone(d.naps || []) }; openSheet(sleepSheet); }
+function slPrev() {
+  const x = S.sl; if (!x.bed || !x.wake) return x.bed || x.wake ? 'Für die Dauer braucht es beide Zeiten.' : '';
+  const s = D.mkSleep(x.date, x.bed, x.wake, x.wach.map(numDE), getDay(x.date).sleep), i = D.sleepInfo(s);
+  return `${C.fmtDM(s.bedD)} ${s.bed} bis ${C.fmtDM(x.date)} ${s.wake} = ≈ ${i.net > 0 ? D.fmtDur(i.net) : '–'}${i.wach ? ` (${D.fmtDur(i.wach)} wach abgezogen)` : ''}`;
+}
+function sleepSheet() {
+  const x = S.sl;
+  return `${sheetHead('Schlaf', 'Abbrechen')}<p class="tiny muted" style="margin:0 0 6px">Nacht auf ${h(C.fmtShort(x.date))}. Alles freiwillig.</p>
+    <div class="grid2"><label><span class="lbl">Schlafen um</span><input class="inp" type="time" data-in="sl" data-f="bed" value="${h(x.bed)}"></label><label><span class="lbl">Wach um</span><input class="inp" type="time" data-in="sl" data-f="wake" value="${h(x.wake)}"></label></div>
+    <p class="small" id="slprev" style="min-height:22px;margin:10px 0 0">${h(slPrev())}</p>
+    ${x.wach.map((m, i) => `<div class="row" style="margin-top:8px"><span class="grow small">Nachts wach</span><input class="inp num mini" inputmode="numeric" data-in="slw" data-i="${i}" value="${h(m)}" aria-label="Minuten wach"><span class="muted small">min</span><button class="xbtn" data-act="slwDel" data-i="${i}" aria-label="Entfernen">${I.x}</button></div>`).join('')}
+    ${x.naps.map((n, i) => `<div class="row" style="margin-top:8px"><span class="grow small">Nickerchen</span><input class="inp" type="time" style="width:112px" data-in="sln" data-f="from" data-i="${i}" value="${h(n.from || '')}" aria-label="Beginn (freiwillig)"><input class="inp num mini" inputmode="numeric" data-in="sln" data-f="min" data-i="${i}" value="${h(n.min || '')}" aria-label="Dauer in Minuten"><span class="muted small">min</span><button class="xbtn" data-act="slnDel" data-i="${i}" aria-label="Entfernen">${I.x}</button></div>`).join('')}
+    <div class="row"><button class="btn ghost sm" data-act="slwAdd">+ Wachphase</button><button class="btn ghost sm" style="margin-left:18px" data-act="slnAdd">+ Nickerchen</button></div>
+    <button class="btn full" style="margin-top:10px;min-height:52px" data-act="slSave">Speichern</button>
+    ${S.sleepNow && x.date === today() ? '<button class="btn ghost full" style="margin-top:4px" data-act="slCancel">„Schlafen“ zurücknehmen</button>' : ''}
+    ${getDay(x.date).sleep ? '<button class="btn dangerghost full" style="margin-top:4px" data-act="slDel">Diese Nacht löschen</button>' : ''}`;
+}
+Object.assign(A, {
+  slBed() { if (S.sleepNow) return; const back = snapDays([]); setSleepNow(Math.floor(Date.now() / 60000) * 60000); DB.flush(); render(); toast('Gute Nacht.', back); },
+  slWake() {
+    const open = S.sleepNow; if (!open) return;
+    const now = Math.floor(Date.now() / 60000) * 60000, iso = D.isoOf(now), back = snapDays([iso]), p = D.planWake(getDay(iso).sleep, open, now);
+    setSleepNow(null);
+    if (p.kind === 'stale' || p.kind === 'conflict') { render(); openSleep(iso, p.kind === 'stale' && now - open < 30 * 3600000 ? { bed: D.hmOf(open) } : null); toast(p.kind === 'stale' ? '„Schlafen“ ist zu lange her. Bitte Zeiten prüfen.' : 'Für heute steht schon eine Nacht da. Bitte prüfen.', () => { closeSheet(); back(); }); return; }
+    if (p.kind === 'cancel') { render(); toast('Unter 5 Minuten, nicht eingetragen.', back); return; }
+    const d = dayMut(iso); if (p.kind === 'nap') d.naps.push(Object.assign({ id: uid() }, p.nap)); else d.sleep = p.sleep;
+    saveDay(iso); DB.flush(); render(); toast(p.kind === 'nap' ? `Nickerchen: ${D.fmtDur(p.nap.min)}` : `Schlaf: ≈ ${D.fmtDur(D.sleepInfo(p.sleep).net)}`, back);
+  },
+  slEdit() { openSleep(S.date); }, slCancel() { const b = snapDays([]); setSleepNow(null); closeSheet(); render(); toast('Zurückgenommen.', b); },
+  slwAdd() { S.sl.wach.push(''); drawSheet(); }, slwDel(el) { S.sl.wach.splice(+el.dataset.i, 1); drawSheet(); },
+  slnAdd() { S.sl.naps.push({ id: uid(), min: '', from: '' }); drawSheet(); }, slnDel(el) { S.sl.naps.splice(+el.dataset.i, 1); drawSheet(); },
+  slDel() { const iso = S.sl.date, back = snapDays([iso]); dayMut(iso).sleep = null; saveDay(iso); closeSheet(); render(); toast('Nacht gelöscht.', back); },
+  slSave() {
+    const x = S.sl, wach = x.wach.map(numDE).filter(v => v > 0), naps = x.naps.map(n => ({ id: n.id, min: numDE(n.min), from: n.from || null })).filter(n => n.min > 0), old = getDay(x.date).sleep;
+    const s = x.bed || x.wake || wach.length ? D.mkSleep(x.date, x.bed, x.wake, wach, old) : null, i = D.sleepInfo(s);
+    if (i && i.net != null && (i.net <= 0 || i.span > 20 * 60)) { toast('Die Zeiten passen nicht zusammen. Bitte prüfen.'); return; }
+    if (naps.some(n => n.min > 720)) { toast('Nickerchen bitte in Minuten eingeben.'); return; }
+    const back = snapDays([x.date]), d = dayMut(x.date); d.sleep = s; d.naps = naps; saveDay(x.date);
+    if (S.sleepNow && s && s.wakeT && S.sleepNow < s.wakeT) setSleepNow(null);
+    closeSheet(); render(); toast('Schlaf gespeichert.', back);
+  }
+});
+IN.sl = el => { S.sl[el.dataset.f] = el.value; $('#slprev').textContent = slPrev(); };
+IN.slw = el => { S.sl.wach[+el.dataset.i] = el.value; $('#slprev').textContent = slPrev(); };
+IN.sln = el => { S.sl.naps[+el.dataset.i][el.dataset.f] = el.value; };
+
+/* ---------- Supplemente ---------- */
+const saveSupps = () => DB.set('supps', S.supps);
+const suppQty = e => D.formText(e.q, e.form);
+const suppW = e => { const f = D.factor(e); return (e.w || []).filter(w => w.n).map(w => { const v = w.a == null || f == null ? 'offen' : `${fmtA(w.a * f)} ${w.u}`; return C.fold(w.n) === C.fold(e.n) ? v : `${w.n} ${v}`; }).join(', '); };
+// „Nehme ich jeden Tag“: fehlende Tage bis heute eintragen. Jeder Tag wird nur einmal befüllt.
+function runDaily() {
+  const t = today(); let ch = false;
+  for (const v of S.supps) {
+    if (!v.daily) continue;
+    if (!C.isISO(v.autoTo)) v.autoTo = C.addDays(t, -1);
+    for (let d = C.addDays(v.autoTo, 1); d <= t; d = C.addDays(d, 1)) {
+      if (!(getDay(d).supps || []).some(e => e.fid === v.id || C.fold(e.n) === C.fold(v.n))) suppTake(d, v, v.id, v.time || null, 1);
+      v.autoTo = d; ch = true;
+    }
+  }
+  if (ch) saveSupps();
+}
+function suppRow(e, fav) {
+  const on = !fav, sub = [suppQty(e), suppW(e), on ? e.t || e.zeit || '' : e.time || '', (on ? e.auto : e.daily) ? 'täglich' : ''].filter(Boolean).join(' · ');
+  return `<div class="td ${on ? 'took' : ''}"><button class="tdchk ${on ? 'sel' : ''}" data-act="spTog" data-id="${h(e.id)}" data-on="${on ? 1 : ''}" aria-pressed="${on}" aria-label="${h(e.n)} ${on ? 'genommen, zurücknehmen' : 'als genommen eintragen'}">${I.check}</button>
+    <button class="tdtxt" data-act="spOpen" data-id="${h(e.id)}" data-on="${on ? 1 : ''}">${h(e.n)}${sub ? `<span class="tiny muted" style="display:block">${h(sub)}</span>` : ''}</button></div>`;
+}
+function suppCard(iso, day) {
+  const took = day.supps || [], favs = S.supps.slice().sort((a, b) => (a.time || '99').localeCompare(b.time || '99')); let rows = '';
+  for (const v of favs) { const es = took.filter(e => e.fid === v.id); rows += es.length ? es.map(e => suppRow(e)).join('') : suppRow(v, true); }
+  rows += took.filter(e => !favs.some(v => v.id === e.fid)).map(e => suppRow(e)).join('');
+  return `<section class="card"><div class="mealhead"><h2>Supplemente ${took.length ? `<span class="cnt">${took.length} genommen</span>` : ''}</h2><button class="xbtn plus" data-act="spNew" aria-label="Supplement hinzufügen">${I.plus}</button></div>
+    ${rows}${took.some(e => (e.w || []).length) ? `${S.spSum ? suppSumHtml(day) : ''}<button class="btn ghost sm" data-act="spSum">${S.spSum ? 'Weniger anzeigen' : 'Wirkstoffe summieren'}</button>` : ''}</section>`;
+}
+// Nahrung und Supplemente getrennt; zusammengezählt wird nur, was wirklich vergleichbar ist
+function suppSumHtml(day) {
+  const list = D.suppSums(day.supps), foods = day.food || [], t = F.db && foods.length ? dayTotals(day) : null;
+  return list.map(o => {
+    const i = o.s && o.u !== 'IE' ? IX[o.s.food] : null, fv = t && i != null && t.has[i] ? t.tot[i] : null, part = t && i != null && t.miss[i];
+    const val = v => `${fmtA(Math.round(v * 100) / 100)} ${o.u}`, ie = o.s && o.s.ie && o.u === 'µg' && o.known ? ` (${fmtA(Math.round(o.v / o.s.ie))} IE)` : '';
+    return `<div class="nut"><div class="row"><span>${h(o.n)}</span><span class="v">${o.known ? (o.open ? 'mind. ' : '') + val(o.v) + ie : 'offen'}</span></div>
+      ${fv != null ? `<div class="row tiny muted"><span>aus Nahrung</span><span>${part ? 'mind. ' : ''}${val(fv)}</span></div>${o.known ? `<div class="row tiny muted"><span>zusammen</span><span>${part || o.open ? 'mind. ' : ''}${val(o.v + fv)}</span></div>` : ''}` : o.s ? '' : '<div class="tiny muted">wird nicht mit Nahrung verrechnet</div>'}</div>`;
+  }).join('') + '<p class="tiny muted">„mind.“ = bei einem Teil ist der Wert unbekannt. Nur Summen, keine Empfehlung.</p>';
+}
+function openSupp(mode, src) {
+  const e = src ? clone(src) : { n: '', q: 1, form: 'Kapsel', bq: 1, w: [], time: null }, s = v => v == null ? '' : String(v).replace('.', ',');
+  S.sp = { mode, id: e.id || null, date: S.date, n: e.n, q: s(e.q), form: e.form, bq: s(e.bq || 1), t: (mode === 'entry' ? e.t : e.time) || '', w: (e.w || []).map(w => ({ n: w.n, a: s(w.a), u: w.u })) };
+  if (!S.sp.w.length) S.sp.w.push({ n: '', a: '', u: 'mg' }); S.sp.daily = dailyOf(S.sp); openSheet(suppSheet);
+}
+function suppSheet() {
+  const x = S.sp, m = x.mode, opt = (l, v) => l.map(o => `<option value="${h(o)}" ${o === v ? 'selected' : ''}>${h(o || 'ohne Stückzahl')}</option>`).join('');
+  return `${sheetHead(m === 'new' ? 'Supplement' : m === 'fav' ? 'Favorit' : 'Einnahme', 'Abbrechen')}${m === 'fav' ? '' : forDay(x.date)}
+    <label class="lbl" style="margin-top:0" for="spN">Name</label><input class="inp" id="spN" data-in="sp" data-f="n" value="${h(x.n)}" placeholder="z. B. Magnesium" autocapitalize="sentences" autocomplete="off">
+    <div class="grid2"><label><span class="lbl">${m === 'entry' ? 'Genommen' : 'Ich nehme'}</span><input class="inp num" data-in="sp" data-f="q" inputmode="decimal" value="${h(x.q)}" placeholder="offen" ${x.form ? '' : 'disabled'} aria-label="Anzahl"></label>
+      <label><span class="lbl">Einheit</span><span class="selwrap"><select class="inp" data-ch="spForm" aria-label="Einheit">${opt(D.FORMS, x.form)}</select></span></label></div>
+    <div class="row" style="margin-top:14px"><span class="lbl" style="margin:0">Wirkstoffe laut Packung${x.form ? ' für' : ''}</span>${x.form ? `<input class="inp num mini" data-in="sp" data-f="bq" inputmode="decimal" value="${h(x.bq)}" aria-label="Bezugsmenge auf der Packung"><span class="small muted">${h({ Kapsel: 'Kapsel(n)', Tablette: 'Tablette(n)' }[x.form] || x.form)}</span>` : ''}</div>
+    ${x.w.map((w, i) => `<div class="row" style="margin-top:8px"><input class="inp grow" data-in="spw" data-f="n" data-i="${i}" value="${h(w.n)}" placeholder="${i ? 'Wirkstoff' : 'Wirkstoff (leer = Name)'}" autocapitalize="sentences" autocomplete="off" aria-label="Wirkstoff"><input class="inp num mini" data-in="spw" data-f="a" data-i="${i}" inputmode="decimal" value="${h(w.a)}" placeholder="–" aria-label="Menge">
+      <select class="inp unit" data-ch="spUnit" data-i="${i}" aria-label="Einheit des Wirkstoffs">${opt(['mg', 'µg', 'g', 'IE'], w.u)}</select>${x.w.length > 1 ? `<button class="xbtn slimx" data-act="spwDel" data-i="${i}" aria-label="Entfernen">${I.x}</button>` : ''}</div>`).join('')}
+    <button class="btn ghost sm" data-act="spwAdd">+ Wirkstoff</button>
+    <label class="lbl" for="spT">Uhrzeit (freiwillig)</label><input class="inp" type="time" id="spT" data-in="sp" data-f="t" value="${h(x.t)}">
+    <button class="td dly" data-act="spDaily" aria-pressed="${x.daily}"><span class="tdchk ${x.daily ? 'sel' : ''}">${I.check}</span><span class="tdtxt">Nehme ich jeden Tag<span class="tiny muted" style="display:block">Ab heute von selbst eingetragen. Ausgelassen? Kreis antippen.</span></span></button>
+    ${m === 'new' && x.daily ? '<button class="btn full" style="margin-top:12px;min-height:52px" data-act="spDo" data-m="fav">Speichern</button>' : m === 'new' ? `<button class="btn full" style="margin-top:16px;min-height:52px" data-act="spDo" data-m="both">Eintragen und als Favorit merken</button><div class="row" style="margin-top:4px"><button class="btn ghost sm grow" data-act="spDo" data-m="take">Nur eintragen</button><button class="btn ghost sm grow" data-act="spDo" data-m="fav">Nur Favorit</button></div>`
+      : m === 'fav' ? '<button class="btn full" style="margin-top:16px;min-height:52px" data-act="spDo" data-m="fav">Favorit speichern</button><button class="btn sec full" style="margin-top:8px" data-act="spDo" data-m="take">Mit diesen Werten eintragen</button><button class="btn dangerghost full" style="margin-top:4px" data-act="spDelFav">Favorit löschen</button>'
+      : `<button class="btn full" style="margin-top:16px;min-height:52px" data-act="spDo" data-m="entry">Speichern</button><div class="row" style="margin-top:4px"><button class="btn ghost sm grow" data-act="spDo" data-m="again">Nochmal genommen</button><button class="btn ghost sm grow" data-act="spDo" data-m="fav">${S.supps.some(v => v.id === (entryOf(x) || {}).fid) ? 'Favorit anpassen' : 'Als Favorit merken'}</button></div><button class="btn dangerghost full" data-act="spDelE">Doch nicht genommen</button>`}`;
+}
+const entryOf = x => (getDay(x.date).supps || []).find(e => e.id === x.id);
+function suppRead() {
+  const x = S.sp, n = x.n.trim(); if (!n) { toast('Bitte einen Namen eingeben.'); return null; }
+  const q = x.form ? numDE(x.q) : null, bq = x.form ? numDE(x.bq) || 1 : 1;
+  if (x.form && x.q.trim() && !(q > 0)) { toast('Bitte die Anzahl prüfen.'); return null; }
+  const w = []; for (const y of x.w) { const wn = y.n.trim(), a = numDE(y.a); if (y.a.trim() && !(a > 0)) { toast('Bitte die Wirkstoffmenge prüfen.'); return null; } if (wn || a != null) w.push({ n: wn || n, a, u: y.u }); }
+  return { n, q, form: x.form, bq, w, t: x.t || null };
+}
+const dailyOf = x => { const id = x.mode === 'fav' ? x.id : (x.mode === 'entry' && (entryOf(x) || {}).fid) || null, v = S.supps.find(z => z.id === id); return !!(v && v.daily); };
+const nowHM = iso => iso === today() ? D.hmOf(Date.now()) : null;
+function suppTake(iso, v, fid, t, auto) { const e = { id: uid(), fid: fid || null, n: v.n, q: v.q, form: v.form, bq: v.bq || 1, w: clone(v.w || []), t: t || null, zeit: null, at: Date.now() }; if (auto) e.auto = 1; dayMut(iso).supps.push(e); saveDay(iso); return e; }
+Object.assign(A, {
+  spNew() { openSupp('new'); }, spSum() { S.spSum = !S.spSum; render(); },
+  spTog(el) {
+    const id = el.dataset.id, iso = S.date, now = Date.now();
+    if (S.spLast && now - S.spLast < 600) return; S.spLast = now; // Doppeltipp zählt nur einmal
+    const back = snapDays([iso]), d = dayMut(iso);
+    if (el.dataset.on) { const e = d.supps.find(x => x.id === id); if (!e) return; d.supps = d.supps.filter(x => x !== e); saveDay(iso); render(); toast(`${e.n} zurückgenommen.`, back); }
+    else { const v = S.supps.find(x => x.id === id); if (!v) return; suppTake(iso, v, v.id, nowHM(iso)); render(); toast(`${v.n} eingetragen.`, back); }
+  },
+  spOpen(el) { const e = el.dataset.on ? (getDay(S.date).supps || []).find(x => x.id === el.dataset.id) : S.supps.find(x => x.id === el.dataset.id); if (e) openSupp(el.dataset.on ? 'entry' : 'fav', e); },
+  spwAdd() { S.sp.w.push({ n: '', a: '', u: 'mg' }); drawSheet(); }, spwDel(el) { S.sp.w.splice(+el.dataset.i, 1); drawSheet(); },
+  spDo(el) {
+    const x = S.sp, m = el.dataset.m, v = suppRead(); if (!v) return;
+    const back0 = snapDays([x.date, today()]), favs0 = clone(S.supps), back = () => { S.supps = favs0; saveSupps(); back0(); }, old = x.mode === 'entry' ? entryOf(x) : null;
+    let fid = x.mode === 'fav' ? x.id : old ? old.fid : null, msg = 'Gespeichert.';
+    if (m === 'fav' || m === 'both') {
+      const cur = S.supps.find(z => z.id === fid), f = { id: cur ? cur.id : uid(), n: v.n, q: v.q, form: v.form, bq: v.bq, w: clone(v.w), time: x.mode === 'entry' ? (cur ? cur.time : null) : v.t };
+      if (cur && cur.daily) { f.daily = 1; f.autoTo = cur.autoTo; }
+      if (cur) S.supps[S.supps.indexOf(cur)] = f; else S.supps.push(f);
+      saveSupps(); fid = f.id; if (old && !old.fid) old.fid = fid; msg = `Favorit „${v.n}“ gespeichert.`;
+    }
+    if (m === 'both' || m === 'take') { suppTake(x.date, v, fid, v.t && x.mode !== 'fav' ? v.t : nowHM(x.date)); msg = `${v.n} eingetragen.`; }
+    if (m === 'again') { suppTake(x.date, v, fid, nowHM(x.date)); msg = `${v.n} nochmal eingetragen.`; }
+    if ((m === 'entry' || m === 'fav') && old) Object.assign(old, { n: v.n, q: v.q, form: v.form, bq: v.bq, w: v.w, t: v.t, zeit: v.t ? null : old.zeit });
+    if (old) saveDay(x.date);
+    // „jeden Tag“ ein- oder ausschalten; dafür braucht es einen Favoriten
+    if (x.daily !== dailyOf(x) || (x.daily && !S.supps.some(z => z.id === fid && z.daily))) {
+      let f = S.supps.find(z => z.id === fid);
+      if (!f && x.daily) { f = { id: uid(), n: v.n, q: v.q, form: v.form, bq: v.bq, w: clone(v.w), time: v.t }; S.supps.push(f); if (old) { old.fid = f.id; saveDay(x.date); } }
+      if (f && x.daily) { f.daily = 1; f.autoTo = C.addDays(today(), -1); msg = `${v.n} wird ab heute täglich eingetragen.`; }
+      else if (f) { delete f.daily; delete f.autoTo; msg = `${v.n} wird nicht mehr automatisch eingetragen.`; }
+      saveSupps(); runDaily();
+    }
+    closeSheet(); render(); toast(msg, back);
+  },
+  spDaily() { S.sp.daily = !S.sp.daily; drawSheet(); },
+  spDelE() { const x = S.sp, back = snapDays([x.date]), d = dayMut(x.date); d.supps = d.supps.filter(e => e.id !== x.id); saveDay(x.date); closeSheet(); render(); toast(`${x.n} zurückgenommen.`, back); },
+  spDelFav() { const f0 = clone(S.supps), n = S.sp.n; S.supps = S.supps.filter(v => v.id !== S.sp.id); saveSupps(); closeSheet(); render(); toast(`Favorit „${n}“ gelöscht. Einnahmen bleiben.`, () => { S.supps = f0; saveSupps(); render(); }); }
+});
+IN.sp = el => { S.sp[el.dataset.f] = el.value; }; IN.spw = el => { S.sp.w[+el.dataset.i][el.dataset.f] = el.value; };
+FCH.spForm = el => { S.sp.form = el.value; if (el.value && !S.sp.q) S.sp.q = '1'; drawSheet(); }; FCH.spUnit = el => { S.sp.w[+el.dataset.i].u = el.value; };
+
+/* ---------- Seite „Spracherkennung“: Einrichtung, Mikrofon- und Satztest ---------- */
+// Neutrale Sätze: [Vorlesen, [Bezeichnung, was im Ergebnis stehen muss]]
+const STT_TEST = [
+  ['Heute regnet es nicht, aber der Wind ist stark.', [['nicht', /\bnicht\b/], ['aber', /\baber\b/]]],
+  ['Auf dem Tisch liegen zwei Kapseln und keine Tabletten.', [['zwei Kapseln', /\b(zwei|2) kapseln\b/], ['keine Tabletten', /\bkeine tabletten\b/]]],
+  ['Auf der Packung steht vierhundert Milligramm, nicht vierzig.', [['400 mg', /(\b400|vierhundert) ?(mg|milligramm)\b/], ['nicht 40', /\bnicht (40|vierzig)\b/]]],
+  ['Der Zug fährt um viertel elf und nicht um dreiviertel elf.', [['viertel elf', /(?<!drei)viertel (elf|11)\b|\b10[:.]15\b/], ['nicht dreiviertel elf', /\bnicht um (dreiviertel (elf|11)|10[:.]45)/]]],
+  ['Des geht si heit nimma aus, i kumm erst um halb zehn.', [['nimma', /\b(nimma|nimmer|nicht mehr)\b/], ['halb zehn', /\bhalb (zehn|10)\b|\b0?9[:.]30\b/]]],
+  ['Zweitausend Einheiten sind fünfzig Mikrogramm.', [['2000 Einheiten', /(\b2\.?000|zweitausend) (einheiten|ie)\b/], ['50 µg', /(\b50|fuenfzig) ?(µg|mikrogramm|mcg)\b/]]]
+];
+const sttCheck = (i, text) => { const t = String(text || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss'); return STT_TEST[i][1].map(([n, re]) => [n, re.test(t)]); };
+PAGES.speech = () => {
+  const c = Speech.cfg(), e = Speech.engine(), T = S.stt || (S.stt = { res: {}, url: c.url || '', key: c.key || '' }), done = Object.keys(T.res).filter(k => T.res[k].text), all = done.flatMap(k => sttCheck(k, T.res[k].text));
+  const st = e === 'server' ? `Eigener Server (${h(hostOf(c.url))})` : e === 'browser' ? 'Browser' : 'Nicht eingerichtet';
+  return `${pageHead('Spracherkennung')}
+  <div class="card"><h2>Status</h2><div class="kv"><span>Erkennung</span><span>${st}</span></div>${e ? `<div class="kv"><span>Zustimmung</span><span>${Speech.allowed(e) ? 'erteilt' : 'noch nicht'}</span></div>` : ''}
+    ${e ? '' : '<p class="small muted">In Apps am Home-Bildschirm stellt Apple die Safari-Erkennung nicht bereit. Es braucht einen Erkennungsdienst. Bis dahin kannst du tippen.</p>'}
+    ${e && Speech.allowed(e) ? '<button class="btn ghost sm" data-act="sttRevoke">Zustimmung zurücknehmen</button>' : ''}</div>
+  <div class="card"><h2>Mikrofon testen</h2><p class="small muted" style="margin-top:0">Nimmt 4 Sekunden auf und spielt sie dir vor. Bleibt auf dem Gerät und wird danach gelöscht.</p>
+    <button class="btn sec full" data-act="micTest" ${T.mic === 'rec' ? 'disabled' : ''}>${T.mic === 'rec' ? 'Sprich jetzt …' : 'Mikrofon testen'}</button><div id="micOut">${T.mic && T.mic !== 'rec' ? `<p class="small">${h(T.mic)}</p>` : ''}</div></div>
+  ${e ? `<div class="card"><h2>Sätze testen</h2><p class="small muted" style="margin-top:0">Lies schnell und so, wie du redest. Geprüft werden Verneinung, Mengen und Mundart. Nichts davon wird gespeichert.</p>
+    ${STT_TEST.map(([s], i) => { const r = T.res[i]; return `<div class="nut"><div class="row"><span class="grow">${h(s)}</span><button class="btn sec sm" data-act="sttTry" data-i="${i}" ${S.rec ? 'disabled' : ''}>${r ? 'Nochmal' : 'Lesen'}</button></div>
+      ${r ? `<p class="small muted" style="margin:6px 0 0">${r.text ? '„' + h(r.text) + '“' : h(Speech.ERR[r.err] || '')}</p>${r.text ? `<p class="tiny" style="margin:4px 0 0">${sttCheck(i, r.text).map(([n, ok]) => `<span class="${ok ? 'okc' : 'warn'}">${ok ? '✓' : '✗'} ${h(n)}</span>`).join(' &nbsp; ')}</p>` : ''}` : ''}</div>`; }).join('')}
+    ${done.length ? `<p class="small">Richtig: <b>${all.filter(x => x[1]).length} von ${all.length}</b></p>` : ''}</div>` : ''}
+  <div class="card"><h2>Eigener Server</h2><p class="small muted" style="margin-top:0">Erst ausfüllen, wenn der Dienst eingerichtet ist. Hier gehört nie der API-Schlüssel des Anbieters hinein, nur dein App-Kennwort. Es bleibt auf diesem Gerät und kommt nicht ins Backup.</p>
+    <label class="lbl" for="sttU">Adresse</label><input class="inp" id="sttU" data-in="stt" data-f="url" type="url" value="${h(T.url)}" placeholder="https://…" autocapitalize="none" autocorrect="off" autocomplete="off"><label class="lbl" for="sttK">App-Kennwort</label><input class="inp" id="sttK" type="password" data-in="stt" data-f="key" value="${h(T.key)}" autocomplete="off">
+    <button class="btn sec full" style="margin-top:12px" data-act="sttSave">Speichern</button></div>`;
+};
+IN.stt = el => { S.stt[el.dataset.f] = el.value; };
+Object.assign(A, {
+  sttRevoke() { Speech.save({ okServer: null, okBrowser: null }); render(); toast('Zustimmung zurückgenommen.'); },
+  sttSave() {
+    const u = S.stt.url.trim(); let ok = !u; try { const x = new URL(u); ok = ok || x.protocol === 'https:' || x.hostname === 'localhost'; } catch (e) {}
+    if (!ok) { toast('Die Adresse muss mit https:// beginnen.'); return; }
+    Speech.save({ url: u || null, key: S.stt.key.trim() || null, okServer: u && u === Speech.cfg().url ? Speech.cfg().okServer : null }); render(); toast(u ? 'Gespeichert. Vor der ersten Aufnahme frage ich nach.' : 'Server entfernt.');
+  },
+  sttTry(el) { const i = +el.dataset.i, e = Speech.engine(), go = () => recStart(e, r => { S.stt.res[i] = { text: r.text, err: r.err }; if (S.page === 'speech') render(); }); S.askNo = null; if (Speech.allowed(e)) go(); else askSpeech(e, go); },
+  async micTest() {
+    const T = S.stt; let r; try { r = await Speech.record(); } catch (e) { T.mic = Speech.ERR[e] || Speech.ERR.service; render(); return; }
+    T.mic = 'rec'; render(); await new Promise(z => setTimeout(z, 4000));
+    try { const w = await Speech.wav(await r.stop()), url = URL.createObjectURL(w); T.mic = `Aufnahme klappt (${Math.round(w.size / 1024)} KB). Hör kurz rein:`; if (S.page !== 'speech') return URL.revokeObjectURL(url); render();
+      const a = document.createElement('audio'); a.controls = true; a.src = url; a.style.width = '100%'; $('#micOut').append(a); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+    catch (e) { T.mic = 'Die Aufnahme ließ sich nicht verarbeiten.'; render(); }
+  }
+});
+
+/* ---------- Update: erst nach Bestätigung, ohne Verlust ---------- */
+const Upd = {
+  sw: null, go: false,
+  show(sw) { this.sw = sw || this.sw; const el = $('#upd'); el.innerHTML = '<div class="banner"><span class="grow">Neue Version ist da.</span><button class="btn sm" data-act="updGo">Neu laden</button><button class="btn ghost sm" data-act="updLater">Später</button></div>'; },
+  async apply() {
+    if (S.rec) { toast('Zuerst die Aufnahme beenden.'); return; }
+    if (S.sheet) { toast('Zuerst das offene Fenster fertig machen.'); return; }
+    this.go = true; const a = document.activeElement; if (a && a.blur) a.blur(); // offenes Gewichtsfeld übernehmen
+    if ((S.tdNew || '').trim()) DB.set('tdnew', S.tdNew);
+    await DB.flush();
+    const w = this.sw; if (w && w.state === 'installed') { w.postMessage('SKIP_WAITING'); setTimeout(() => location.reload(), 4000); } else location.reload();
+  }
+};
+Object.assign(A, { updGo() { Upd.apply(); }, updLater() { $('#upd').innerHTML = ''; } });
 </script>
 <script>boot().then(loadFoods);</script>
 </body>

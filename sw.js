@@ -1,6 +1,9 @@
 // Service Worker: speichert die App für die Offline-Nutzung.
-// Bei jeder Änderung an der App die Versionsnummer erhöhen, damit das Update ankommt.
-const VERSION = 'atatuerk-v8';
+// Bei jeder Änderung: dieselbe Nummer hier und bei APP_VERSION in index.html, dann beide Dateien gemeinsam hochladen.
+// Passen die beiden nicht zusammen (Upload halb fertig), wird das Update verworfen und später neu versucht – die alte Version läuft weiter.
+const APP_VERSION = '2.3.0';
+const VERSION = 'atatuerk-' + APP_VERSION;
+const OURS = key => /^(atatuerk|logbuch|lockin)-/.test(key); // andere Seiten auf derselben Adresse nicht anfassen
 const FILES = [
   './',
   './index.html',
@@ -13,21 +16,27 @@ const FILES = [
 ];
 
 self.addEventListener('install', event => {
+  let fresh = true;
   event.waitUntil((async () => {
+    fresh = !(await caches.has(VERSION));
     const cache = await caches.open(VERSION);
     // cache: 'reload' umgeht den HTTP-Cache, damit wirklich die neue Version geladen wird
     await Promise.all(FILES.map(async url => {
       const res = await fetch(new Request(url, { cache: 'reload' }));
       if (!res.ok) throw new Error(url + ' ' + res.status);
+      if (/^\.\/(index\.html)?$/.test(url) && !(await res.clone().text()).includes(`APP_VERSION = '${APP_VERSION}'`)) throw new Error('index.html passt nicht zu ' + VERSION);
       await cache.put(url, res);
     }));
-    await self.skipWaiting();
-  })());
+    // Ab 2.2.0 wartet das Update, bis man in der App „Neu laden“ tippt.
+    // Nur der Umstieg von der alten Zählung (…-v8) läuft noch wie früher, weil die alte App das Warten nicht kennt.
+    if ((await caches.keys()).some(k => OURS(k) && /-v\d+$/.test(k))) await self.skipWaiting();
+  })().catch(async e => { if (fresh) await caches.delete(VERSION); throw e; }));
 });
+self.addEventListener('message', event => { if (event.data === 'SKIP_WAITING') self.skipWaiting(); });
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key !== VERSION) await caches.delete(key);
+    for (const key of await caches.keys()) if (key !== VERSION && OURS(key)) await caches.delete(key);
     await self.clients.claim();
   })());
 });
