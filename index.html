@@ -289,10 +289,10 @@ input[type=time].inp{min-width:0;-webkit-appearance:none;appearance:none}
 input:disabled{opacity:.4}
 .warn{color:var(--yellow);font-weight:500} .okc{color:var(--text)}
 #rec{position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b));z-index:75;max-width:576px;margin:0 auto;display:none;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:8px 8px 8px 14px;font-size:15px}
-#rec.show{display:flex}
+#rec.show{display:flex;flex-wrap:wrap}
 #rec .dot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none}
-#rec .recl{color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;direction:rtl;text-align:left;unicode-bidi:plaintext}
-body.rec #toast{bottom:calc(144px + var(--safe-b))}
+#rec .recl{flex:0 0 100%;max-height:36vh;overflow-y:auto;overflow-wrap:anywhere;line-height:1.45;padding:2px 6px 6px 0}
+body.rec #toast{bottom:auto;top:calc(8px + var(--safe-t))}
 @media (prefers-reduced-motion: no-preference){ #rec .dot{animation:pulse 1.2s ease-in-out infinite} @keyframes pulse{50%{opacity:.25}} }
 @media (prefers-reduced-motion: no-preference){
   .td.ok .tdchk::before{animation:tdpop .35s cubic-bezier(.2,.8,.2,1)}
@@ -649,6 +649,50 @@ const DayCore = (() => {
     return out;
   }
 
+  // Genanntes Supplement einem Favoriten zuordnen. Was nicht eindeutig ist, bleibt offen.
+  function matchSupp({ date, n, q, form, a, u, t, zeit }, favs) {
+    const s = { date, n, fid: null, q, form: form || '', bq: 1, w: [], t: t || null, zeit: zeit || null, open: [] };
+    const key = normName(n), match = (favs || []).filter(v => normName(v.n) === key || (v.w || []).length === 1 && (normName(v.w[0].n) === key || substance(v.w[0].n) && substance(v.w[0].n) === substance(n)));
+    const exact = match.filter(v => normName(v.n) === key), fav = exact.length === 1 ? exact[0] : match.length === 1 ? match[0] : null;
+    if (a != null) {
+      if (form && q !== 1) s.open.push('Wirkstoffmenge unklar (je Stück oder gesamt?)');
+      else s.w = [{ n, a, u }];
+    } else if (fav && (!form || form === fav.form)) { s.fid = fav.id; s.n = fav.n; s.form = fav.form; s.bq = fav.bq; s.w = (fav.w || []).map(z => Object.assign({}, z)); if (!fav.form) { s.q = null; s.w.forEach(z => { z.a = null; }); s.open.push('Menge offen'); } }
+    else if (fav) s.open.push(`Favorit ist als ${fav.form || 'Menge'} gespeichert`);
+    else if (match.length > 1) s.open.push('mehrere Favoriten passen');
+    if (s.form && s.q == null) s.open.push('Menge offen'); else if (!s.form && !s.w.length) s.open.push('Menge offen');
+    if (s.form && !s.w.length && a == null) s.open.push('Wirkstoffmenge offen');
+    return s;
+  }
+  // Antwort von Gemini: Zeilen für Notiz, Schlaf, Nickerchen und Supplemente. „?“ = nicht gesagt, bleibt offen.
+  //   NOTIZ | Tag | Text      SCHLAF | Tag des Aufwachens | ins Bett | aufgestanden | Minuten wach
+  //   NICKERCHEN | Tag | Beginn | Minuten      SUPPLEMENT | Tag | Name | Anzahl | Einheit | Wirkstoffmenge | Uhrzeit   (Anzahl 0 = nicht genommen)
+  function parseGemDay(text, date, favs) {
+    const out = { notes: [], sleeps: [], naps: [], supps: [], skips: [], open: [] };
+    const time = v => { const m = String(v || '').match(/(\d{1,2})[:.](\d{2})/), t = m && pad(+m[1] === 24 ? 0 : +m[1]) + ':' + m[2]; return isHM(t) ? t : null; };
+    const num = v => { const m = String(v || '').match(/\d[\d.,]*/); return m ? numWord(m[0].replace(/[.,]+$/, '')) : null; };
+    for (const raw of String(text || '').split(/\r?\n/)) {
+      const c = raw.split('|').map(x => x.trim()); if (c.length && c[0] === '') c.shift();
+      const k = Core.fold(c[0] || '').replace(/[^a-z]/g, ''); if (!/^(notiz|schlaf|nickerchen|supplement)$/.test(k) || c.length < 3) continue;
+      const day = Core.fold(c[1]), iso = Core.addDays(date, /vorgestern/.test(day) ? -2 : /gestern/.test(day) ? -1 : 0), cell = i => (c[i] || '').replace(/[`*]/g, '').trim();
+      if (k === 'notiz') { const t = c.slice(2).join(' | ').replace(/[`*|\s]+$/, '').trim(); if (t && t !== '?') out.notes.push({ date: iso, text: t }); }
+      else if (k === 'schlaf') {
+        const bed = time(cell(2)), wake = time(cell(3)), w = num(cell(4)), wach = w > 0 && w < 720 ? [w] : [];
+        if (bed || wake || wach.length) { let e = out.sleeps.find(x => x.date === iso); if (!e) out.sleeps.push(e = { date: iso, bed: null, wake: null, wach: [] }); e.bed = bed || e.bed; e.wake = wake || e.wake; e.wach.push(...wach); }
+      }
+      else if (k === 'nickerchen') { const min = num(cell(3)); if (min > 0 && min <= 720) out.naps.push({ date: iso, min, from: time(cell(2)) }); else out.open.push('Nickerchen: Dauer offen'); }
+      else {
+        const n = cell(2).slice(0, 80); if (!n || n === '?') { out.open.push('Supplement: Produkt offen'); continue; }
+        const q = num(cell(3)); if (q === 0) { out.skips.push({ date: iso, n }); continue; }
+        const f = Core.fold(cell(4)).replace(/[^a-z]/g, ''), form = FORMW[f] || ({ g: 'g', gramm: 'g', ml: 'ml', milliliter: 'ml', stueck: 'Stück' })[f] || null;
+        const um = Core.fold(cell(5)).match(/([\d.,]+)\s*(mg|µg|μg|ug|mcg|g|ie|iu)\b/), gr = String(cell(5)).match(/([\d.,]+)\s*[µμ]g/);
+        out.supps.push(matchSupp({ date: iso, n, q, form, a: gr ? num(gr[1]) : um ? num(um[1]) : null, u: gr ? 'µg' : um ? UNITW[um[2]] : null, t: time(cell(6)) }, favs));
+      }
+    }
+    return out;
+  }
+  const sameSupp = (e, n, favs) => { const f = (favs || []).find(v => v.id === e.fid), k = normName(n), hit = x => x && (normName(x) === k || substance(x) && substance(x) === substance(n)); return hit(e.n) || !!f && hit(f.n) || (e.w || []).length === 1 && hit(e.w[0].n); };
+
   function parseDay(text, date, favs) {
     const T = tokens(text), f = k => T[k] ? T[k].f : '', times = findTimes(T), durs = findDurations(T);
     const stop = (a, b) => { for (let k = a; k < b; k++) if (f(k) === '.') return true; return false; };
@@ -797,22 +841,12 @@ const DayCore = (() => {
       last = { ok, r, zeit }; if (!ok) return;
       const d = Core.addDays(date, r || 0);
       if (x.bare) { open.push(`${vague || q == null ? form : formText(q, form)}: Produkt offen`); return; }
-      const s = { date: d, n: x.n, fid: null, q, form: form || '', bq: 1, w: [], t, zeit: t ? null : zeit, open: [] };
-      const key = normName(x.n), match = (favs || []).filter(v => normName(v.n) === key || (v.w || []).length === 1 && (normName(v.w[0].n) === key || substance(v.w[0].n) && substance(v.w[0].n) === substance(x.n)));
-      const exact = match.filter(v => normName(v.n) === key), fav = exact.length === 1 ? exact[0] : match.length === 1 ? match[0] : null;
-      if (a != null) {
-        if (form && q !== 1) s.open.push('Wirkstoffmenge unklar (je Stück oder gesamt?)');
-        else s.w = [{ n: x.n, a, u }];
-      } else if (fav && (!form || form === fav.form)) { s.fid = fav.id; s.n = fav.n; s.form = fav.form; s.bq = fav.bq; s.w = (fav.w || []).map(z => Object.assign({}, z)); if (!fav.form) { s.q = null; s.w.forEach(z => { z.a = null; }); s.open.push('Menge offen'); } }
-      else if (fav) { s.fid = null; s.open.push(`Favorit ist als ${fav.form || 'Menge'} gespeichert`); }
-      else if (match.length > 1) s.open.push('mehrere Favoriten passen');
-      if (s.form && s.q == null) s.open.push('Menge offen'); else if (!s.form && !s.w.length) s.open.push('Menge offen');
-      if (s.form && !s.w.length && a == null) s.open.push('Wirkstoffmenge offen');
+      const s = matchSupp({ date: d, n: x.n, q, form, a, u, t, zeit: t ? null : zeit }, favs);
       supps.push(s);
     });
     return { sleeps: Object.values(sleeps).filter(s => s.bed || s.wake || s.wach.length), naps, supps, open };
   }
-  return { toMs, hmOf, isoOf, isHM, bedDate, mkSleep, sleepInfo, fmtDur, planWake, FORMS, formText, factor, substance, suppSums, cleanSpeech, appendNote, numWord, tokens, findTimes, parseDay };
+  return { toMs, hmOf, isoOf, isHM, bedDate, mkSleep, sleepInfo, fmtDur, planWake, FORMS, formText, factor, substance, suppSums, cleanSpeech, appendNote, numWord, tokens, findTimes, parseDay, parseGemDay, sameSupp };
 })();
 </script>
 
@@ -821,7 +855,7 @@ const DayCore = (() => {
      ===================================================================== -->
 <script>
 'use strict';
-const APP_VERSION = '2.3.0'; // muss mit VERSION in sw.js übereinstimmen
+const APP_VERSION = '2.4.0'; // muss mit VERSION in sw.js übereinstimmen
 const APP_NAME = 'Atatürk';
 const C = Core;
 const $ = (s, r = document) => r.querySelector(s);
@@ -1052,7 +1086,7 @@ function setDate(iso) {
 /* ---------------- Mehr ---------------- */
 function renderMore() {
   const items = [
-    ['gem', 'Gemini einrichten', I.gem, 'Essen einsprechen'],
+    ['gem', 'Gemini einrichten', I.gem, 'Essen, Schlaf und Notizen einsprechen'],
     ['speech', 'Spracherkennung', I.mic, 'Einrichten und testen'],
     ['recipes', 'Rezepte & Vorlagen', I.pot, 'Eigene Gerichte, gespeichertes Essen'],
     ['backup', 'Backup', I.save, backupStatusText()],
@@ -1181,6 +1215,7 @@ PAGES.backup = () => {
   return `${pageHead('Backup')}
   <div class="card"><h2>Backup speichern</h2>
     <p class="small muted" style="margin-top:0">Deine Daten liegen nur auf diesem iPhone. Sichere sie regelmäßig als Datei, am besten in iCloud Drive.</p>
+    ${Speech.ios && !Speech.home ? '<p class="small"><b class="warn">Du benutzt Safari:</b> Öffnest du die App länger als eine Woche nicht oder löschst du Verlauf und Websitedaten, kann Safari alle Einträge löschen. Sichere jede Woche.</p>' : ''}
     <div class="kv"><span>Letztes Backup</span><span>${S.settings.lastBackup ? h(C.fmtShort(C.localISO(new Date(S.settings.lastBackup)))) : 'noch nie'}</span></div>
     <div class="kv"><span>Inhalt</span><span>${pl(sum.days, 'Tag', 'Tage')} · ${pl(sum.food, 'Essens-Eintrag', 'Essens-Einträge')}</span></div>
     <div class="kv"><span></span><span>${extraText(sum)}</span></div>
@@ -1575,12 +1610,13 @@ const FoodCore = (() => {
     };
     const list = foods.map(f => { const p = por(f); return `${f.i} ${f.n}${p.length ? ' [' + p.join('; ') + ']' : ''}`; });
     return [
-      `Du bist mein Assistent für meine Kalorien-App „${app}“. Ich sage dir, meistens per Sprache, was ich gegessen habe.`,
-      'Du antwortest IMMER mit genau einem Codeblock, eine Zeile pro Lebensmittel, in diesem Format:',
+      `Du bist mein Assistent für meine Tagebuch-App „${app}“. Ich sage dir, meistens per Sprache, was ich gegessen habe, wie ich geschlafen habe, welche Supplemente ich genommen habe und wie es mir geht. Oft alles in einem Satz.`,
+      'Du antwortest IMMER mit genau einem Codeblock. Jede Angabe bekommt eine eigene Zeile. Zeilen, die ich nicht brauche, lässt du weg. Keine Überschriften im Codeblock.',
       '',
+      'ESSEN UND TRINKEN, eine Zeile pro Lebensmittel:',
       'FDC-Nummer | Name | Gramm',
       '',
-      'Regeln:',
+      'Regeln für Essen:',
       '1. Such jedes Lebensmittel in der LISTE unten und nimm genau dessen FDC-Nummer und Namen. Erfinde nie eine FDC-Nummer, die nicht in der Liste steht.',
       '2. Steht etwas nicht in der Liste (z. B. Kebab, Pizza vom Lokal, ein Markenprodukt), schätze es und schreib die Zeile so:',
       '   ? | Name | Gramm | kcal | Eiweiß | Fett | Kohlenhydrate',
@@ -1588,14 +1624,35 @@ const FoodCore = (() => {
       '3. Gramm ist immer eine Zahl. Nenne ich Stück, Scheiben, Löffel oder einen Teller, rechne in Gramm um: zuerst mit der Portion aus der Liste (in eckigen Klammern), sonst mit einem üblichen Gewicht. Dann schreib ≈ vor die Zahl, z. B. ≈ 905.',
       '4. Roh oder gekocht: Sage ich roh, ungekocht oder trocken (z. B. „400 g trockener Reis“, „300 g rohes Fleisch“), nimm den Eintrag mit „roh“. Sage ich gekocht oder gebraten, nimm diesen Eintrag. Sage ich nichts dazu und nenne Gramm bei Reis, Nudeln, Getreide, Hülsenfrüchten, Fleisch oder Fisch, nimm „roh“, weil ich vor dem Kochen abwiege. Bei fertigen Portionen ohne Gramm (z. B. „ein Teller Nudeln“) nimm „gekocht“.',
       '5. Öl, Butter, Zucker und Saucen nur, wenn ich sie nenne.',
-      '6. Frag nicht nach. Wenn etwas unklar ist, triff eine sinnvolle Annahme und schreib sie in einem kurzen Satz unter den Codeblock.',
-      '7. Korrigiere ich etwas, schick den ganzen Codeblock für dieses Essen noch einmal.',
       '',
-      'Beispiel. Ich sage: „Zwei Eier, 300 Gramm rohe Hühnerbrust und ein Kebab“. Du antwortest:',
+      'SCHLAF, NICKERCHEN, SUPPLEMENTE, NOTIZ:',
+      'SCHLAF | Tag des Aufwachens | ins Bett | aufgestanden | Minuten nachts wach',
+      'NICKERCHEN | Tag | Beginn | Minuten',
+      'SUPPLEMENT | Tag | Name | Anzahl | Einheit | Wirkstoffmenge | Uhrzeit',
+      'NOTIZ | Tag | Text',
+      '',
+      'Regeln dafür:',
+      '6. Tag ist immer genau eines von: heute, gestern, vorgestern. „Gestern um zehn ins Bett, um sieben aufgestanden“ ist die Nacht auf heute, also Tag heute.',
+      '7. Hier wird NIE geschätzt oder ergänzt. Was ich nicht sage, wird ein ?. Das gilt für Uhrzeiten, Mengen, Einheiten und Produkte.',
+      '8. Uhrzeiten als HH:MM mit 24 Stunden. Um zehn ins Bett = 22:00, um sieben aufgestanden = 07:00. Ich rede österreichisch: viertel elf = Viertelstunde nach zehn, dreiviertel elf = Viertelstunde vor elf, halb elf = halbe Stunde vor elf.',
+      '9. Einheit ist eines von: Kapsel, Tablette, Tropfen, Messlöffel, Beutel, Stück, g, ml, ?. Wirkstoffmenge nur, wenn ich sie sage, mit mg, µg, g oder IE, z. B. 400 mg. Rechne nichts um.',
+      '10. Sage ich, dass ich ein Supplement NICHT genommen oder vergessen habe, schreib Anzahl 0. Habe ich es nur vor, schreib keine SUPPLEMENT-Zeile.',
+      '11. In NOTIZ kommt alles Übrige, z. B. Verdauung, Müdigkeit, Stimmung, Schule, Training. Höchstens eine Zeile pro Tag. Behalte meine Worte und meinen Ton, setz nur Satzzeichen und lass höchstens Füllwörter wie „äh“ weg. Nichts zusammenfassen, nichts deuten, keine Diagnosen, keine Ratschläge. Achte genau auf Verneinungen.',
+      '12. Proteinpulver ist Essen. Kreatin, Vitamine und Mineralstoffe als Pulver, Tropfen oder Kapsel sind Supplemente.',
+      '',
+      'IMMER:',
+      '13. Frag nicht nach. Musstest du beim Essen etwas annehmen, schreib es in einem kurzen Satz unter den Codeblock.',
+      '14. Korrigiere ich etwas, schick den ganzen Codeblock dieser Nachricht noch einmal, vollständig und verbessert. Bei einer neuen Angabe schreib nur das Neue, nie Früheres noch einmal.',
+      '',
+      'Beispiel. Ich sage: „Gestern um zehn ins Bett, um sieben aufgestanden, nachts eine halbe Stunde wach, morgens eine Kapsel Magnesium genommen, Zink vergessen, Bauch heute besser. Gegessen hab ich zwei Eier, 300 Gramm rohe Hühnerbrust und ein Kebab.“ Du antwortest:',
       FENCE,
       '171287 | Ei, roh | ≈ 88',
       '171077 | Hühnerbrust, roh | 300',
       '? | Kebab im Fladenbrot | ≈ 350 | 760 | 38 | 30 | 80',
+      'SCHLAF | heute | 22:00 | 07:00 | 30',
+      'SUPPLEMENT | heute | Magnesium | 1 | Kapsel | ? | ?',
+      'SUPPLEMENT | heute | Zink | 0 | ? | ? | ?',
+      'NOTIZ | heute | Bauch heute besser.',
       FENCE,
       '',
       'LISTE (FDC-Nummer Name [Portionen]):',
@@ -1838,7 +1895,7 @@ function giSheet() {
   const gi = S.gi, forDate = gi.date !== today() ? `<p class="tiny muted" style="margin:0 0 10px">für ${h(C.fmtShort(gi.date))}</p>` : '';
   if (!gi.rows) return `${sheetHead('Von Gemini einfügen', 'Abbrechen')}${forDate}
     <ol class="small steps-guide" style="margin-top:0;padding-left:20px">
-      <li>In Gemini sagen, was du gegessen hast.</li>
+      <li>In Gemini sagen, was war: Essen, Schlaf, Supplemente, wie’s dir geht.</li>
       <li>Unter der Antwort auf <b>Kopieren</b> tippen.</li>
       <li>Hier auf <b>Einfügen</b> tippen.</li></ol>
     <button class="btn full" style="min-height:54px" data-act="giPaste">Aus Zwischenablage einfügen</button>
@@ -1847,26 +1904,32 @@ function giSheet() {
     <textarea class="inp" id="giText" data-in="giText" rows="4" placeholder="171287 | Ei, roh | 120">${h(gi.text)}</textarea>
     <button class="btn sec full" style="margin-top:10px" data-act="giParse">Prüfen</button>
     <button class="btn ghost full" style="margin-top:6px" data-act="giHelp">Gemini noch nicht eingerichtet? So geht’s</button>`;
-  const ok = gi.rows.filter(r => r.kind !== 'missing'), total = ok.reduce((a, r) => a + r.kcal, 0);
-  return `${sheetHead('Prüfen und eintragen', 'Abbrechen')}${forDate}
+  const ok = gi.rows.filter(r => r.kind !== 'missing'), total = ok.reduce((a, r) => a + r.kcal, 0), cnt = giCount();
+  return `${sheetHead('Prüfen und eintragen', 'Abbrechen')}${forDate}${gi.twice ? '<div class="hint" style="margin-bottom:12px"><b class="warn">Diese Antwort hast du schon eingetragen.</b> Sonst steht alles doppelt da.</div>' : ''}${gi.rows.length && giDay(gi) ? '<h3 style="margin-top:0">Essen</h3>' : ''}
     ${gi.rows.map((r, i) => r.kind === 'missing'
       ? `<div class="entry"><span class="en"><b>${h(r.name)}</b><span class="tiny muted">Nicht in der Liste – wird nicht eingetragen. Bitte selbst suchen.</span></span>
           <button class="xbtn" data-act="giDel" data-i="${i}" aria-label="${h(r.name)} entfernen">${I.x}</button></div>`
       : `<div class="entry"><span class="en"><b>${h(r.name)}</b><span class="tiny muted">${r.approx ? '≈ ' : ''}${fmtQ(Math.round(r.g * 10) / 10)} g${r.kind === 'est' ? ' · geschätzt' : r.kind === 'pack' ? ' · Packung' : ''}</span></span>
           <span class="kc">${fmt0(r.kcal)}</span><button class="xbtn" data-act="giDel" data-i="${i}" aria-label="${h(r.name)} entfernen">${I.x}</button></div>`).join('')}
-    <div class="kv" style="margin-top:6px"><span>Zusammen</span><span>${fmt0(total)} kcal</span></div>
-    <button class="btn full" style="margin-top:12px;min-height:54px" data-act="giSave" ${ok.length ? '' : 'disabled'}>${ok.length ? `${pl(ok.length, 'Eintrag', 'Einträge')} eintragen` : 'Nichts zum Eintragen'}</button>
+    ${gi.rows.length ? `<div class="kv" style="margin-top:6px"><span>Zusammen</span><span>${fmt0(total)} kcal</span></div>` : ''}
+    ${gi.items.length || gi.open.length ? `<h3>Schlaf und Supplemente</h3>${gi.items.map((it, i) => `<div class="td"><button class="tdchk ${giOn(it) ? 'sel' : ''}" data-act="giTog" data-i="${i}" aria-pressed="${giOn(it)}" aria-label="${h(it.t)}" ${it.none ? 'disabled' : ''}>${I.check}</button>
+      <span class="tdtxt">${h(it.t)}<span class="tiny muted" style="display:block">${h(it.sub)}${it.warn ? `${it.sub ? ' · ' : ''}<b class="warn">${h(it.warn)}</b>` : ''}</span></span></div>`).join('')}${gi.open.length ? `<p class="tiny muted" style="margin:8px 0 0">Bleibt offen: ${h(gi.open.join(' · '))}</p>` : ''}` : ''}
+    ${gi.notes.map((n, i) => `<h3>${n.date === today() ? 'Notiz' : 'Notiz für ' + h(C.fmtShort(n.date))}</h3><textarea class="inp auto" data-in="giNote" data-i="${i}" rows="2" aria-label="Notiz">${h(n.text)}</textarea>`).join('')}
+    <button class="btn full" id="giSaveB" style="margin-top:12px;min-height:54px" data-act="giSave" ${cnt ? '' : 'disabled'}>${cnt ? `${pl(cnt, 'Eintrag', 'Einträge')} eintragen` : 'Nichts zum Eintragen'}</button>
     <button class="btn ghost full" style="margin-top:6px" data-act="giReset">Andere Antwort einfügen</button>`;
 }
+const giOn = it => S.gi.off[it.key] == null ? it.def : S.gi.off[it.key];
+const giDay = gi => gi.items.length + gi.open.length + gi.notes.length;
+const giCount = () => { const gi = S.gi; return gi.rows.filter(r => r.kind !== 'missing').length + gi.items.filter(giOn).length + gi.notes.filter(n => n.text.trim()).length; };
+const giKey = t => String(t || '').replace(/\s+/g, ' ').trim().split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36) + '-' + String(t || '').trim().length;
 function giRun() {
-  const gi = S.gi;
-  if (!F.db) { gi.msg = 'Die Lebensmittel-Liste ist noch nicht geladen. Bitte kurz warten oder einmal mit Internet öffnen.'; drawSheet(); return; }
-  const items = FC.parseGemini(gi.text);
-  if (!items.length) {
+  const gi = S.gi, items = FC.parseGemini(gi.text), r = DayCore.parseGemDay(gi.text, gi.date, S.supps), day = dayItems(r, gi.date);
+  if (items.length && !F.db) { gi.msg = 'Die Lebensmittel-Liste ist noch nicht geladen. Bitte kurz warten oder einmal mit Internet öffnen.'; drawSheet(); return; }
+  if (!items.length && !day.items.length && !day.open.length && !r.notes.length) {
     gi.msg = (gi.text || '').trim() ? 'Darin habe ich keine Liste von Gemini gefunden. Kopiere die ganze Antwort von Gemini – den Block mit den senkrechten Strichen.' : 'Die Zwischenablage ist leer. Kopiere zuerst die Antwort von Gemini.';
     drawSheet(); return;
   }
-  gi.rows = giResolve(items); gi.msg = ''; drawSheet();
+  gi.rows = giResolve(items); gi.items = day.items; gi.open = day.open; gi.notes = r.notes; gi.off = {}; gi.msg = ''; gi.twice = S.settings.lastGem === giKey(gi.text); drawSheet();
 }
 
 /* ---------- Tag: Vorlage speichern, kopieren ---------- */
@@ -1943,6 +2006,7 @@ PAGES.recipes = () => `${pageHead('Rezepte & Vorlagen')}
   <div class="card"><h2>Vorlagen <span class="cnt">${F.sets.length || ''}</span></h2>
     <p class="small muted" style="margin-top:0">Neue Vorlage: im Essen-Tab bei „Gegessen“ auf ··· tippen.</p>
     ${F.sets.map(s => `<div class="li"><span class="grow"><b>${h(s.n)}</b><div class="tiny muted">${s.items.map(e => h(e.n)).join(', ')}</div></span><button class="xbtn" data-act="fSetDel" data-id="${s.id}" aria-label="Vorlage ${h(s.n)} löschen">${I.x}</button></div>`).join('') || '<div class="empty">Noch keine Vorlagen.</div>'}</div>`;
+const SKILL_HEAD = `---\nname: atatuerk-essen\ndescription: "Wandelt gesprochene Angaben zu Essen, Schlaf, Supplementen und Befinden in Zeilen für meine Tagebuch-App ${APP_NAME} um. Immer verwenden, wenn ich sage, was ich gegessen, getrunken oder genommen habe, wie ich geschlafen habe oder wie mein Tag war."\n---\n\n`;
 const geminiText = () => F.prompt || (F.prompt = FC.geminiPrompt(F.db.foods, APP_NAME));
 PAGES.gem = () => {
   if (!F.db) {
@@ -1951,24 +2015,22 @@ PAGES.gem = () => {
   }
   const txt = geminiText();
   return `${pageHead('Gemini einrichten')}
-  <div class="card"><h2>Einmal einrichten</h2>
+  <div class="card"><h2>Einmal einrichten (am PC)</h2>
     <ol class="small steps-guide" style="margin-top:0;padding-left:20px">
-      <li>Am <b>PC</b> <b>gemini.google.com</b> öffnen – ein „Gem“ (eigener Gemini-Assistent) kann man nur dort anlegen. Links <b>Gems</b> → <b>Neues Gem</b>.</li>
-      <li>Als Name <b>${h(APP_NAME)} Essen</b> eintragen.</li>
-      <li>Diese App am PC im Browser öffnen, hier auf <b>Anweisung kopieren</b> klicken und alles ins Feld <b>Anweisungen</b> einfügen. <b>Speichern</b>.</li>
-      <li>Am iPhone in der <b>Gemini-App</b> das Gem „${h(APP_NAME)} Essen“ öffnen (Menü → Gems).</li></ol>
-    <button class="btn full" data-act="gemCopy">Anweisung kopieren</button>
-    <button class="btn ghost full" style="margin-top:6px" data-act="gemShare">Als Textdatei sichern</button>
-    <p class="tiny muted">Die Anweisung enthält die ganze Lebensmittel-Liste der App (${pl(F.db.foods.length, 'Lebensmittel', 'Lebensmittel')}, rund ${C.fmtNum(Math.round(txt.length / 1000))}.000 Zeichen). So kann Gemini die genauen USDA-Werte nehmen.</p></div>
+      <li>Hier auf <b>SKILL.md sichern</b> klicken.</li>
+      <li><b>gemini.google.com</b> öffnen, links <b>Anpassen</b>, oben <b>Skills</b>.</li>
+      <li><b>Erstellen → Hochladen</b>, die Datei auswählen, <b>Erstellen</b>.</li></ol>
+    <button class="btn full" data-act="gemShare">SKILL.md sichern</button>
+    <button class="btn ghost full" style="margin-top:6px" data-act="gemCopy">Anweisung kopieren</button>
+    <p class="tiny muted">Darin steht die ganze Lebensmittel-Liste der App (${pl(F.db.foods.length, 'Lebensmittel', 'Lebensmittel')}, rund ${C.fmtNum(Math.round(txt.length / 1000))}.000 Zeichen). So nimmt Gemini die genauen USDA-Werte.</p></div>
   <div class="card"><h2>Jeden Tag</h2>
     <ol class="small steps-guide" style="margin-top:0;padding-left:20px">
-      <li>Im Gem einfach sagen, was du gegessen hast – z. B. „400 Gramm trockener Reis, 300 Gramm rohe Hühnerbrust und eine ganze Ananas“.</li>
+      <li>In Gemini <b>@atatuerk-essen</b> auswählen und einfach reden, z. B. „Um zehn ins Bett, um sieben auf, eine Kapsel Magnesium genommen, Bauch heute besser, gegessen hab ich 400 Gramm trockenen Reis“.</li>
       <li>Unter der Antwort auf <b>Kopieren</b> tippen.</li>
-      <li>Hier unten auf das orange <b>+</b> → <b>Von Gemini einfügen</b>.</li></ol>
-    <p class="tiny muted">Sagst du nicht dazu, ob roh oder gekocht, nimmt Gemini bei Reis, Nudeln, Fleisch und Fisch die rohe Variante – weil du vor dem Kochen abwiegst. Was nicht in der Liste steht (z. B. ein Kebab), schätzt Gemini. Das steht dann als „geschätzt“ in der App.</p></div>
+      <li>Hier bei <b>Heute</b> auf den Stern tippen (oder <b>+</b> → <b>Von Gemini einfügen</b>), prüfen, eintragen.</li></ol>
+    <p class="tiny muted">Sagst du nicht dazu, ob roh oder gekocht, nimmt Gemini bei Reis, Nudeln, Fleisch und Fisch die rohe Variante – weil du vor dem Kochen abwiegst. Was nicht in der Liste steht (z. B. ein Kebab), schätzt Gemini. Das steht dann als „geschätzt“ in der App. Bei Schlaf und Supplementen wird nichts geschätzt.</p><p class="tiny muted">Was du in Gemini sagst, verarbeitet Google.</p></div>
   <div class="card"><h2>Falls etwas nicht klappt</h2>
-    <p class="small" style="margin-top:0"><b>Gemini sagt, der Text ist zu lang:</b> „Als Textdatei sichern“, die Datei im Gem unter <b>Wissen</b> hochladen und als Anweisung nur schreiben: <i>Halte dich genau an die Datei atatuerk-gemini.txt.</i></p>
-    <p class="small" style="margin-bottom:0"><b>Keine Gems:</b> In Gemini einen neuen Chat starten, die Anweisung als erste Nachricht einfügen und immer diesen Chat benutzen (am besten anheften).</p></div>`;
+    <p class="small" style="margin:0"><b>Keine Skills zu sehen:</b> Skills gibt es erst ab 18 Jahren. Sonst einen neuen Chat starten, die kopierte Anweisung als erste Nachricht einfügen und immer diesen Chat benutzen (am besten anheften).</p></div>`;
 };
 function foodAbout() {
   return `<p class="small"><b>Nährwerte:</b> USDA FoodData Central, Datensatz „SR Legacy“ (April 2018), gemeinfrei. ${F.db ? pl(F.db.foods.length, 'Lebensmittel', 'Lebensmittel') : ''} mit deutschen Namen. Fehlt ein Wert bei der USDA, bleibt er leer.</p>
@@ -2056,7 +2118,9 @@ window.FA = {
     closeSheet(); if (!ok) return; F.recipes = F.recipes.filter(x => x.id !== r.id); F.favs = F.favs.filter(k => k !== 'r:' + r.id); saveRecipes(); saveFavs(); render();
   },
   // Von Gemini einfügen
-  giOpen() { S.gi = { text: '', rows: null, msg: '', date: S.fs ? S.fs.date : S.date }; openSheet(giSheet); },
+  giOpen() { S.gi = { text: '', rows: null, items: [], open: [], notes: [], off: {}, msg: '', date: S.date }; openSheet(giSheet); },
+  giQuick() { S.fs = null; FA.giOpen(); FA.giPaste(); }, // Knopf bei „Heute“: gleich die Zwischenablage lesen
+  giTog(el) { const it = S.gi.items[+el.dataset.i]; S.gi.off[it.key] = !giOn(it); drawSheet(); },
   async giPaste() {
     let t = null;
     try { if (navigator.clipboard && navigator.clipboard.readText) t = await navigator.clipboard.readText(); } catch (e) { t = null; }
@@ -2069,18 +2133,21 @@ window.FA = {
   giReset() { S.gi.rows = null; S.gi.text = ''; S.gi.msg = ''; drawSheet(); },
   giHelp() { closeSheet(); go('gem'); },
   giSave() {
-    const gi = S.gi, ok = gi.rows.filter(r => r.kind !== 'missing'); if (!ok.length) return;
-    const d = dayMut(gi.date), ids = [], now = Date.now();
+    const gi = S.gi, cnt = giCount(); if (!cnt) return;
+    const ok = gi.rows.filter(r => r.kind !== 'missing'), its = gi.items.filter(giOn), notes = gi.notes.filter(n => n.text.trim());
+    const back = snapDays([gi.date, ...its.map(i => i.d.date), ...notes.map(n => n.date)]), d = dayMut(gi.date), now = Date.now();
     ok.forEach((r, i) => {
       const g = Math.round(r.g * 10) / 10;
       const e = { id: uid(), k: r.kind === 'usda' ? r.f.k : 'g:' + uid(), n: r.name, q: g, u: 'g', ug: 1, g, t: now + i };
       if (r.approx) e.approx = 1;
       if (r.kind === 'est') { e.est = 1; e.v = FC.estVec(r.est, r.g); }
       if (r.kind === 'pack') { e.pack = 1; e.v = FC.packVec(r.pack); }
-      ids.push(e.id); d.food.push(e);
+      d.food.push(e);
     });
-    saveDay(gi.date); closeSheet(); render();
-    toast(`${pl(ok.length, 'Eintrag', 'Einträge')} eingetragen.`, () => { const dd = dayMut(gi.date); dd.food = dd.food.filter(e => !ids.includes(e.id)); saveDay(gi.date); render(); });
+    saveDay(gi.date);
+    for (const n of notes) { const x = dayMut(n.date); x.heute = DayCore.appendNote(x.heute, n.text); saveDay(n.date); }
+    storeItems(its); const lg = S.settings.lastGem; S.settings.lastGem = giKey(gi.text); saveSettings(); S.gi = null; closeSheet(); render(); DB.flush();
+toast(`${pl(cnt, 'Eintrag', 'Einträge')} eingetragen.`, () => { S.settings.lastGem = lg; saveSettings(); back(); });
   },
   // Gemini einrichten
   async gemCopy() {
@@ -2089,7 +2156,7 @@ window.FA = {
     openSheet(() => `${sheetHead('Anweisung', 'Fertig')}<p class="small muted" style="margin-top:0">Kopieren hat nicht geklappt. Ins Feld tippen → <b>Alles auswählen</b> → <b>Kopieren</b>.</p>
       <textarea class="inp" rows="10" readonly>${h(txt)}</textarea>`);
   },
-  async gemShare() { const r = await shareFile('atatuerk-gemini.txt', geminiText(), 'text/plain', `${APP_NAME}: Anweisung für Gemini`); if (r === 'downloaded') toast('Datei gespeichert.'); }
+  async gemShare() { const r = await shareFile('SKILL.md', SKILL_HEAD + geminiText() + '\n', 'text/markdown', `${APP_NAME}: Skill für Gemini`); if (r === 'downloaded') toast('Datei gespeichert.'); }
 };
 window.FIN = {
   fq(el) { S.fs.q = el.value; const r = $('#fres'); if (r) r.innerHTML = fResults(); },
@@ -2097,6 +2164,7 @@ window.FIN = {
   fpo(el) { S.fpo[el.dataset.f] = el.value; },
   fset(el) { S.fset.n = el.value; },
   giText(el) { S.gi.text = el.value; },
+  giNote(el) { S.gi.notes[+el.dataset.i].text = el.value; autosize(el); const b = $('#giSaveB'), c = giCount(); b.disabled = !c; b.textContent = c ? `${pl(c, 'Eintrag', 'Einträge')} eintragen` : 'Nichts zum Eintragen'; },
   frn(el) { S.fr.n = el.value; },
   frs(el) { S.fr.servings = el.value; const s = $('#frsum'); if (s) { const t = recipeTotals(S.fr), sv = C.num(el.value), raw = S.fr.items.reduce((a, b) => a + b.g, 0); s.textContent = `Gesamt ${fmt0(t.tot[IX.kcal])} kcal · roh ${fmt0(raw)} g${sv > 0 ? ` · pro Portion ${fmt0(t.tot[IX.kcal] / sv)} kcal` : ''}`; } },
   frw(el) { S.fr.total = el.value; }
@@ -2168,7 +2236,7 @@ const Speech = {
     denied: 'Das Mikrofon ist nicht freigegeben. Du kannst hier tippen. Freigeben: iPhone-Einstellungen → Safari → Mikrofon.',
     nomic: 'Kein Mikrofon gefunden. Du kannst hier tippen.', offline: 'Kein Netz. Die Spracherkennung braucht Internet, Tippen geht immer.',
     service: 'Die Spracherkennung ist hier nicht verfügbar. Du kannst hier tippen.', server: 'Die Spracherkennung hat nicht geantwortet. Du kannst es nochmal versuchen oder tippen.',
-    auth: 'Der Server hat das Kennwort abgelehnt. Prüf es unter Mehr → Spracherkennung.', empty: 'Ich habe nichts verstanden. Nochmal versuchen oder hier tippen.', none: 'Für das Einsprechen fehlt noch die Einrichtung (Mehr → Spracherkennung). Tippen geht immer.'
+    auth: 'Der Server hat das Kennwort abgelehnt. Prüf es unter Mehr → Spracherkennung.', empty: 'Ich habe nichts verstanden. Nochmal versuchen oder hier tippen.', none: 'Einsprechen geht hier nicht. Sprich in Gemini und füg die Antwort ein, oder tipp hier.'
   },
   // Aufnahme starten. cb: live(text), done({ text } | { err, blob })
   async start(eng, cb) { return eng === 'browser' ? this.viaBrowser(cb) : this.viaServer(cb); },
@@ -2239,7 +2307,8 @@ function drawRec() {
   if (!r) { el.className = ''; el.innerHTML = ''; return; }
   el.className = 'show';
   el.innerHTML = r.work ? '<span class="grow">Text wird erkannt …</span><button class="btn ghost sm" data-act="recCancel">Abbrechen</button>'
-    : `<i class="dot"></i><span class="num" id="recT">0:00</span><span class="grow recl" id="recL">${h(r.live || 'Ich höre zu …')}</span><button class="btn sm" data-act="recStop">Stopp</button>`;
+    : `<i class="dot"></i><span class="num grow" id="recT">0:00</span><button class="btn sm" data-act="recStop">Stopp</button><div class="recl" id="recL">${h(r.live || 'Ich höre zu …')}</div>`;
+  const live = $('#recL'); if (live) live.scrollTop = live.scrollHeight;
   if (!r.work) { const f = () => { const s = Math.floor((Date.now() - r.t0) / 1000), t = $('#recT'); if (t) t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (r.eng === 'server' && s >= Speech.MAX) recStop(); }; f(); recTick = setInterval(f, 500); }
 }
 // then({ text } | { err, blob }) – wird genau einmal aufgerufen
@@ -2248,7 +2317,7 @@ async function recStart(eng, then) {
   const r = S.rec = { eng, t0: Date.now(), live: '', work: false, ctl: null, halt: false }; drawRec(); render();
   const mine = () => S.rec === r;
   const cb = {
-    live(t) { if (!mine()) return; r.live = t; const l = $('#recL'); if (l) l.textContent = t.slice(-90); },
+    live(t) { if (!mine()) return; r.live = t; const l = $('#recL'); if (l) { l.textContent = t; l.scrollTop = l.scrollHeight; } },
     work() { if (mine()) { r.work = true; drawRec(); render(); } },
     done(x) { if (!mine()) return; S.rec = null; drawRec(); render(); then(x); }
   };
@@ -2268,17 +2337,21 @@ const hostOf = u => { try { return new URL(u).host; } catch (e) { return '?'; } 
 /* ---------- „Heute“: Notiz ---------- */
 function noteTitle(iso) { const n = C.diffDays(iso, today()); return n === 0 ? 'Heute' : n === 1 ? 'Gestern' : 'Notiz'; }
 function noteCard(iso, day) {
-  const txt = (day.heute || '').trim(), dr = S.draft, on = !!S.rec;
-  return `<section class="card"><div class="mealhead"><h2>${noteTitle(iso)}</h2><button class="micbtn ${on ? 'on' : ''}" data-act="mic" aria-label="${on ? 'Aufnahme stoppen' : 'Notiz einsprechen'}">${on ? I.stop : I.mic}</button></div>
+  const txt = (day.heute || '').trim(), dr = S.draft, on = !!S.rec, eng = Speech.engine();
+  return `<section class="card"><div class="mealhead"><h2>${noteTitle(iso)}</h2>${on || eng ? `<button class="micbtn ${on ? 'on' : ''}" data-act="mic" aria-label="${on ? 'Aufnahme stoppen' : 'Notiz einsprechen'}">${on ? I.stop : I.mic}</button>` : `<button class="micbtn" data-act="giQuick" aria-label="Von Gemini einfügen">${I.gem}</button>`}</div>
     ${dr ? `<button class="draft" data-act="noteDraft"><i></i><span class="grow">Nicht gespeicherte Notiz${dr.date !== iso ? ' vom ' + h(C.fmtDM(dr.date)) : ''}</span><b>Öffnen</b></button>` : ''}
-    <button class="notetxt ${txt ? '' : 'none'}" data-act="${txt ? 'noteEdit' : 'noteNew'}">${txt ? h(txt) : 'Einsprechen oder hier tippen …'}</button></section>`;
+    <button class="notetxt ${txt ? '' : 'none'}" data-act="${txt ? 'noteEdit' : 'noteNew'}">${txt ? h(txt) : eng ? 'Einsprechen oder hier tippen …' : 'Von Gemini einfügen oder hier tippen …'}</button></section>`;
 }
 // Entwurf liegt gesichert im Speicher, bis man speichert oder verwirft
 function setDraft(d) { S.draft = d; if (d) DB.set('draft', d); else if (DB.get('draft') !== undefined) DB.del('draft'); }
 function openNote(d, hint, blob) { S.nr = { hint: hint || '', blob: blob || null, off: {}, items: [], open: [] }; setDraft(d); noteParse(); openSheet(noteSheet); if (!hint && !d.text) { const t = $('#noteIn'); if (t) t.focus(); } }
 function noteItems() {
   const dr = S.draft; if (!dr || dr.mode === 'edit') return { items: [], open: [] };
-  const r = D.parseDay(dr.text, dr.date, S.supps), items = [], at = d => d === dr.date ? '' : ' · ' + C.fmtShort(d).replace(/ \d{4}$/, '');
+  return dayItems(D.parseDay(dr.text, dr.date, S.supps), dr.date);
+}
+// Erkanntes (aus einem Satz oder von Gemini) → Vorschläge zum Anhaken
+function dayItems(r, base) {
+  const items = [], at = d => d === base ? '' : ' · ' + C.fmtShort(d).replace(/ \d{4}$/, '');
   for (const s of r.sleeps) {
     const old = getDay(s.date).sleep, m = mergeSleep(s, old), info = D.sleepInfo(m), clash = old && ((s.bed && old.bed && s.bed !== old.bed) || (s.wake && old.wake && s.wake !== old.wake)), same = old && !clash && (!s.bed || s.bed === old.bed) && (!s.wake || s.wake === old.wake) && (s.bed || s.wake) && String(m.wach) === String(old.wach);
     items.push({ key: 's' + s.date, kind: 'sleep', d: s, def: !clash && !same, warn: clash ? `ersetzt ${old.bed || '?'}–${old.wake || '?'}` : same ? 'schon eingetragen' : '',
@@ -2289,6 +2362,7 @@ function noteItems() {
     const dup = (getDay(s.date).supps || []).some(x => (s.fid && x.fid === s.fid) || C.fold(x.n) === C.fold(s.n)) || r.supps.slice(0, i).some(x => x.date === s.date && C.fold(x.n) === C.fold(s.n));
     items.push({ key: 'e' + i + C.fold(s.n), kind: 'supp', d: s, def: !dup, warn: dup ? 'an dem Tag schon eingetragen' : '', t: s.n + at(s.date), sub: [suppQty(s), suppW(s), s.t || s.zeit || '', s.open.filter(x => x !== 'Menge offen' || !s.form).join(', ')].filter(Boolean).join(' · ') });
   });
+  (r.skips || []).forEach((s, i) => { const e = (getDay(s.date).supps || []).filter(x => D.sameSupp(x, s.n, S.supps)); items.push({ key: 'k' + i, kind: 'skip', d: s, ids: e.map(x => x.id), def: e.length > 0, none: !e.length, warn: '', t: `${s.n} nicht genommen${at(s.date)}`, sub: e.length ? 'wird ausgetragen' : 'war nicht eingetragen' }); });
   return { items, open: r.open };
 }
 function noteParse() { if (S.nr) Object.assign(S.nr, noteItems()); }
@@ -2313,15 +2387,11 @@ function mergeSleep(s, old) {
   const o = old || {}, iso = s.date, times = s.bed || s.wake;
   return D.mkSleep(iso, s.bed || o.bed, s.wake || o.wake, times ? (s.wach.length ? s.wach : o.wach) : [...(o.wach || []), ...s.wach], old);
 }
-function noteStore(withItems) {
-  const dr = S.draft; if (!dr) return;
-  const its = withItems ? S.nr.items.filter(noteOn) : [], text = dr.text.trim();
-  if (!text && dr.mode !== 'edit') { toast('Die Notiz ist leer.'); return; }
-  const back = snapDays([dr.date, ...its.map(i => i.d.date)]);
-  const day = dayMut(dr.date); day.heute = dr.mode === 'edit' ? text : D.appendNote(day.heute, text); saveDay(dr.date);
+function storeItems(its) {
   its.forEach((it, i) => {
     const d = dayMut(it.d.date), x = it.d;
-    if (it.kind === 'sleep') {
+    if (it.kind === 'skip') d.supps = d.supps.filter(e => !it.ids.includes(e.id));
+    else if (it.kind === 'sleep') {
       // „Schlafen“ war schon getippt und nur das Aufstehen wurde gesagt → zusammenführen
       if (S.sleepNow && x.wake) { const w = D.toMs(x.date, x.wake); if (S.sleepNow < w && w - S.sleepNow < 20 * 3600000) { if (!x.bed && !(d.sleep && d.sleep.bed)) x.bed = D.hmOf(S.sleepNow); setSleepNow(null); } }
       d.sleep = mergeSleep(x, d.sleep);
@@ -2329,6 +2399,14 @@ function noteStore(withItems) {
     else { const e = Object.assign({ id: uid(), at: Date.now() + i }, x); delete e.open; delete e.date; d.supps.push(e); }
     saveDay(it.d.date);
   });
+}
+function noteStore(withItems) {
+  const dr = S.draft; if (!dr) return;
+  const its = withItems ? S.nr.items.filter(noteOn) : [], text = dr.text.trim();
+  if (!text && dr.mode !== 'edit') { toast('Die Notiz ist leer.'); return; }
+  const back = snapDays([dr.date, ...its.map(i => i.d.date)]);
+  const day = dayMut(dr.date); day.heute = dr.mode === 'edit' ? text : D.appendNote(day.heute, text); saveDay(dr.date);
+  storeItems(its);
   S.nr = null; setDraft(null); closeSheet(); render(); DB.flush();
   toast(its.length ? `Notiz und ${pl(its.length, 'Eintrag', 'Einträge')} gespeichert.` : 'Notiz gespeichert.', back);
 }
@@ -2551,7 +2629,7 @@ PAGES.speech = () => {
   const st = e === 'server' ? `Eigener Server (${h(hostOf(c.url))})` : e === 'browser' ? 'Browser' : 'Nicht eingerichtet';
   return `${pageHead('Spracherkennung')}
   <div class="card"><h2>Status</h2><div class="kv"><span>Erkennung</span><span>${st}</span></div>${e ? `<div class="kv"><span>Zustimmung</span><span>${Speech.allowed(e) ? 'erteilt' : 'noch nicht'}</span></div>` : ''}
-    ${e ? '' : '<p class="small muted">In Apps am Home-Bildschirm stellt Apple die Safari-Erkennung nicht bereit. Es braucht einen Erkennungsdienst. Bis dahin kannst du tippen.</p>'}
+    ${e ? '' : '<p class="small">Apple erlaubt die Spracherkennung nicht in Apps am Home-Bildschirm. Sprich darum in <b>Gemini</b> ein, kopier die Antwort und tipp bei „Heute“ auf den Gemini-Stern.</p><button class="btn sec full" data-act="page" data-p="gem">Gemini einrichten</button>'}
     ${e && Speech.allowed(e) ? '<button class="btn ghost sm" data-act="sttRevoke">Zustimmung zurücknehmen</button>' : ''}</div>
   <div class="card"><h2>Mikrofon testen</h2><p class="small muted" style="margin-top:0">Nimmt 4 Sekunden auf und spielt sie dir vor. Bleibt auf dem Gerät und wird danach gelöscht.</p>
     <button class="btn sec full" data-act="micTest" ${T.mic === 'rec' ? 'disabled' : ''}>${T.mic === 'rec' ? 'Sprich jetzt …' : 'Mikrofon testen'}</button><div id="micOut">${T.mic && T.mic !== 'rec' ? `<p class="small">${h(T.mic)}</p>` : ''}</div></div>
@@ -2559,7 +2637,7 @@ PAGES.speech = () => {
     ${STT_TEST.map(([s], i) => { const r = T.res[i]; return `<div class="nut"><div class="row"><span class="grow">${h(s)}</span><button class="btn sec sm" data-act="sttTry" data-i="${i}" ${S.rec ? 'disabled' : ''}>${r ? 'Nochmal' : 'Lesen'}</button></div>
       ${r ? `<p class="small muted" style="margin:6px 0 0">${r.text ? '„' + h(r.text) + '“' : h(Speech.ERR[r.err] || '')}</p>${r.text ? `<p class="tiny" style="margin:4px 0 0">${sttCheck(i, r.text).map(([n, ok]) => `<span class="${ok ? 'okc' : 'warn'}">${ok ? '✓' : '✗'} ${h(n)}</span>`).join(' &nbsp; ')}</p>` : ''}` : ''}</div>`; }).join('')}
     ${done.length ? `<p class="small">Richtig: <b>${all.filter(x => x[1]).length} von ${all.length}</b></p>` : ''}</div>` : ''}
-  <div class="card"><h2>Eigener Server</h2><p class="small muted" style="margin-top:0">Erst ausfüllen, wenn der Dienst eingerichtet ist. Hier gehört nie der API-Schlüssel des Anbieters hinein, nur dein App-Kennwort. Es bleibt auf diesem Gerät und kommt nicht ins Backup.</p>
+  <div class="card"><h2>Eigener Server (freiwillig)</h2><p class="small muted" style="margin-top:0">In Safari nicht nötig. Erst ausfüllen, wenn der Dienst eingerichtet ist. Hier gehört nie der API-Schlüssel des Anbieters hinein, nur dein App-Kennwort. Es bleibt auf diesem Gerät und kommt nicht ins Backup.</p>
     <label class="lbl" for="sttU">Adresse</label><input class="inp" id="sttU" data-in="stt" data-f="url" type="url" value="${h(T.url)}" placeholder="https://…" autocapitalize="none" autocorrect="off" autocomplete="off"><label class="lbl" for="sttK">App-Kennwort</label><input class="inp" id="sttK" type="password" data-in="stt" data-f="key" value="${h(T.key)}" autocomplete="off">
     <button class="btn sec full" style="margin-top:12px" data-act="sttSave">Speichern</button></div>`;
 };
