@@ -162,6 +162,7 @@ label.lbl,span.lbl{display:block;font-size:13px;font-weight:500;color:var(--mute
 .calgrid button.today{box-shadow:inset 0 0 0 1.5px var(--orange)}
 .calgrid button.sel{background:var(--accent);color:var(--on-accent)}
 .calgrid button.sel::after{background:var(--on-accent)}
+.calgrid button:disabled.sel{background:none;color:inherit}
 
 /* ---------- Rückblick ---------- */
 .tl{margin:0;padding:0;list-style:none}
@@ -405,6 +406,61 @@ body{letter-spacing:-.015em}
 .plusbtn .pc{margin:0;width:50px;height:50px;box-shadow:none}
 .plusbtn .pc svg{width:30px;height:30px;stroke-width:2.1}
 button:active:not(:disabled){filter:brightness(.8)}
+/* ---------- Fotos ---------- */
+.ph-card .mealhead{margin-bottom:-8px}
+.ph-title{flex:1;text-align:left;min-height:44px;display:flex;align-items:center}
+.ph-title h2{margin:0}
+.ph-fold svg{width:16px;height:16px;color:var(--orange);transition:transform .2s}
+.ph-fold[aria-expanded=true] svg{transform:rotate(90deg)}
+.ph-strip{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:10px -16px 0;padding:0 16px;scroll-padding:16px}
+.ph-strip::-webkit-scrollbar{display:none}
+.ph-strip button{flex:none;width:66px;height:66px;border-radius:12px;overflow:hidden;background:var(--surface2)}
+.ph-strip img,.ph-tile img,.imp-row img{width:100%;height:100%;object-fit:cover;display:block}
+img[data-ph]:not([src]){visibility:hidden}
+.ph-card .draft{margin-top:8px}
+.ph-prog{height:6px;border-radius:6px;background:#353538;overflow:hidden;margin:8px 0 12px}
+.ph-prog span{display:block;height:100%;background:linear-gradient(95deg,#ff6725,#ffa13d);border-radius:inherit;transition:width .15s}
+.imp-row{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:6px 0}
+.imp-row .row{gap:12px;text-align:left;min-height:52px}
+.imp-row img{width:52px;height:52px;border-radius:10px;flex:none;background:var(--surface2)}
+.imp-row b{display:block;font-weight:550}
+.imp-day{margin:20px 0 8px;font-size:16px}
+.imp-miss{background:var(--yellow-l);border-radius:18px;padding:14px 14px 6px;margin-bottom:8px}
+.imp-miss h2{color:var(--yellow);font-size:16px}
+.imp-miss .row .inp{flex:1}
+.imp-foot{position:sticky;bottom:calc(-1*(var(--safe-b) + 20px));background:var(--panel);padding:12px 0 calc(var(--safe-b) + 8px);margin-top:10px}
+input[type=date].inp{min-width:0;-webkit-appearance:none;appearance:none}
+#gal,#pv{position:fixed;inset:0;display:none;background:var(--bg)}
+#gal{z-index:50;flex-direction:column}
+#gal.open{display:flex}
+.gal-head{padding:calc(var(--safe-t) + 12px) calc(var(--safe-r) + var(--gutter)) 10px calc(var(--safe-l) + var(--gutter));width:100%;max-width:var(--main);margin:0 auto}
+.gal-head h1{font-size:26px;margin:0 0 0 4px;font-weight:700;letter-spacing:-.8px}
+.nut-tabs.gal-tabs{grid-template-columns:1fr 1fr;margin-top:12px}
+.gal-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;position:relative}
+.gal-in{max-width:var(--main);margin:0 auto;padding-bottom:calc(var(--safe-b) + 24px)}
+.gal-day{font-size:17px;margin:0;padding:16px var(--gutter) 9px;height:50px;white-space:nowrap}
+.gal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;align-content:start}
+.gal-grid.two{grid-template-columns:1fr 1fr}
+.ph-tile{aspect-ratio:1;overflow:hidden;background:var(--surface);min-width:0}
+.gal-none{padding-top:18vh}
+#pv{z-index:55;background:#000;overflow:hidden;user-select:none;-webkit-user-select:none}
+#pv.open{display:block}
+.pv-stage,.pv-track,.pv-slide{position:absolute;inset:0}
+.pv-stage{touch-action:none;overflow:hidden}
+.pv-slide{width:100%;right:auto;overflow:hidden}
+.pv-slide img{width:100%;height:100%;object-fit:contain;display:block;-webkit-user-drag:none;-webkit-touch-callout:none}
+.pv-top,.pv-bot{position:absolute;left:0;right:0;padding:0 calc(var(--safe-r) + 14px) 0 calc(var(--safe-l) + 14px);transition:opacity .2s}
+.pv-top{top:0;display:flex;align-items:center;gap:10px;padding-top:calc(var(--safe-t) + 10px);padding-bottom:26px;background:linear-gradient(#000c,transparent)}
+.pv-bot{bottom:0;padding-bottom:calc(var(--safe-b) + 14px);padding-top:30px;background:linear-gradient(transparent,#000c)}
+.pv-date{flex:1;text-align:center;min-width:0;line-height:1.25}
+.pv-date b{display:block;font-size:15px;font-weight:620}
+.pv-date span{font-size:13px;color:#d0d0d6}
+.pv-cap{margin:0 0 12px;font-size:15px;text-align:center;overflow-wrap:anywhere}
+.pv-cap:empty{display:none}
+#pv .tool{background:#2a2a2dcc;pointer-events:auto}
+.pv-top,.pv-bot{pointer-events:none}
+#pv.bare .pv-top,#pv.bare .pv-bot{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion: no-preference){ #gal.open,#pv.open{animation:fade .18s ease-out} }
 @media(max-width:365px){
   :root{--gutter:12px}
   .daycell{width:38px}
@@ -432,9 +488,13 @@ button:active:not(:disabled){filter:brightness(.8)}
 <main id="view"></main>
 <nav id="tabs"></nav>
 <div id="rec" role="status" aria-live="off"></div>
+<div id="gal"></div>
+<div id="pv"></div>
 <div id="sheet"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<input type="file" id="fileIn" accept=".json,application/json" class="hidden">
+<input type="file" id="fileIn" accept=".json,.zip,application/json,application/zip" multiple class="hidden">
+<input type="file" id="phCamIn" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="phPickIn" accept="image/*" multiple class="hidden">
 
 <!-- =====================================================================
      KERN-LOGIK: reine Funktionen ohne Oberfläche (werden in tools/test.html getestet)
@@ -979,7 +1039,7 @@ const DayCore = (() => {
      ===================================================================== -->
 <script>
 'use strict';
-const APP_VERSION = '2.6.3'; // muss mit VERSION in sw.js übereinstimmen
+const APP_VERSION = '2.7.0'; // muss mit VERSION in sw.js übereinstimmen
 const APP_NAME = 'Atatürk';
 const C = Core;
 const $ = (s, r = document) => r.querySelector(s);
@@ -1064,6 +1124,17 @@ const DB = {
       } catch (e) { console.warn('LS', e); }
     }
   },
+  // Backup laden: alles in einem Schritt. Geht etwas schief, bleibt der alte Stand vollständig erhalten.
+  async replaceAll(data) {
+    await this.flush(); const t = Date.now(), mem = {}; for (const k in data) mem[k] = { t, v: data[k] };
+    if (this.idb) await new Promise((res, rej) => {
+      const tx = this.idb.transaction('kv', 'readwrite'), st = tx.objectStore('kv'); tx.oncomplete = res; tx.onerror = tx.onabort = () => rej(tx.error || new Error('Abgebrochen'));
+      try { st.clear(); for (const k in mem) st.put(mem[k], k); } catch (e) { try { tx.abort(); } catch (x) {} rej(e); }
+    });
+    else { await this.clearAll(); for (const k in data) this.set(k, data[k]); await this.flush(); return; }
+    this.mem = mem; this.dirty.clear(); clearTimeout(this.timer);
+    try { Object.keys(localStorage).filter(k => k.startsWith(this.LS)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  },
   async clearAll() {
     this.mem = {}; this.dirty.clear(); clearTimeout(this.timer);
     if (this.idb) {
@@ -1085,7 +1156,8 @@ function dayMut(iso) {
 }
 function saveDay(iso) {
   const d = S.days[iso]; if (!d) return;
-  if (C.isStoredEmpty(d)) { delete S.days[iso]; if (DB.get('d:' + iso) !== undefined) DB.del('d:' + iso); }
+  if (C.isStoredEmpty(d) && !phCount(iso)) { delete S.days[iso]; // ein Tag mit Fotos gilt nie als leer
+    if (DB.get('d:' + iso) !== undefined) DB.del('d:' + iso); }
   else DB.set('d:' + iso, d);
 }
 function saveSettings() { DB.set('settings', S.settings); }
@@ -1108,7 +1180,7 @@ function loadState() {
   const tn = DB.get('tdnew'); if (tn) { S.tdNew = tn; DB.del('tdnew'); }
   if (typeof loadFoodState === 'function') loadFoodState();
 }
-function entryDays() { return Object.keys(S.days).filter(k => C.dayHasEntry(S.days[k])); }
+function entryDays() { return [...new Set([...Object.keys(S.days).filter(k => C.dayHasEntry(S.days[k])), ...Ph.days.keys()])]; }
 
 /* ---------------- Icons ---------------- */
 const I = {
@@ -1144,7 +1216,7 @@ function toast(msg, undo) {
 function openSheet(fn) { $('#toast').classList.remove('show'); S.sheet = fn; drawSheet(true); }
 function drawSheet(first) {
   const el = $('#sheet');
-  if (!S.sheet) { el.classList.remove('open'); el.innerHTML = ''; document.documentElement.style.overflow = ''; return; }
+  if (!S.sheet) { el.classList.remove('open'); el.innerHTML = ''; document.documentElement.style.overflow = S.gal || PV.on ? 'hidden' : ''; return; }
   const p = $('.panel', el); const top = p && !first ? p.scrollTop : 0;
   const keepOpen = el.classList.contains('open') && !first;
   el.innerHTML = `<div class="ov" data-act="closeSheet"></div><div class="panel" role="dialog" aria-modal="true"><div class="grab"></div>${S.sheet()}</div>`;
@@ -1152,6 +1224,7 @@ function drawSheet(first) {
   document.documentElement.style.overflow = 'hidden';
   $('.panel', el).scrollTop = top;
   $$('textarea.auto', el).forEach(autosize);
+  phScan(el);
 }
 function closeSheet() { S.sheet = null; drawSheet(); }
 function sheetHead(title, closeLabel = 'Fertig') {
@@ -1192,8 +1265,8 @@ function renderHead() {
       <button class="tool" aria-label="Tagesziele und Anzeige" data-act="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button>
     </div>
     <div class="week" aria-label="Wochentage">${Array.from({ length: 7 }, (_, j) => {
-      const dt = C.addDays(start, j), active = dt === d, logged = (getDay(dt).food || []).length > 0;
-      return `<button data-act="openDayFood" data-d="${dt}" aria-label="${C.fmtLong(dt)}${logged ? ', Essen eingetragen' : ''}" aria-pressed="${active}" ${dt > now ? 'disabled' : ''}><span class="daycell${logged ? ' logged' : ''}"><span>${C.WDS[C.weekday(dt)]}</span><b>${+dt.slice(-2)}</b></span></button>`;
+      const dt = C.addDays(start, j), active = dt === d, food = (getDay(dt).food || []).length > 0, pics = phCount(dt) > 0, logged = food || pics;
+      return `<button data-act="openDayFood" data-d="${dt}" aria-label="${C.fmtLong(dt)}${food ? ', Essen eingetragen' : ''}${pics ? ', Fotos' : ''}" aria-pressed="${active}" ${dt > now ? 'disabled' : ''}><span class="daycell${logged ? ' logged' : ''}"><span>${C.WDS[C.weekday(dt)]}</span><b>${+dt.slice(-2)}</b></span></button>`;
     }).join('')}</div>
   </div>`;
 }
@@ -1212,6 +1285,7 @@ function render() {
   else if (S.tab === 'weight') v.innerHTML = renderWeight();
   else v.innerHTML = S.page ? renderPage() : renderMore();
   $$('textarea.auto', v).forEach(autosize);
+  phScan(v);
 }
 function setDate(iso) {
   if (iso > today()) iso = today();
@@ -1278,9 +1352,9 @@ function calHtml() {
   for (let i = 0; i < wd; i++) cells += '<div></div>';
   for (let d = 1; d <= dim; d++) {
     const iso = C.iso(c.y, c.m, d), day = S.days[iso];
-    const has = !!day && C.dayHasEntry(Object.assign({}, day, { supps: (day.supps || []).filter(e => !e.auto) })); // nur Automatisches = kein Punkt
+    const pics = phCount(iso) > 0, has = pics || (c.mode !== 'photo' && !!day && C.dayHasEntry(Object.assign({}, day, { supps: (day.supps || []).filter(e => !e.auto) }))); // nur Automatisches = kein Punkt
     const cls = [has ? 'has' : '', iso === t ? 'today' : '', iso === c.sel ? 'sel' : ''].join(' ');
-    cells += `<button class="${cls}" data-act="calPick" data-d="${iso}" ${iso > t ? 'disabled' : ''}>${d}</button>`;
+    cells += `<button class="${cls}" data-act="calPick" data-d="${iso}" ${iso > t || (c.mode === 'photo' && !pics) ? 'disabled' : ''}>${d}</button>`;
   }
   return `<div class="cal"><div class="calhead"><button class="navbtn" data-act="calMove" data-n="-1" aria-label="Voriger Monat">${I.left}</button>
     <b>${h(C.monthName(c.m))} ${c.y}</b><button class="navbtn" data-act="calMove" data-n="1" aria-label="Nächster Monat" ${nextFirst > t ? 'disabled' : ''}>${I.right}</button></div>
@@ -1298,11 +1372,11 @@ function backupStatusText() {
 function backupDue() {
   const ref = S.settings.lastBackup || S.settings.created || Date.now();
   if (S.settings.backupSnooze && Date.now() < S.settings.backupSnooze) return false;
-  return Date.now() - ref >= 7 * C.DAY && entryDays().length > 0;
+  return Date.now() - ref >= 7 * C.DAY && Object.keys(S.days).some(k => C.dayHasEntry(S.days[k]));
 }
 function backupBanner() {
-  if (!backupDue()) return '';
-  return `<div class="banner"><span class="grow">${S.settings.lastBackup ? h(backupStatusText()) + '. Kurz sichern?' : 'Du hast noch kein Backup gemacht. Kurz sichern?'}</span>
+  const due = backupDue(); if (!due && !phDue()) return '';
+  return `<div class="banner"><span class="grow">${!due ? `${pl(phUnsafe().length, 'Foto ist', 'Fotos sind')} noch in keinem Backup.` : S.settings.lastBackup ? h(backupStatusText()) + '. Kurz sichern?' : 'Du hast noch kein Backup gemacht. Kurz sichern?'}</span>
     <button class="btn sm" data-act="page" data-p="backup">Backup</button><button class="btn ghost sm" data-act="snooze">Später</button></div>`;
 }
 // Im Backup steht weiter „logbuch“ als Kennung, damit alte und neue Backups zusammenpassen
@@ -1349,8 +1423,8 @@ PAGES.backup = () => {
   const b = collectBackup(); const sum = C.summarize(b.data);
   const kb = Math.round(JSON.stringify(b).length / 1024);
   return `${pageHead('Backup')}
-  <div class="card"><h2>Backup speichern</h2>
-    <p class="small muted" style="margin-top:0">Deine Daten liegen nur auf diesem iPhone. Sichere sie regelmäßig als Datei, am besten in iCloud Drive.</p>
+  <div class="card"><h2>Einträge sichern</h2>
+    <p class="small muted" style="margin-top:0">Alles außer den Fotos. Deine Daten liegen nur auf diesem iPhone. Sichere sie regelmäßig als Datei, am besten in iCloud Drive.</p>
     ${Speech.ios && !Speech.home ? '<p class="small"><b class="warn">Du benutzt Safari:</b> Öffnest du die App länger als eine Woche nicht oder löschst du Verlauf und Websitedaten, kann Safari alle Einträge löschen. Sichere jede Woche.</p>' : ''}
     <div class="kv"><span>Letztes Backup</span><span>${S.settings.lastBackup ? h(C.fmtShort(C.localISO(new Date(S.settings.lastBackup)))) : 'noch nie'}</span></div>
     <div class="kv"><span>Inhalt</span><span>${pl(sum.days, 'Tag', 'Tage')} · ${pl(sum.food, 'Essens-Eintrag', 'Essens-Einträge')}</span></div>
@@ -1359,26 +1433,29 @@ PAGES.backup = () => {
     <button class="btn full" style="margin-top:12px;min-height:54px" data-act="backupShare">${I.save.replace('<svg', '<svg width="22" height="22"')} Backup speichern</button>
     <p class="tiny muted">Am iPhone öffnet sich das Teilen-Menü: wähle <b>„In Dateien sichern“</b> → iCloud Drive.</p>
     <button class="btn ghost full" data-act="backupDl">Als Datei herunterladen</button></div>
+  ${phBackupCard()}
   <div class="card"><h2>Backup laden</h2>
-    <p class="small muted" style="margin-top:0">Stellt alles aus einer Backup-Datei wieder her (auch ältere Backups vom „Logbuch“). Du siehst vorher, was drin ist.</p>
+    <p class="small muted" style="margin-top:0">Einträge (.json, auch ältere Backups) oder Fotos (.zip, mehrere Teile auf einmal). Du siehst vorher, was drin ist.</p>
     <button class="btn sec full" data-act="restorePick">Backup-Datei auswählen …</button></div>`;
 };
-async function handleRestoreFile(file) {
+async function handleRestoreFile(file, more) {
+  // Foto-Backup (ZIP) kommt nur dazu, die Einträge bleiben unberührt
+  const files = more && more.length ? more : [file], zips = []; for (const f of files) { const b = new Uint8Array(await f.slice(0, 2).arrayBuffer()); if (b[0] === 0x50 && b[1] === 0x4b) zips.push(f); }
+  if (zips.length) { await phRestore(zips); if (zips.length < files.length) toast('Die Fotos zuerst, das andere Backup bitte einzeln laden.'); return; }
   let obj;
   try { obj = JSON.parse(await file.text()); } catch (e) { toast('Die Datei ist kein gültiges Backup.'); return; }
-  if (!obj || obj.app !== 'logbuch' || !obj.data || typeof obj.data !== 'object') { toast('Das ist kein Backup dieser App.'); return; }
+  if (!obj || obj.app !== 'logbuch' || !obj.data || typeof obj.data !== 'object' || Array.isArray(obj.data) || !Object.keys(obj.data).length) { toast('Das ist kein Backup dieser App.'); return; }
   const s = C.summarize(obj.data);
   const dt = obj.exported ? new Date(obj.exported) : null;
   const ok = await confirmBox({ title: 'Backup laden?', ok: 'Ja, wiederherstellen', danger: true,
     text: `<b>${pl(s.days, 'Tag', 'Tage')}, ${pl(s.food, 'Essens-Eintrag', 'Essens-Einträge')}<br>${extraText(s)}</b>${s.first ? `<br>Zeitraum: ${h(C.fmtShort(s.first))} bis ${h(C.fmtShort(s.last))}` : ''}${dt ? `<br>Erstellt: ${h(C.fmtShort(C.localISO(dt)))}, ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}` : ''}
-      <br><br>Achtung: Die aktuellen Daten auf diesem Gerät werden durch das Backup <b>ersetzt</b>.` });
+      <br><br>Achtung: Die aktuellen Einträge auf diesem Gerät werden durch das Backup <b>ersetzt</b>.${Ph.days.size ? ' Deine Fotos bleiben.' : ''}` });
   closeSheet();
   if (!ok) return;
   const keep = DB.get('stt');
-  await DB.clearAll();
-  for (const k in obj.data) if (!LOCAL_ONLY.has(k)) DB.set(k, obj.data[k]);
-  if (keep) DB.set('stt', keep);
-  await DB.flush();
+  const data = {}; for (const k in obj.data) if (!LOCAL_ONLY.has(k)) data[k] = obj.data[k];
+  if (keep) data.stt = keep;
+  try { await DB.replaceAll(data); } catch (e) { toast('Backup nicht geladen. Deine bisherigen Einträge sind unverändert.'); return; }
   loadState(); S.date = today();
   render(); toast('Backup geladen.');
 }
@@ -1387,13 +1464,14 @@ async function handleRestoreFile(file) {
 PAGES.settings = () => `${pageHead('Einstellungen')}
   <div class="card"><h2>Backup</h2><div class="kv"><span>Letztes Backup</span><span>${h(backupStatusText())}</span></div>
     <button class="btn sec full" style="margin-top:10px" data-act="page" data-p="backup">Zum Backup</button></div>
+  ${phSettingsCard()}
   <div class="card"><h2>Speicher</h2><div class="kv"><span>Speicherort</span><span>${DB.idb ? 'IndexedDB (dieses Gerät)' : 'localStorage (Reserve)'}</span></div>
     <div class="kv"><span>Tage mit Einträgen</span><span>${C.fmtNum(entryDays().length)}</span></div>
     <p class="tiny muted">Alle Einträge bleiben auf diesem Gerät. Kein Konto, kein Tracking. Nur wenn du dem Einsprechen zustimmst, geht der Ton der Aufnahme an die Spracherkennung.</p>
-    <button class="btn dangerghost full" style="margin-top:10px" data-act="wipe">Alle Daten löschen …</button></div>`;
+    <button class="btn dangerghost full" style="margin-top:10px" data-act="wipe">Alle Einträge löschen …</button></div>`;
 PAGES.about = () => `${pageHead('Über die App')}
   <div class="card"><h2>${h(APP_NAME)}</h2><div class="kv"><span>Version</span><span>${APP_VERSION}</span></div>
-    <p class="small">Dein Tagebuch für Essen, Schlaf und Supplemente mit To-do-Liste. Alle Einträge bleiben auf deinem Gerät.</p>
+    <p class="small">Dein Tagebuch für Essen, Fotos, Schlaf und Supplemente mit To-do-Liste. Alle Einträge bleiben auf deinem Gerät.</p>
     ${typeof foodAbout === 'function' ? foodAbout() : ''}</div>`;
 
 /* ---------------- Aktionen ---------------- */
@@ -1430,9 +1508,9 @@ const A = {
   backupDl() { doBackup('download'); },
   restorePick() { const f = $('#fileIn'); f.value = ''; f.click(); },
   async wipe() {
-    const ok = await confirmBox({ title: 'Alle Daten löschen?', danger: true, ok: 'Endgültig löschen', text: 'Notizen, Schlaf, Supplemente, Essen, Gewicht, To-dos, Rezepte und Einstellungen werden von diesem Gerät gelöscht. <b>Das lässt sich nicht rückgängig machen.</b> Mach vorher ein Backup!' });
+    const ok = await confirmBox({ title: 'Alle Einträge löschen?', danger: true, ok: 'Endgültig löschen', text: 'Notizen, Schlaf, Supplemente, Essen, Gewicht, To-dos, Rezepte und Einstellungen werden von diesem Gerät gelöscht. Deine Fotos bleiben, die löschst du eigens. <b>Das lässt sich nicht rückgängig machen.</b> Mach vorher ein Backup!' });
     closeSheet(); if (!ok) return;
-    await DB.clearAll(); loadState(); S.date = today(); S.tab = 'food'; S.tabWas = 'food'; S.page = null; render(); toast('Alle Daten gelöscht.');
+    await DB.clearAll(); loadState(); S.date = today(); S.tab = 'food'; S.tabWas = 'food'; S.page = null; render(); toast('Alle Einträge gelöscht.');
   }
 };
 
@@ -1560,7 +1638,7 @@ document.addEventListener('keydown', e => {
   else if (t.id === 'tdEditIn') { e.preventDefault(); A.tdSave(); }
   else if (window.FKEY && FKEY[t.id]) { e.preventDefault(); FKEY[t.id](t, e); }
 });
-$('#fileIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) handleRestoreFile(f); });
+$('#fileIn').addEventListener('change', e => { const l = Array.from(e.target.files || []); if (l.length) handleRestoreFile(l[0], l); });
 // Tastatur offen → Leiste unten ausblenden
 document.addEventListener('focusin', e => { if (e.target.matches('input:not([type=file]),textarea')) document.body.classList.add('kb'); });
 document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !a.matches('input,textarea')) document.body.classList.remove('kb'); }, 50));
@@ -1598,10 +1676,12 @@ window.addEventListener('pagehide', () => DB.flush());
 
 /* ---------------- Start ---------------- */
 async function boot() {
+  const pics = Ph.init();
   await DB.init();
   loadState();
   S.date = today(); S.lastToday = today(); S.tab = 'food'; S.tabWas = 'food';
-  render();
+  await Promise.race([pics, new Promise(r => setTimeout(r, 700))]);
+  render(); pics.then(() => phRefresh());
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     try {
       const had = !!navigator.serviceWorker.controller;
@@ -1901,7 +1981,7 @@ function recents(max = 15) {
 
 /* ---------- Tab „Essen“ ---------- */
 function renderFood() {
-  const own = getDay(S.date), extras = noteCard(S.date, own) + sleepCard(S.date, own) + suppCard(S.date, own);
+  const own = getDay(S.date), extras = noteCard(S.date, own) + sleepCard(S.date, own) + suppCard(S.date, own) + photoCard(S.date);
   if (!F.db) {
     // Nach einem Fehler NICHT automatisch neu laden (sonst zeichnet sich der Tab endlos neu) – nur über „Nochmal versuchen“
     if (!F.err) loadFoods();
@@ -3070,6 +3150,637 @@ const Upd = {
 Object.assign(A, { updGo() { Upd.apply(); }, updLater() { $('#upd').innerHTML = ''; } });
 </script>
 <!-- Kopie für den lokalen Start per Doppelklick. Auf dem Server gilt foods.json. -->
+<!-- =====================================================================
+     FOTOS – Aufnahmezeit, Speicher, Import, Galerie, Vollbild, Foto-Backup
+     ===================================================================== -->
+<script id="core-photo">
+/* FOTOS – reine Funktionen: Aufnahmezeit lesen (JPEG, HEIC/HEIF, PNG, WebP), Prüfsummen, ZIP.
+   Die Aufnahmezeit steht im Foto als Ortszeit („2026:07:28 13:42:05“). Sie wird genau so übernommen, nie über UTC umgerechnet.
+   Änderungsdatum (Tag 0x0132, Dateidatum) zählt NICHT als Aufnahmezeit. */
+const PhotoCore = (() => {
+  const str = (b, o, n) => { let s = ''; for (let i = 0; i < n && o + i < b.length; i++) s += String.fromCharCode(b[o + i]); return s; };
+  const dv = b => new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const p2 = n => String(n).padStart(2, '0');
+
+  // „2026:07:28 13:42:05“ oder „2026-07-28T13:42:05.12+02:00“ → { d, t, s, z } oder null. Nichts wird ergänzt oder geraten.
+  function stamp(raw, sub, off) {
+    const m = String(raw || '').replace(/\0+$/, '').trim().match(/^(\d{4})[:\-\/.](\d{1,2})[:\-\/.](\d{1,2})(?:[ T]+(\d{1,2}):(\d{2})(?::(\d{2})(?:[.,](\d+))?)?\s*(Z|[+\-]\d{2}:?\d{2})?)?$/);
+    if (!m) return null;
+    const y = +m[1], mo = +m[2], da = +m[3], dt = new Date(Date.UTC(y, mo - 1, da));
+    if (y < 1990 || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== da) return null;
+    if (m[8] === 'Z') return null; // Weltzeit ohne Ort: der Kalendertag vor Ort wäre geraten
+    const out = { d: `${m[1]}-${p2(mo)}-${p2(da)}`, t: null, s: null, z: null };
+    if (m[4] != null) {
+      if (+m[4] > 23 || +m[5] > 59 || +(m[6] || 0) > 60) return null;
+      out.t = `${p2(+m[4])}:${m[5]}`;
+      const frac = String(sub || m[7] || '').replace(/\D/g, '');
+      if (m[6] != null) out.s = m[6] + (frac ? '.' + frac : '');
+      const z = String(off || m[8] || '').replace(/\0/g, '').trim().match(/^([+\-]\d{2}):?(\d{2})$/); if (z) out.z = `${z[1]}:${z[2]}`;
+    }
+    return out;
+  }
+
+  // EXIF-Block (TIFF) → Aufnahmezeit. Zuerst DateTimeOriginal, dann DateTimeDigitized.
+  function tiff(b) {
+    if (b.length < 14) return null;
+    const v = dv(b), le = b[0] === 0x49 && b[1] === 0x49; if (!le && !(b[0] === 0x4d && b[1] === 0x4d)) return null;
+    if (v.getUint16(2, le) !== 42) return null;
+    const ifd = o => {
+      const r = {}; if (o < 8 || o + 2 > b.length) return r; const n = v.getUint16(o, le);
+      for (let i = 0; i < n && o + 14 + i * 12 <= b.length; i++) {
+        const e = o + 2 + i * 12, tag = v.getUint16(e, le), typ = v.getUint16(e + 2, le), cnt = v.getUint32(e + 4, le);
+        if (typ === 2 && cnt < 200) { const at = cnt <= 4 ? e + 8 : v.getUint32(e + 8, le); r[tag] = at + cnt <= b.length ? str(b, at, cnt).replace(/\0[\s\S]*$/, '') : ''; }
+        else if (typ === 4 || typ === 13) r[tag] = v.getUint32(e + 8, le);
+      }
+      return r;
+    };
+    const i0 = ifd(v.getUint32(4, le)), x = typeof i0[0x8769] === 'number' ? ifd(i0[0x8769]) : {};
+    return stamp(x[0x9003], x[0x9291], x[0x9011]) || stamp(x[0x9004], x[0x9292], x[0x9012]);
+  }
+  const exifBlock = b => tiff(str(b, 0, 4) === 'Exif' ? b.subarray(6) : b);
+  function xmp(text) {
+    for (const k of ['exif:DateTimeOriginal', 'photoshop:DateCreated', 'exif:DateTimeDigitized']) {
+      const m = text.match(new RegExp(k + '(?:\\s*=\\s*["\']([^"\']+)["\']|[^>]*>([^<]+)<)')); const r = m && stamp(m[1] || m[2]); if (r) return r;
+    }
+    return null;
+  }
+  const utf = b => { try { return new TextDecoder().decode(b); } catch (e) { return ''; } };
+
+  function kind(b) {
+    if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpeg';
+    if (b[0] === 0x89 && str(b, 1, 3) === 'PNG') return 'png';
+    if (str(b, 0, 4) === 'RIFF' && str(b, 8, 4) === 'WEBP') return 'webp';
+    if (str(b, 4, 4) === 'ftyp') { const br = str(b, 8, Math.min(56, dv(b).getUint32(0) - 8)); return /avi[fs]/.test(br) ? 'avif' : /hei[cxms]|hev[cxms]|mif1|msf1/.test(br) ? 'heic' : ''; }
+    if (str(b, 0, 3) === 'GIF') return 'gif';
+    return '';
+  }
+  function jpeg(b) {
+    const v = dv(b); let o = 2, late = null;
+    while (o + 4 <= b.length) {
+      if (b[o] !== 0xff) break; const m = b[o + 1]; if (m === 0xff) { o++; continue; }
+      if (m === 0xda || m === 0xd9) break; if (m === 1 || (m >= 0xd0 && m <= 0xd7)) { o += 2; continue; }
+      const n = v.getUint16(o + 2), s = o + 4, e = o + 2 + n; if (n < 2 || e > b.length) break;
+      if (m === 0xe1) {
+        if (str(b, s, 6) === 'Exif\0\0') { const r = tiff(b.subarray(s + 6, e)); if (r) return r; }
+        else if (str(b, s, 28) === 'http://ns.adobe.com/xap/1.0/') late = late || xmp(utf(b.subarray(s + 29, e)));
+      }
+      o = e;
+    }
+    return late;
+  }
+  function png(b) {
+    const v = dv(b); let o = 8, late = null;
+    while (o + 12 <= b.length) {
+      const n = v.getUint32(o), t = str(b, o + 4, 4), s = o + 8, e = s + n; if (e + 4 > b.length) break;
+      if (t === 'eXIf') { const r = exifBlock(b.subarray(s, e)); if (r) return r; }
+      if (t === 'iTXt' && str(b, s, 17) === 'XML:com.adobe.xmp' && b[s + 18] === 0) late = late || xmp(utf(b.subarray(s + 20, e)));
+      if (t === 'IEND') break; o = e + 4;
+    }
+    return late;
+  }
+  function webp(b) {
+    const v = dv(b); let o = 12, late = null;
+    while (o + 8 <= b.length) {
+      const t = str(b, o, 4), n = v.getUint32(o + 4, true), s = o + 8, e = Math.min(b.length, s + n);
+      if (t === 'EXIF') { const r = exifBlock(b.subarray(s, e)); if (r) return r; }
+      if (t === 'XMP ') late = late || xmp(utf(b.subarray(s, e)));
+      o = s + n + (n & 1);
+    }
+    return late;
+  }
+  // HEIC/HEIF/AVIF: Die Metadaten liegen als eigenes „Exif“-Element im Behälter (iinf = Verzeichnis, iloc = Fundstellen)
+  function heif(b) {
+    const v = dv(b), boxes = (o, end) => {
+      const r = []; while (o + 8 <= end) { let n = v.getUint32(o), hd = 8; if (n === 1) { n = Number(v.getBigUint64(o + 8)); hd = 16; } else if (n === 0) n = end - o; if (n < hd || o + n > end) break; r.push({ t: str(b, o + 4, 4), s: o + hd, e: o + n }); o += n; } return r;
+    };
+    const meta = boxes(0, b.length).find(x => x.t === 'meta'); if (!meta) return null;
+    const ch = boxes(meta.s + 4, meta.e), iinf = ch.find(x => x.t === 'iinf'), iloc = ch.find(x => x.t === 'iloc'), idat = ch.find(x => x.t === 'idat'); if (!iinf || !iloc) return null;
+    const want = {};
+    for (const x of boxes(iinf.s + (b[iinf.s] ? 8 : 6), iinf.e)) if (x.t === 'infe' && b[x.s] >= 2) { const big = b[x.s] >= 3, id = big ? v.getUint32(x.s + 4) : v.getUint16(x.s + 4), t = str(b, x.s + (big ? 10 : 8), 4); if (t === 'Exif' || t === 'mime') want[id] = t; }
+    let o = iloc.s; const ver = b[o]; o += 4; const os = b[o] >> 4, ls = b[o] & 15, bs = b[o + 1] >> 4, is = ver ? b[o + 1] & 15 : 0; o += 2;
+    const rd = n => { let r = 0; for (let i = 0; i < n; i++) r = r * 256 + b[o++]; return r; };
+    const cnt = rd(ver < 2 ? 2 : 4), hit = [];
+    for (let i = 0; i < cnt && o < iloc.e; i++) {
+      const id = rd(ver < 2 ? 2 : 4), con = ver ? rd(2) & 15 : 0; rd(2); const base = rd(bs), ne = rd(2), ex = [];
+      for (let k = 0; k < ne; k++) { if (is) rd(is); const a = rd(os), l = rd(ls); ex.push([a, l]); }
+      if (want[id] && con < 2) { const st = base + (con ? (idat ? idat.s : 0) : 0), n = ex.reduce((q, x) => q + x[1], 0); if (!n || n > 4e6) continue; const d = new Uint8Array(n); let p = 0; for (const [a, l] of ex) { d.set(b.subarray(st + a, st + a + l), p); p += l; } hit.push([want[id], d]); }
+    }
+    for (const [t, d] of hit) if (t === 'Exif' && d.length > 8) { const r = exifBlock(d.subarray(4 + dv(d).getUint32(0))) || exifBlock(d.subarray(4)); if (r) return r; }
+    for (const [t, d] of hit) if (t === 'mime') { const r = xmp(utf(d)); if (r) return r; }
+    return null;
+  }
+  // → { kind, when: { d, t, s, z } | null }
+  function read(b) {
+    const k = kind(b); let when = null;
+    try { when = k === 'jpeg' ? jpeg(b) : k === 'png' ? png(b) : k === 'webp' ? webp(b) : k === 'heic' || k === 'avif' ? heif(b) : null; } catch (e) { when = null; }
+    return { kind: k, when };
+  }
+
+  // Beim Sichern/Herunterladen kommt die Aufnahmezeit wieder ins Bild, damit das Foto für sich allein datiert bleibt. Ohne Uhrzeit wird nichts hineingeschrieben.
+  function exifSeg(m) {
+    if (!m.t) return null;
+    const sec = String(m.s || '00').split('.'), dt = `${m.d.replace(/-/g, ':')} ${m.t}:${p2(+sec[0] || 0)}\0`, ent = [[0x9003, dt], [0x9004, dt]];
+    if (m.z) ent.push([0x9011, m.z + '\0'], [0x9012, m.z + '\0']); if (sec[1]) ent.push([0x9291, sec[1] + '\0']);
+    const ifd1 = 8 + 2 + 2 * 12 + 4; let data = ifd1 + 2 + ent.length * 12 + 4; const size = data + ent.reduce((n, e) => n + (e[1].length > 4 ? e[1].length + (e[1].length & 1) : 0), 0);
+    const b = new Uint8Array(10 + size), v = dv(b), T = 10, wr = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
+    v.setUint16(0, 0xffe1); v.setUint16(2, 8 + size); wr(4, 'Exif\0\0'); wr(T, 'MM'); v.setUint16(T + 2, 42); v.setUint32(T + 4, 8);
+    v.setUint16(T + 8, 2); v.setUint16(T + 10, 0x0112); v.setUint16(T + 12, 3); v.setUint32(T + 14, 1); v.setUint16(T + 18, 1);
+    v.setUint16(T + 22, 0x8769); v.setUint16(T + 24, 4); v.setUint32(T + 26, 1); v.setUint32(T + 30, ifd1);
+    let o = T + ifd1; v.setUint16(o, ent.length); o += 2;
+    for (const [tag, s] of ent) { v.setUint16(o, tag); v.setUint16(o + 2, 2); v.setUint32(o + 4, s.length); if (s.length > 4) { v.setUint32(o + 8, data); wr(T + data, s); data += s.length + (s.length & 1); } else wr(o + 8, s); o += 12; }
+    return b;
+  }
+  async function withExif(blob, m) { // entfernt einen vorhandenen EXIF-Block am Anfang und setzt den passenden ein
+    const hd = new Uint8Array(await blob.slice(0, 12).arrayBuffer()); if (!(hd[0] === 0xff && hd[1] === 0xd8)) return blob;
+    const skip = hd[2] === 0xff && hd[3] === 0xe1 && str(hd, 6, 4) === 'Exif' ? 2 + 2 + ((hd[4] << 8) | hd[5]) : 2, seg = exifSeg(m);
+    return new Blob([hd.slice(0, 2), ...(seg ? [seg] : []), blob.slice(skip)], { type: 'image/jpeg' });
+  }
+
+  const CRC = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+
+  // ZIP ohne Kompression (JPEGs sind schon komprimiert). Es wird immer nur eine Datei auf einmal in den Arbeitsspeicher geholt.
+  function zipWriter() {
+    const parts = [], dir = []; let off = 0; const enc = new TextEncoder();
+    const rec = (sig, n, name, crc, size, d) => { const b = new Uint8Array(n + name.length), v = dv(b); let o = 0; v.setUint32(0, sig, true); o = 4; if (n === 46) { v.setUint16(4, 20, true); o = 6; }
+      v.setUint16(o, 20, true); v.setUint16(o + 2, 0x0800, true); v.setUint16(o + 4, 0, true); v.setUint16(o + 6, d[1], true); v.setUint16(o + 8, d[0], true); v.setUint32(o + 10, crc, true); v.setUint32(o + 14, size, true); v.setUint32(o + 18, size, true); v.setUint16(o + 22, name.length, true); b.set(name, n); return b; };
+    return {
+      get size() { return off; },
+      async add(name, blob, when) {
+        const nm = enc.encode(name), crc = crc32(new Uint8Array(await blob.arrayBuffer())), [y, mo, da] = (when && when.d || '2026-01-01').split('-').map(Number), [hh, mi] = (when && when.t || '00:00').split(':').map(Number);
+        const d = [((Math.max(1980, y) - 1980) << 9) | (mo << 5) | da, (hh << 11) | (mi << 5)], l = rec(0x04034b50, 30, nm, crc, blob.size, d), c = rec(0x02014b50, 46, nm, crc, blob.size, d);
+        dv(c).setUint32(42, off, true); dir.push(c); parts.push(l, blob); off += l.length + blob.size;
+      },
+      finish() { const n = dir.reduce((a, x) => a + x.length, 0), e = new Uint8Array(22), v = dv(e); v.setUint32(0, 0x06054b50, true); v.setUint16(8, dir.length, true); v.setUint16(10, dir.length, true); v.setUint32(12, n, true); v.setUint32(16, off, true); return new Blob([...parts, ...dir, e], { type: 'application/zip' }); }
+    };
+  }
+  async function zipDir(file) { // Inhaltsverzeichnis lesen, ohne die ganze Datei zu laden
+    const tail = new Uint8Array(await file.slice(Math.max(0, file.size - 65557)).arrayBuffer()), tv = dv(tail); let e = -1;
+    for (let i = tail.length - 22; i >= 0; i--) if (tv.getUint32(i, true) === 0x06054b50) { e = i; break; } if (e < 0) throw new Error('kein vollständiges ZIP');
+    const n = tv.getUint16(e + 10, true), len = tv.getUint32(e + 12, true), at = tv.getUint32(e + 16, true); if (at + len > file.size) throw new Error('ZIP ist unvollständig');
+    const b = new Uint8Array(await file.slice(at, at + len).arrayBuffer()), v = dv(b), out = new Map(); let o = 0;
+    for (let i = 0; i < n; i++) {
+      if (o + 46 > b.length || v.getUint32(o, true) !== 0x02014b50) throw new Error('ZIP ist beschädigt');
+      const nl = v.getUint16(o + 28, true); out.set(utf(b.subarray(o + 46, o + 46 + nl)), { m: v.getUint16(o + 10, true), crc: v.getUint32(o + 16, true), cs: v.getUint32(o + 20, true), us: v.getUint32(o + 24, true), at: v.getUint32(o + 42, true) });
+      o += 46 + nl + v.getUint16(o + 30, true) + v.getUint16(o + 32, true);
+    }
+    return out;
+  }
+  async function zipGet(file, x) {
+    const h = dv(new Uint8Array(await file.slice(x.at, x.at + 30).arrayBuffer())); if (h.byteLength < 30 || h.getUint32(0, true) !== 0x04034b50) throw new Error('ZIP ist beschädigt');
+    const s = x.at + 30 + h.getUint16(26, true) + h.getUint16(28, true); let blob = file.slice(s, s + x.cs);
+    if (x.m === 8) blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob(); else if (x.m) throw new Error('unbekannte Kompression');
+    const b = new Uint8Array(await blob.arrayBuffer()); if (b.length !== x.us || crc32(b) !== x.crc) throw new Error('Prüfsumme stimmt nicht');
+    return b;
+  }
+  const bits = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) { let x = parseInt(a[i], 16) ^ parseInt(b[i], 16); while (x) { n += x & 1; x >>= 1; } } return n; };
+  return { stamp, read, kind, exifSeg, withExif, crc32, zipWriter, zipDir, zipGet, bits };
+})();
+</script>
+<script>
+'use strict';
+const PC = PhotoCore;
+I.edit = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.6z"/></svg>';
+I.trash = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10.2 11v5M13.8 11v5"/></svg>';
+
+/* ---------- Fotospeicher ----------
+   Eigene Datenbank „logbuch-fotos“, damit „logbuch“ unverändert bleibt. Drei Ablagen:
+   meta = Datum, Uhrzeit, Beschreibung … (beim Start geladen) · thumb = Vorschaubild · img = großes Bild (beide nur bei Bedarf)
+   meta: { id, d, t, s, z, src:'exif'|'cam'|'man', x, h, ph, w, hg, sz, cap, meal, add, mod, bk, st }
+     d/t = Aufnahmetag und Ortszeit · s = Sekunden · z = Zeitzone laut Foto · h/ph = Erkennung von Doppelten
+     bk = zuletzt gesichert · st = 1: noch in der Importvorschau, 2: dort als vermutlich doppelt markiert */
+const Ph = {
+  db: null, all: new Map(), days: new Map(), hash: new Map(), ready: false, err: false,
+  open() {
+    return new Promise(res => {
+      try {
+        const rq = indexedDB.open('logbuch-fotos', 1); let late = false;
+        rq.onupgradeneeded = () => { const d = rq.result; d.createObjectStore('meta', { keyPath: 'id' }); d.createObjectStore('thumb'); d.createObjectStore('img'); };
+        rq.onsuccess = () => { const d = rq.result; if (late) { d.close(); return; } d.onversionchange = d.onclose = () => { try { d.close(); } catch (e) {} if (this.db === d) this.db = null; }; res(d); };
+        rq.onerror = rq.onblocked = () => res(null); setTimeout(() => { late = !rq.result; res(null); }, 6000);
+      } catch (e) { res(null); }
+    });
+  },
+  // iPhones trennen die Verbindung manchmal, wenn die App im Hintergrund war: dann einmal neu öffnen
+  async tx(mode, stores, fn) {
+    for (let again = 0; ; again++) {
+      if (!this.db) this.db = await this.open(); if (!this.db) throw new Error('Der Fotospeicher ist nicht verfügbar.');
+      const db = this.db;
+      try {
+        return await new Promise((res, rej) => { const t = db.transaction(stores, mode); let r; t.oncomplete = () => res(r ? r.result : undefined); t.onerror = t.onabort = () => rej(t.error || new Error('Abgebrochen')); try { r = fn(t); } catch (e) { try { t.abort(); } catch (x) {} rej(e); } });
+      } catch (e) {
+        if (again || (e && /Quota|ConstraintError|DataError/.test(e.name))) throw e;
+        try { db.close(); } catch (x) {} if (this.db === db) this.db = null;
+      }
+    }
+  },
+  async init() {
+    try { const l = await this.tx('readonly', ['meta'], t => t.objectStore('meta').getAll()); this.all = new Map((l || []).map(m => [m.id, m])); this.ready = true; this.err = false; }
+    catch (e) { console.warn('Fotos', e); this.err = true; }
+    this.index();
+  },
+  index() {
+    this.days = new Map(); this.hash = new Map();
+    for (const m of this.all.values()) { if (m.h) this.hash.set(m.h, m.id); if (m.st) continue; const l = this.days.get(m.d); if (l) l.push(m); else this.days.set(m.d, [m]); }
+    const k = m => m.t ? m.t + ':' + (m.s || '00') : '99'; // ohne Uhrzeit ans Ende des Tages
+    for (const l of this.days.values()) l.sort((a, b) => k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : a.add - b.add);
+  },
+  async add(m, img, thumb) { await this.tx('readwrite', ['meta', 'thumb', 'img'], t => { t.objectStore('img').put(img, m.id); t.objectStore('thumb').put(thumb, m.id); t.objectStore('meta').put(m); }); this.all.set(m.id, m); },
+  async put(list) { const l = list.map(clone); if (!l.length) return; await this.tx('readwrite', ['meta'], t => { const s = t.objectStore('meta'); for (const m of l) s.put(m); }); for (const m of l) this.all.set(m.id, m); this.index(); },
+  async del(ids) { await this.tx('readwrite', ['meta', 'thumb', 'img'], t => { for (const n of ['meta', 'thumb', 'img']) { const s = t.objectStore(n); for (const i of ids) s.delete(i); } }); for (const i of ids) { this.all.delete(i); dropThumb(i); } this.index(); },
+  get(store, id) { return this.tx('readonly', [store], t => t.objectStore(store).get(id)); }
+};
+const phDay = iso => Ph.days.get(iso) || [];
+const phCount = iso => phDay(iso).length;
+const phDaysDesc = () => [...Ph.days.keys()].sort().reverse();
+const phSaved = () => [...Ph.days.values()].flat();
+const phStaged = () => [...Ph.all.values()].filter(m => m.st);
+const phUnsafe = () => phSaved().filter(m => !m.bk || m.bk < m.mod); // noch in keinem Foto-Backup
+const phDue = () => { const now = Date.now(); return !(S.settings.backupSnooze && now < S.settings.backupSnooze) && phUnsafe().some(m => now - m.add >= 7 * C.DAY); };
+const phMB = n => n >= 1e9 ? C.fmtNum(n / 1e9, 1) + ' GB' : C.fmtNum(n / 1e6, n < 1e7 ? 1 : 0) + ' MB';
+const phTime = m => m.t ? m.t + ' Uhr' : 'ohne Uhrzeit';
+const phErrText = e => e && /Quota/.test(e.name + e.message) ? 'Der Speicher ist voll. Es wurde nichts Vorhandenes gelöscht.' : 'Das hat nicht geklappt: ' + ((e && e.message) || e);
+
+/* ---------- Vorschaubilder: erst laden, wenn sie sichtbar werden ---------- */
+const TH = new Map(); // id → Adresse im Arbeitsspeicher, höchstens rund 500
+function dropThumb(id) { const u = TH.get(id); if (u) { URL.revokeObjectURL(u); TH.delete(id); } }
+async function loadThumb(img) {
+  const id = img.dataset.ph; let u = TH.get(id);
+  if (!u) {
+    let b; try { b = await Ph.get('thumb', id); } catch (e) {} if (!b) return;
+    u = TH.get(id); if (!u) { u = URL.createObjectURL(b); TH.set(id, u); }
+    if (TH.size > 500) for (const k of TH.keys()) { if (TH.size <= 400) break; if (k !== id && !$(`img[data-ph="${k}"]`)) dropThumb(k); }
+  }
+  if (img.dataset.ph === id) img.src = u;
+}
+const phIO = window.IntersectionObserver ? new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { phIO.unobserve(e.target); loadThumb(e.target); } }, { rootMargin: '300px' }) : null;
+function phScan(root) { for (const i of $$('img[data-ph]:not([src])', root || document)) { if (TH.has(i.dataset.ph)) i.src = TH.get(i.dataset.ph); else if (phIO) phIO.observe(i); else loadThumb(i); } }
+const phImg = m => `<img data-ph="${h(m.id)}"${TH.has(m.id) ? ` src="${TH.get(m.id)}"` : ''} alt="" draggable="false">`;
+
+/* ---------- Karte auf der Tagesansicht ---------- */
+function photoCard(iso) {
+  const l = phDay(iso), st = phStaged().length, open = !S.settings.phFold;
+  return `<section class="card ph-card" id="phCard"><div class="mealhead">
+    <button class="ph-title" data-act="phGal"><h2>Fotos${l.length ? ` <span class="cnt">${l.length}</span>` : ''}</h2></button>
+    ${l.length ? `<button class="xbtn ph-fold" data-act="phFold" aria-expanded="${open}" aria-label="${open ? 'Fotos zuklappen' : 'Fotos aufklappen'}">${I.right}</button>` : ''}
+    <button class="xbtn plus" data-act="phAdd" aria-label="Foto hinzufügen">${I.plus}</button></div>
+    ${Ph.err ? '<p class="small muted">Der Fotospeicher ist gerade nicht verfügbar. App schließen und neu öffnen.</p>' : ''}
+    ${st && !S.imp ? `<button class="draft" data-act="phReview"><i></i><span class="grow">${pl(st, 'Foto', 'Fotos')} noch nicht gespeichert</span><b>Prüfen</b></button>` : ''}
+    ${l.length && open ? `<div class="ph-strip" data-noswipe>${l.map(m => `<button data-act="phOpen" data-id="${h(m.id)}" aria-label="Foto ${phTime(m)}">${phImg(m)}</button>`).join('')}</div>` : ''}</section>`;
+}
+function phRefresh() {
+  if (S.tab === 'food' && !(document.activeElement && document.activeElement.matches('#view input'))) {
+    const c = $('#phCard'); if (c) { const x = $('.ph-strip', c), left = x ? x.scrollLeft : 0; c.outerHTML = photoCard(S.date); const n = $('#phCard .ph-strip'); if (n) n.scrollLeft = left; } renderHead();
+  } else if (S.tab === 'more') render();
+  if (S.gal) galDraw(); phScan();
+}
+
+/* ---------- Hinzufügen: aufnehmen oder auswählen ---------- */
+function phAddSheet() {
+  return `${sheetHead('Foto hinzufügen', 'Abbrechen')}<div class="menu"><button class="li" data-act="phCam"><span class="ic">${PH_CAM}</span><span class="grow">Aufnehmen</span></button>
+    <button class="li" data-act="phPick"><span class="ic">${PH_PIC}</span><span class="grow">Aus der Galerie<div class="tiny muted" style="font-weight:400">auch mehrere auf einmal</div></span></button></div>`;
+}
+const PH_CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3.5L9 5.5h6L16.5 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4"/></svg>';
+const PH_PIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 3.5 2.5L16 12l4.5 4"/></svg>';
+
+const IMG_MAX = 1920, IMG_Q = .82, TH_EDGE = 320;
+async function phDecode(blob) { // der Browser dreht das Bild dabei selbst richtig herum; HEIC kann das iPhone ab iOS 17
+  const url = URL.createObjectURL(blob), im = new Image(); im.decoding = 'async';
+  try { await new Promise((res, rej) => { im.onload = res; im.onerror = () => rej(new Error('nicht lesbar')); im.src = url; }); if (!im.naturalWidth) throw new Error('nicht lesbar'); return { im, done() { im.onload = im.onerror = null; im.removeAttribute('src'); URL.revokeObjectURL(url); } }; }
+  catch (e) { URL.revokeObjectURL(url); throw e; }
+}
+function phCanvas(src, w, hg) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(hg)); const x = c.getContext('2d', { willReadFrequently: w < 20 }); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); return c; }
+const phJpeg = (c, q) => new Promise((res, rej) => c.toBlob(b => b && b.size > 100 ? res(b) : rej(new Error('nicht umwandelbar')), 'image/jpeg', q));
+async function phShrink(blob) {
+  const { im, done } = await phDecode(blob), all = [];
+  try {
+    const W = im.naturalWidth, H = im.naturalHeight, k = Math.min(1, IMG_MAX / Math.max(W, H)), full = phCanvas(im, W * k, H * k); all.push(full);
+    const k2 = Math.min(1, TH_EDGE / Math.min(full.width, full.height)), th = phCanvas(full, full.width * k2, full.height * k2), tiny = phCanvas(th, 9, 8); all.push(th, tiny);
+    const px = tiny.getContext('2d').getImageData(0, 0, 9, 8).data, g = i => px[i * 4] * 3 + px[i * 4 + 1] * 6 + px[i * 4 + 2]; let ph = '';
+    for (let y = 0; y < 8; y++) for (let q = 0; q < 2; q++) { let n = 0; for (let i = 0; i < 4; i++) { const p = y * 9 + q * 4 + i; n = n * 2 + (g(p) > g(p + 1) ? 1 : 0); } ph += n.toString(16); }
+    return { img: await phJpeg(full, IMG_Q), thumb: await phJpeg(th, .72), w: full.width, hg: full.height, ph };
+  } finally { done(); for (const c of all) c.width = c.height = 0; } // Speicher sofort freigeben, sonst schließt iOS die App bei großen Importen
+}
+async function phHash(buf) {
+  try { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buf)), x => x.toString(16).padStart(2, '0')).join(''); }
+  catch (e) { return 'c' + PC.crc32(new Uint8Array(buf)).toString(16) + '-' + buf.byteLength; }
+}
+async function phFree() { try { const e = await navigator.storage.estimate(); return e && e.quota ? Math.max(0, e.quota - (e.usage || 0)) : null; } catch (e) { return null; } }
+
+async function phImport(files, camSince) {
+  const list = Array.from(files || []); if (!list.length || (S.imp && S.imp.run)) return;
+  const P = S.imp = { run: true, n: list.length, i: 0, dup: 0, bad: [], date: S.date, md: S.date, mt: '' };
+  openSheet(phImpSheet);
+  const free = await phFree(), need = list.length * 6e5;
+  if (free != null && free < need * 1.3) {
+    const ok = await confirmBox({ title: 'Wenig Speicher', ok: 'Trotzdem versuchen', text: `Für ${pl(list.length, 'Foto', 'Fotos')} werden ungefähr ${phMB(need)} gebraucht, frei sind für die App noch ungefähr ${phMB(free)}.` });
+    if (!ok) { S.imp = null; closeSheet(); phRefresh(); return; } openSheet(phImpSheet);
+  }
+  let lock = null; try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  for (const f of list) {
+    if (P.stop) break; let kind = '';
+    try {
+      let buf = await f.arrayBuffer(); const h1 = await phHash(buf); if (Ph.hash.has(h1)) { P.dup++; continue; }
+      const info = PC.read(new Uint8Array(buf)); buf = null; kind = info.kind; // Aufnahmezeit VOR dem Verkleinern lesen
+      let w = info.when; const now = new Date(); if (w && w.d > today()) w = null; // Zukunft: Uhr der Kamera war falsch
+      let src = w ? 'exif' : null;
+      // Safari entfernt das Datum bei direkt aufgenommenen Fotos. Entstanden ist die Datei dann nachweislich gerade eben.
+      if (!w && camSince && f.lastModified >= camSince - 3000 && f.lastModified <= now.getTime() + 3000) { const a = new Date(f.lastModified); w = { d: C.localISO(a), t: D.hmOf(a.getTime()), s: String(a.getSeconds()).padStart(2, '0'), z: null }; src = 'cam'; }
+      const r = await phShrink(f), x = w && src === 'exif' ? `${w.d} ${w.t || ''}:${w.s || ''}` : null;
+      const near = x && w.t && [...Ph.all.values()].some(m => m.x === x && m.ph && PC.bits(m.ph, r.ph) <= 5); // gleiche Sekunde und gleiches Bild, nur anders abgespeichert
+      const m = { id: uid(), d: w ? w.d : null, t: w ? w.t : null, s: w ? w.s : null, z: w ? w.z : null, src, x, h: h1, ph: r.ph, w: r.w, hg: r.hg, sz: r.img.size + r.thumb.size, cap: '', meal: null, add: Date.now(), mod: Date.now(), bk: null, st: near ? 2 : 1 };
+      await Ph.add(m, r.img, r.thumb); Ph.hash.set(h1, m.id);
+    } catch (e) {
+      if (/Quota/.test((e && e.name) + (e && e.message))) { P.full = true; break; }
+      P.bad.push((f.name || 'Foto') + (kind === 'heic' ? ' (HEIC, kann nur das iPhone ab iOS 17 öffnen)' : ''));
+    } finally { P.i++; const b = $('#phBar'), n = $('#phNum'); if (b) b.style.width = P.i / P.n * 100 + '%'; if (n) n.textContent = `${P.i} von ${P.n}`; await new Promise(r => setTimeout(r)); }
+  }
+  try { if (lock) lock.release(); } catch (e) {}
+  P.run = false; Ph.index();
+  if (S.sheet !== phImpSheet) { S.imp = null; phRefresh(); return; }
+  if (!phStaged().length && !P.bad.length && !P.full) { S.imp = null; closeSheet(); phRefresh(); toast(P.dup ? (P.dup === 1 ? 'Das Foto ist schon da.' : `Alle ${P.dup} Fotos sind schon da.`) : 'Nichts importiert.'); return; }
+  drawSheet();
+}
+
+/* ---------- Importvorschau ---------- */
+const impRow = (m, extra = '') => `<div class="imp-row"><button class="grow row" data-act="phImpEdit" data-id="${h(m.id)}" aria-label="Datum ändern">${phImg(m)}<span class="grow"><b class="num">${m.d ? phTime(m) : 'Datum fehlt'}</b>${m.src === 'man' ? '<span class="tiny muted">von dir eingetragen</span>' : ''}</span></button>${extra}
+  <button class="xbtn" data-act="phImpDel" data-id="${h(m.id)}" aria-label="Aus der Auswahl entfernen">${I.x}</button></div>`;
+function phImpSheet() {
+  const P = S.imp || {};
+  if (P.run) return `${sheetHead('Fotos werden gelesen', '')}<div class="ph-prog"><span id="phBar" style="width:${P.i / P.n * 100}%"></span></div>
+    <div class="row"><span class="grow muted num" id="phNum">${P.i} von ${P.n}</span><button class="btn ghost" data-act="phStop">Anhalten</button></div>`;
+  const l = phStaged(), miss = l.filter(m => !m.d), near = l.filter(m => m.d && m.st === 2), ok = l.filter(m => m.d && m.st === 1), by = new Map();
+  for (const m of ok.sort((a, b) => a.d !== b.d ? (a.d < b.d ? 1 : -1) : (a.t || '99') + (a.s || '') < (b.t || '99') + (b.s || '') ? -1 : 1)) { if (!by.has(m.d)) by.set(m.d, []); by.get(m.d).push(m); }
+  const notes = [P.full ? '<b class="warn">Der Speicher ist voll.</b> Der Rest wurde nicht gelesen, Vorhandenes ist unverändert.' : '', P.stop ? `Angehalten nach ${P.i} von ${P.n}.` : '', P.dup ? `${pl(P.dup, 'Foto war', 'Fotos waren')} schon da und ${P.dup === 1 ? 'wurde' : 'wurden'} übersprungen.` : '', (P.bad || []).length ? `Nicht lesbar: ${h(P.bad.slice(0, 5).join(', '))}${P.bad.length > 5 ? ` und ${P.bad.length - 5} weitere` : ''}` : ''].filter(Boolean);
+  return `${sheetHead(l.length ? pl(l.length, 'Foto', 'Fotos') : 'Fotos', l.length ? 'Später' : 'Schließen')}
+    ${notes.map(n => `<p class="small muted" style="margin:0 0 8px">${n}</p>`).join('')}
+    ${miss.length ? `<section class="imp-miss"><h2>Ohne Aufnahmedatum <span class="cnt">${miss.length}</span></h2>
+      <div class="row"><input class="inp" type="date" id="phMd" data-in="phM" data-f="md" max="${today()}" value="${h(P.md || S.date)}" aria-label="Datum"><input class="inp" type="time" data-in="phM" data-f="mt" value="${h(P.mt || '')}" aria-label="Uhrzeit, freiwillig"></div>
+      <button class="btn sec full sm" style="margin:8px 0 4px" data-act="phMissAll">${miss.length > 1 ? `Für alle ${miss.length} übernehmen` : 'Übernehmen'}</button>${miss.map(m => impRow(m)).join('')}</section>` : ''}
+    ${[...by].map(([d, ms]) => `<h2 class="imp-day">${h(C.fmtLong(d))} <span class="cnt">${ms.length}</span></h2>${ms.map(m => impRow(m)).join('')}`).join('')}
+    ${near.length ? `<h2 class="imp-day">Vermutlich schon vorhanden <span class="cnt">${near.length}</span></h2>${near.map(m => impRow(m, `<button class="btn ghost sm" data-act="phKeep" data-id="${h(m.id)}">Behalten</button>`)).join('')}` : ''}
+    ${l.length ? `<div class="imp-foot">${ok.length ? `<button class="btn full" data-act="phImpSave">${pl(ok.length, 'Foto', 'Fotos')} speichern</button>` : ''}<button class="btn dangerghost full" data-act="phImpDrop">Auswahl verwerfen</button></div>` : ''}`;
+}
+/* Datum, Uhrzeit, Beschreibung, Mahlzeit (Einzelansicht) bzw. nur Datum und Uhrzeit (Importvorschau) */
+function phEditSheet() {
+  const x = S.pe, food = x.imp ? [] : getDay(x.d).food || [];
+  return `${sheetHead(x.imp ? 'Aufnahmezeit' : 'Foto bearbeiten', 'Abbrechen')}
+    <label class="lbl" for="peD">Datum</label><input class="inp" type="date" id="peD" data-ch="phEdD" max="${today()}" value="${h(x.d)}">
+    <label class="lbl" for="peT">Uhrzeit (freiwillig)</label><div class="row"><input class="inp" type="time" id="peT" data-in="phE" data-f="t" value="${h(x.t)}">${x.t ? `<button class="xbtn" data-act="phNoTime" aria-label="Uhrzeit entfernen">${I.x}</button>` : ''}</div>
+    ${x.imp ? '' : `<label class="lbl" for="peC">Beschreibung</label><input class="inp" id="peC" maxlength="200" data-in="phE" data-f="cap" value="${h(x.cap)}" placeholder="–" autocomplete="off">
+    ${food.length ? `<label class="lbl" for="peM">Mahlzeit</label><span class="selwrap"><select class="inp" id="peM" data-ch="phEdM"><option value="">–</option>${food.map(e => `<option value="${h(e.id)}" ${e.id === x.meal ? 'selected' : ''}>${h(e.n)}</option>`).join('')}</select></span>` : ''}`}
+    <button class="btn full" style="margin-top:18px" data-act="phEdSave">Speichern</button>`;
+}
+function phEdit(id, imp) { const m = Ph.all.get(id); if (!m) return; S.pe = { id, imp, d: m.d || (S.imp && S.imp.md) || S.date, t: m.t || '', cap: m.cap || '', meal: m.meal || '' }; openSheet(phEditSheet); }
+
+/* ---------- Galerie: Tag / Alle ----------
+   Pro Tag ein Abschnitt mit fester Höhe. Bilder werden nur in der Nähe des sichtbaren Bereichs eingesetzt und danach wieder entfernt. */
+const GAP = 3; let galIO = null;
+const galTile = (m, all) => `<button class="ph-tile" data-act="phOpen" data-id="${h(m.id)}" data-all="${all ? 1 : ''}" aria-label="Foto vom ${h(C.fmtShort(m.d))}, ${phTime(m)}">${phImg(m)}</button>`;
+function galDraw(jump) {
+  const g = $('#gal'); if (!S.gal) { g.classList.remove('open'); g.innerHTML = ''; if (galIO) galIO.disconnect(); if (!S.sheet) document.documentElement.style.overflow = ''; return; }
+  const all = S.gal.all, old = $('.gal-scroll', g), top = old && !jump ? old.scrollTop : 0, l = phDay(S.date); document.documentElement.style.overflow = 'hidden';
+  g.innerHTML = `<div class="gal-head"><div class="row"><button class="tool" data-act="phGalClose" aria-label="Schließen">${I.left}</button><h1 class="grow">Fotos</h1><button class="tool" data-act="phCal" aria-label="Kalender">${I.day}</button><button class="tool" data-act="phAdd" aria-label="Foto hinzufügen">${I.plus}</button></div>
+    <div class="nut-tabs gal-tabs"><button data-act="phTab" data-v="" aria-pressed="${!all}">Tag</button><button data-act="phTab" data-v="1" aria-pressed="${all}">Alle Fotos</button></div></div><div class="gal-scroll"></div>`;
+  g.classList.add('open'); const sc = $('.gal-scroll', g); if (galIO) galIO.disconnect();
+  const none = t => `<div class="empty gal-none"><p>${t}</p><button class="btn sec" data-act="phAdd">Foto hinzufügen</button></div>`, title = d => h(C.fmtLong(d).replace(d.slice(0, 4) === today().slice(0, 4) ? / \d{4}$/ : /$^/, ''));
+  if (!all) { sc.innerHTML = `<div class="gal-in"><h2 class="gal-day">${title(S.date)}</h2>${l.length ? `<div class="gal-grid two">${l.map(m => galTile(m)).join('')}</div>` : none('Keine Fotos an diesem Tag')}</div>`; sc.scrollTop = top; phScan(g); return; }
+  const days = phDaysDesc(); if (!days.length) { sc.innerHTML = `<div class="gal-in">${none('Noch keine Fotos')}</div>`; return; }
+  sc.innerHTML = `<div class="gal-in">${days.map(d => `<section data-d="${d}"><h2 class="gal-day">${title(d)}</h2><div class="gal-grid"></div></section>`).join('')}</div>`;
+  const tile = ($('.gal-in', g).clientWidth - 2 * GAP) / 3;
+  for (const s of $$('section', sc)) { const r = Math.ceil(phCount(s.dataset.d) / 3); $('.gal-grid', s).style.height = r * tile + (r - 1) * GAP + 'px'; }
+  const fill = (s, on) => { const b = $('.gal-grid', s); if (on && !b.firstChild) { b.innerHTML = phDay(s.dataset.d).map(m => galTile(m, true)).join(''); phScan(b); } else if (!on && b.firstChild) b.innerHTML = ''; };
+  if (window.IntersectionObserver) { galIO = new IntersectionObserver(es => { for (const e of es) fill(e.target, e.isIntersecting); }, { root: sc, rootMargin: '900px 0px' }); $$('section', sc).forEach(s => galIO.observe(s)); } else $$('section', sc).forEach(s => fill(s, true));
+  if (jump) { const s = $(`section[data-d="${jump}"]`, sc); if (s) sc.scrollTop = s.offsetTop - 4; } else sc.scrollTop = top;
+}
+window.addEventListener('resize', () => { if (S.gal && S.gal.all && S.gal.w !== innerWidth) { S.gal.w = innerWidth; galDraw(); } });
+
+/* ---------- Vollbild: wischen, zoomen, bearbeiten ---------- */
+const PV = { on: false, ids: [], i: 0, base: 0, z: 1, x: 0, y: 0, pts: new Map(), sl: new Map() };
+const pvM = () => Ph.all.get(PV.ids[PV.i]);
+function pvOpen(id, all) {
+  const m = Ph.all.get(id); if (!m) return; PV.all = !!all; PV.day = m.d; PV.ids = (all ? phDaysDesc().flatMap(phDay) : phDay(m.d)).map(x => x.id); PV.i = PV.base = Math.max(0, PV.ids.indexOf(id)); PV.on = true; PV.sl.clear(); PV.pts.clear();
+  const v = $('#pv'); v.innerHTML = `<div class="pv-stage"><div class="pv-track"></div></div><div class="pv-top"><button class="tool" data-act="pvClose" aria-label="Schließen">${I.x}</button><div class="pv-date" aria-live="polite"></div><button class="tool" data-act="pvEdit" aria-label="Bearbeiten">${I.edit}</button></div>
+    <div class="pv-bot"><p class="pv-cap"></p><div class="row"><button class="tool" data-act="pvSave" aria-label="Foto herunterladen">${I.save}</button><button class="tool right" data-act="pvDel" aria-label="Foto löschen">${I.trash}</button></div></div>`;
+  v.className = 'open'; document.documentElement.style.overflow = 'hidden'; pvBind($('.pv-stage', v)); pvGo(0);
+}
+function pvClose() { PV.on = false; for (const s of PV.sl.values()) pvFree(s); PV.sl.clear(); const v = $('#pv'); v.className = ''; v.innerHTML = ''; if (!S.sheet && !S.gal) document.documentElement.style.overflow = ''; }
+function pvFree(s) { s.dead = true; if (s.url) URL.revokeObjectURL(s.url); s.el.remove(); }
+function pvGo(ms) { // nur das aktuelle Bild und die beiden Nachbarn sind geladen
+  const tr = $('.pv-track'), m = pvM(); if (!m) { pvClose(); return; } PV.z = 1; PV.x = PV.y = 0;
+  const keep = new Set([PV.i - 1, PV.i, PV.i + 1].map(k => PV.ids[k]).filter(Boolean)); for (const [id, s] of PV.sl) if (!keep.has(id)) { pvFree(s); PV.sl.delete(id); }
+  for (const k of [PV.i, PV.i + 1, PV.i - 1]) {
+    const id = PV.ids[k]; if (!id) continue; let s = PV.sl.get(id);
+    if (!s) {
+      const el = document.createElement('div'); el.className = 'pv-slide'; el.innerHTML = '<img alt="" draggable="false">'; s = { el, im: el.firstChild }; PV.sl.set(id, s); tr.append(el); if (TH.has(id)) s.im.src = TH.get(id);
+      Ph.get('img', id).then(async b => { if (!b || s.dead) return; const u = URL.createObjectURL(b), t = new Image(); t.src = u; try { await t.decode(); } catch (e) {} if (s.dead) { URL.revokeObjectURL(u); return; } s.url = u; s.im.src = u; }).catch(() => {});
+    }
+    s.el.style.left = (k - PV.base) * 100 + '%'; s.im.style.transform = '';
+  }
+  pvMove(0, ms); $('.pv-date').innerHTML = `<b>${h(C.fmtLong(m.d))}</b><span class="num">${phTime(m)}</span>`;
+  const f = m.meal && (getDay(m.d).food || []).find(e => e.id === m.meal); $('.pv-cap').textContent = [m.cap, f && f.n].filter(Boolean).join(' · ');
+}
+function pvMove(dx, ms) { const tr = $('.pv-track'); tr.style.transition = ms ? `transform ${ms}ms cubic-bezier(.2,.8,.2,1)` : 'none'; tr.style.transform = `translate3d(calc(${(PV.base - PV.i) * 100}% + ${dx}px),0,0)`; }
+function pvZoom(ms) {
+  const s = PV.sl.get(PV.ids[PV.i]), m = pvM(), st = $('.pv-stage'); if (!s || !m) return; const W = st.clientWidth, H = st.clientHeight, k = Math.min(W / m.w, H / m.hg);
+  if (ms != null) { if (PV.z < 1.05) { PV.z = 1; PV.x = PV.y = 0; } PV.z = Math.min(5, PV.z); const mx = Math.max(0, (m.w * k * PV.z - W) / 2), my = Math.max(0, (m.hg * k * PV.z - H) / 2); PV.x = Math.max(-mx, Math.min(mx, PV.x)); PV.y = Math.max(-my, Math.min(my, PV.y)); }
+  s.im.style.transition = ms ? `transform ${ms}ms ease-out` : 'none'; s.im.style.transform = `translate3d(${PV.x}px,${PV.y}px,0) scale(${PV.z})`;
+}
+function pvBind(st) {
+  const P = PV.pts, two = () => { const [a, b] = [...P.values()], r = st.getBoundingClientRect(); return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2 - r.left - r.width / 2, y: (a.y + b.y) / 2 - r.top - r.height / 2 }; };
+  let g = null, tap = 0, tapT = null;
+  const one = p => ({ mode: PV.z > 1.01 ? 'pan' : '', x: p.x, y: p.y, x0: PV.x, y0: PV.y, t: performance.now(), dx: 0, dy: 0 });
+  st.addEventListener('pointerdown', e => { if (e.button) return; try { st.setPointerCapture(e.pointerId); } catch (x) {} P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (P.size === 1) g = one({ x: e.clientX, y: e.clientY }); else if (P.size === 2) { pvMove(0, 0); g = { mode: 'pinch', ...two(), z: PV.z, x0: PV.x, y0: PV.y }; } });
+  st.addEventListener('pointermove', e => {
+    const p = P.get(e.pointerId); if (!p || !g) return; p.x = e.clientX; p.y = e.clientY;
+    if (g.mode === 'pinch') { if (P.size < 2) return; const n = two(); PV.z = Math.max(.7, Math.min(6, g.z * n.d / g.d)); const q = PV.z / g.z; PV.x = n.x - (g.x - g.x0) * q; PV.y = n.y - (g.y - g.y0) * q; pvZoom(); return; }
+    g.dx = p.x - g.x; g.dy = p.y - g.y;
+    if (g.mode === 'pan') { PV.x = g.x0 + g.dx; PV.y = g.y0 + g.dy; pvZoom(); return; }
+    if (!g.mode && Math.hypot(g.dx, g.dy) > 8) g.mode = Math.abs(g.dx) > Math.abs(g.dy) ? 'h' : 'v';
+    if (g.mode === 'h') { const end = g.dx > 0 ? PV.i === 0 : PV.i === PV.ids.length - 1; pvMove(end ? g.dx / 3 : g.dx, 0); }
+    if (g.mode === 'v' && g.dy > 0) { st.style.transform = `translateY(${g.dy}px)`; $('#pv').style.background = `rgba(0,0,0,${Math.max(.35, 1 - g.dy / 500)})`; }
+  });
+  const up = e => {
+    if (!P.delete(e.pointerId) || !g) return; if (g.mode === 'pinch') { if (P.size === 1) { g = one([...P.values()][0]); g.mode = 'pan'; g.far = 1; } else if (!P.size) { pvZoom(180); g = null; } return; }
+    const q = g, dt = performance.now() - q.t; g = null; const off = e.type === 'pointercancel';
+    if (q.mode === 'h') { const go = !off && (Math.abs(q.dx) > st.clientWidth * .22 || Math.abs(q.dx) / dt > .45), n = PV.i + (go ? (q.dx < 0 ? 1 : -1) : 0); if (n >= 0 && n < PV.ids.length) PV.i = n; pvGo(240); return; }
+    if (q.mode === 'v') { if (!off && q.dy > 110) { $('#pv').style.background = ''; pvClose(); return; } st.style.transform = ''; $('#pv').style.background = ''; return; }
+    if (q.mode === 'pan') pvZoom(160);
+    if (off || q.far || Math.hypot(q.dx, q.dy) > 8 || dt > 350) return;
+    if (Date.now() - tap < 320) { clearTimeout(tapT); tap = 0; const r = st.getBoundingClientRect(), x = q.x - r.left - r.width / 2, y = q.y - r.top - r.height / 2; if (PV.z > 1.05) PV.z = 1; else { PV.z = 2.5; PV.x = -x * 1.5; PV.y = -y * 1.5; } pvZoom(220); }
+    else { tap = Date.now(); tapT = setTimeout(() => $('#pv').classList.toggle('bare'), 330); } // ein Tipp: Leisten aus- und einblenden
+  };
+  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up); st.addEventListener('gesturestart', e => e.preventDefault());
+  st.addEventListener('wheel', e => { e.preventDefault(); PV.z = Math.max(1, Math.min(5, PV.z * (e.deltaY < 0 ? 1.15 : .87))); pvZoom(0); }, { passive: false });
+}
+document.addEventListener('keydown', e => {
+  if (S.sheet) return; if (e.key === 'Escape') { if (PV.on) pvClose(); else if (S.gal) A.phGalClose(); }
+  const n = PV.on && { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n && PV.ids[PV.i + n]) { PV.i += n; pvGo(200); }
+});
+function pvSync(id) { // nach Änderung oder Löschen: Reihenfolge neu, beim selben bzw. nächsten Foto bleiben
+  if (!PV.on) return; const at = PV.i; PV.ids = (PV.all ? phDaysDesc().flatMap(phDay) : phDay(PV.day)).map(m => m.id); if (!PV.ids.length) { pvClose(); return; }
+  const k = PV.ids.indexOf(id); PV.i = PV.base = k >= 0 ? k : Math.min(at, PV.ids.length - 1); pvGo(0);
+}
+const phName = m => `${m.d}${m.t ? '_' + m.t.replace(':', '-') : ''}`;
+
+/* ---------- Foto-Backup: ZIP mit Bildern, Vorschaubildern und fotos.json, in Teilen ---------- */
+const PH_PART = 1e8; // höchstens rund 100 MB pro Teil
+function phParts(list) { const out = []; let cur = null, n = 0; for (const m of list) { if (!cur || n + m.sz > PH_PART) { out.push(cur = []); n = 0; } cur.push(m); n += m.sz; } return out; }
+async function phZip(metas, k, n, tick) {
+  const z = PC.zipWriter(), info = { app: 'logbuch-fotos', format: 1, appVersion: APP_VERSION, exported: new Date().toISOString(), part: k, parts: n, photos: [] }, files = [];
+  for (const m of metas) { const c = clone(m); delete c.bk; delete c.st; c.file = `fotos/${m.d.slice(0, 7)}/${phName(m)}_${m.id}.jpg`; c.thumb = `vorschau/${m.id}.jpg`; info.photos.push(c); files.push([m, c]); }
+  await z.add('fotos.json', new Blob([JSON.stringify(info)]));
+  for (const [m, c] of files) {
+    if (S.pb && S.pb.stop) return null; const img = await Ph.get('img', m.id), th = await Ph.get('thumb', m.id); if (!img) throw new Error('Ein Foto ließ sich nicht lesen (' + phName(m) + ').');
+    await z.add(c.file, await PC.withExif(img, m), m); if (th) await z.add(c.thumb, th, m); if (tick) tick();
+  }
+  return z.finish();
+}
+async function phBackup(all) {
+  const list = (all ? phSaved() : phUnsafe()).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0); if (!list.length) return;
+  S.pb = { parts: phParts(list), k: 0, i: 0, n: 0, blob: null, name: '' }; openSheet(phBkSheet); phBkBuild();
+}
+async function phBkBuild() {
+  const B = S.pb, p = B.parts[B.k]; B.blob = null; B.i = 0; B.n = p.length; drawSheet();
+  try {
+    const metas = p.map(m => Ph.all.get(m.id)).filter(Boolean); B.stamp = Date.now(); B.metas = metas.map(m => m.id);
+    const blob = await phZip(metas, B.k + 1, B.parts.length, () => { B.i++; const b = $('#phBar'), n = $('#phNum'); if (b) b.style.width = B.i / B.n * 100 + '%'; if (n) n.textContent = `${B.i} von ${B.n}`; });
+    if (!blob || S.pb !== B) return; B.blob = blob; B.name = `atatuerk-fotos-${today()}${B.parts.length > 1 ? `-teil${B.k + 1}von${B.parts.length}` : ''}.zip`; drawSheet();
+  } catch (e) { S.pb = null; closeSheet(); toast(phErrText(e)); }
+}
+function phBkSheet() {
+  const B = S.pb; if (!B) return ''; const of = B.parts.length > 1 ? ` ${B.k + 1} von ${B.parts.length}` : '';
+  return `${sheetHead(of ? 'Teil' + of : 'Foto-Backup', 'Abbrechen')}${B.blob ? `<p class="small muted" style="margin-top:0">${pl(B.metas.length, 'Foto', 'Fotos')} · ${phMB(B.blob.size)}. Wähle im Teilen-Menü „In Dateien sichern“.</p><button class="btn full" data-act="phBkShare">${of ? `Teil${of} speichern` : 'Speichern'}</button>`
+    : `<div class="ph-prog"><span id="phBar" style="width:${B.i / B.n * 100}%"></span></div><p class="muted num" id="phNum">${B.i} von ${B.n}</p>`}`;
+}
+const cleanMeta = p => { // nur bekannte, gültige Felder übernehmen
+  if (!p || typeof p.id !== 'string' || !/^[\w-]{4,40}$/.test(p.id) || !C.isISO(p.d)) return null; const num = v => Number.isFinite(v) ? v : null, s = (v, re) => typeof v === 'string' && re.test(v) ? v : null;
+  return { id: p.id, d: p.d, t: D.isHM(p.t) ? p.t : null, s: s(p.s, /^\d\d(\.\d+)?$/), z: s(p.z, /^[+-]\d\d:\d\d$/), src: s(p.src, /^(exif|cam|man)$/) || 'man', x: s(p.x, /^[\d :.\-]{1,60}$/), h: s(p.h, /^[\w-]{3,80}$/), ph: s(p.ph, /^[0-9a-f]{16}$/), w: num(p.w) || 1, hg: num(p.hg) || 1, sz: num(p.sz) || 0, cap: String(p.cap || '').slice(0, 200), meal: s(p.meal, /^[\w-]{1,40}$/), add: num(p.add) || Date.now(), mod: num(p.mod) || 0, bk: null };
+};
+async function phRestore(files) {
+  const packs = [], seen = new Set(); let fresh = 0, size = 0, first = null, last = null;
+  for (const f of files) {
+    try {
+      const dir = await PC.zipDir(f), key = [...dir.keys()].find(k => /(^|\/)fotos\.json$/.test(k)); if (!key) throw new Error('keine Fotos der App darin');
+      const root = key.slice(0, -10), info = JSON.parse(new TextDecoder().decode(await PC.zipGet(f, dir.get(key)))); if (info.app !== 'logbuch-fotos' || !Array.isArray(info.photos)) throw new Error('kein Foto-Backup dieser App');
+      const items = []; for (const p of info.photos) { const m = cleanMeta(p), img = m && dir.get(root + p.file); if (!img) { items.push(null); continue; } items.push({ m, img, th: dir.get(root + p.thumb) }); if (!seen.has(m.id)) { seen.add(m.id); if (!Ph.all.has(m.id)) { fresh++; size += img.us; } if (!first || m.d < first) first = m.d; if (!last || m.d > last) last = m.d; } }
+      packs.push({ f, items, part: info.part, parts: info.parts });
+    } catch (e) { toast(`${f.name}: ${e.message}. Es wurde nichts geändert.`); return; }
+  }
+  const total = packs.reduce((n, p) => n + p.items.length, 0), miss = packs[0] && packs[0].parts > packs.length ? packs[0].parts - packs.length : 0, free = await phFree();
+  const ok = await confirmBox({ title: 'Foto-Backup laden?', ok: 'Laden', text: `<b>${pl(total, 'Foto', 'Fotos')}</b>${first ? `, ${h(C.fmtShort(first))} bis ${h(C.fmtShort(last))}` : ''}. ${fresh ? `${C.fmtNum(fresh)} davon fehlen hier und kommen dazu.` : 'Alle sind schon da.'}${miss ? `<br><br>Das Backup hat ${packs[0].parts} Teile, gewählt ${packs.length === 1 ? 'ist 1' : `sind ${packs.length}`}. Die anderen kannst du danach laden.` : ''}${free != null && free < size * 1.2 ? `<br><br><b class="warn">Wenig Speicher:</b> gebraucht werden ungefähr ${phMB(size)}, frei sind ${phMB(free)}.` : ''}<br><br>Vorhandene Fotos und Einträge bleiben.` });
+  closeSheet(); if (!ok) return;
+  const R = S.pr = { i: 0, n: total, add: 0, upd: 0, same: 0, bad: 0 }; openSheet(phReSheet);
+  for (const p of packs) for (const it of p.items) {
+    if (R.full || R.stop) break;
+    try {
+      if (!it) R.bad++;
+      else {
+        const old = Ph.all.get(it.m.id), twin = it.m.h && Ph.hash.get(it.m.h);
+        if (old && !old.st) { if (it.m.mod > old.mod) { await Ph.put([Object.assign({}, it.m, { sz: old.sz, w: old.w, hg: old.hg, bk: Date.now() })]); R.upd++; } else R.same++; }
+        else if (twin && twin !== it.m.id && !Ph.all.get(twin).st) R.same++;
+        else {
+          const img = await PC.withExif(new Blob([await PC.zipGet(p.f, it.img)], { type: 'image/jpeg' }), { t: null }); let th = null; try { if (it.th) th = new Blob([await PC.zipGet(p.f, it.th)], { type: 'image/jpeg' }); } catch (e) {}
+          if (!th) th = (await phShrink(img)).thumb; it.m.sz = img.size + th.size; it.m.bk = Date.now(); await Ph.add(it.m, img, th); if (it.m.h) Ph.hash.set(it.m.h, it.m.id); R.add++;
+        }
+      }
+    } catch (e) { if (/Quota/.test((e && e.name) + (e && e.message))) R.full = true; else R.bad++; }
+    R.i++; const b = $('#phBar'), n = $('#phNum'); if (b) b.style.width = R.i / R.n * 100 + '%'; if (n) n.textContent = `${R.i} von ${R.n}`; if (R.i % 5 === 0) await new Promise(r => setTimeout(r));
+  }
+  R.done = true; Ph.index(); drawSheet(); phRefresh();
+}
+function phReSheet() {
+  const R = S.pr; if (!R.done) return `${sheetHead('Fotos werden geladen', '')}<div class="ph-prog"><span id="phBar" style="width:${R.i / R.n * 100}%"></span></div><p class="muted num" id="phNum">${R.i} von ${R.n}</p>`;
+  return `${sheetHead('Foto-Backup geladen')}<div class="kv"><span>Neu</span><span>${R.add}</span></div>${R.upd ? `<div class="kv"><span>Angaben aktualisiert</span><span>${R.upd}</span></div>` : ''}<div class="kv"><span>Schon vorhanden</span><span>${R.same}</span></div>${R.bad ? `<div class="kv"><span class="warn">Beschädigt, ausgelassen</span><span>${R.bad}</span></div>` : ''}${R.full ? '<p class="small"><b class="warn">Der Speicher ist voll.</b> Der Rest fehlt noch. Mach Platz und lade das Backup nochmal, Vorhandenes wird übersprungen.</p>' : ''}`;
+}
+function phBackupCard() {
+  const all = phSaved(), open = phUnsafe().length, sz = all.reduce((n, m) => n + m.sz, 0);
+  return `<div class="card"><h2>Fotos sichern</h2><div class="kv"><span>Fotos</span><span>${C.fmtNum(all.length)}${all.length ? ' · ' + phMB(sz) : ''}</span></div><div class="kv"><span>Noch nicht gesichert</span><span>${C.fmtNum(open)}</span></div>
+    ${all.length ? `${open ? `<button class="btn full" style="margin-top:12px" data-act="phBkNew">${open === all.length ? 'Fotos sichern' : `${pl(open, 'neues Foto', 'neue Fotos')} sichern`}</button>` : ''}${open < all.length ? '<button class="btn ghost full" data-act="phBkAll">Alle Fotos sichern</button>' : ''}` : ''}
+    <p class="tiny muted">Die Fotos liegen nur in dieser App. Löschst du das App-Symbol oder verlierst du das iPhone, sind sie ohne Backup weg.</p></div>`;
+}
+function phSettingsCard() {
+  const all = phSaved(); setTimeout(async () => { const f = await phFree(); let p = null; try { p = await navigator.storage.persisted(); } catch (e) {} const a = $('#phFree'), b = $('#phSafe'); if (a) a.textContent = f == null ? 'unbekannt' : 'ca. ' + phMB(f); if (b) b.textContent = p == null ? 'unbekannt' : p ? 'ja' : 'nein'; });
+  return `<div class="card"><h2>Fotos</h2><div class="kv"><span>Anzahl</span><span>${C.fmtNum(all.length)}</span></div><div class="kv"><span>Belegt</span><span>${phMB([...Ph.all.values()].reduce((n, m) => n + m.sz, 0))}</span></div><div class="kv"><span>Frei für die App</span><span id="phFree">…</span></div><div class="kv"><span>Vor Aufräumen geschützt</span><span id="phSafe">…</span></div>
+    ${Ph.all.size ? '<button class="btn dangerghost full" style="margin-top:10px" data-act="phWipe">Alle Fotos löschen …</button>' : ''}</div>`;
+}
+
+/* ---------- Aktionen ---------- */
+Object.assign(A, {
+  phFold() { S.settings.phFold = !S.settings.phFold; saveSettings(); phRefresh(); },
+  phAdd() { if (Ph.err) { toast('Der Fotospeicher ist gerade nicht verfügbar.'); return; } openSheet(phAddSheet); },
+  phCam() { const f = $('#phCamIn'); f.value = ''; S.phSince = Date.now(); f.click(); },
+  phPick() { const f = $('#phPickIn'); f.value = ''; f.click(); },
+  phStop() { if (S.imp) S.imp.stop = true; },
+  phReview() { S.imp = { md: S.date, mt: '', bad: [], dup: 0 }; openSheet(phImpSheet); },
+  phImpEdit(el) { phEdit(el.dataset.id, true); },
+  async phImpDel(el) { try { await Ph.del([el.dataset.id]); } catch (e) { toast(phErrText(e)); } if (!phStaged().length) { S.imp = null; closeSheet(); phRefresh(); } else drawSheet(); },
+  async phKeep(el) { const m = clone(Ph.all.get(el.dataset.id)); m.st = 1; await Ph.put([m]); drawSheet(); },
+  async phMissAll() {
+    const d = S.imp.md, t = S.imp.mt; if (!C.isISO(d) || d > today()) { toast('Bitte ein gültiges Datum wählen.'); return; }
+    await Ph.put(phStaged().filter(m => !m.d).map(m => Object.assign(clone(m), { d, t: D.isHM(t) ? t : null, s: null, z: null, src: 'man' }))); drawSheet();
+  },
+  async phImpSave() {
+    const l = phStaged().filter(m => m.d && m.st === 1).map(clone); if (!l.length || S.impBusy) return; S.impBusy = true; for (const m of l) { delete m.st; m.mod = Date.now(); }
+    try { await Ph.put(l); } catch (e) { toast(phErrText(e)); return; } finally { S.impBusy = false; }
+    const days = [...new Set(l.map(m => m.d))].sort(), rest = phStaged().length; if (rest) { S.imp.dup = 0; S.imp.bad = []; drawSheet(); } else { S.imp = null; closeSheet(); }
+    if (!rest && days.some(d => d !== S.date)) { S.gal = { all: true, w: innerWidth }; phRefresh(); galDraw(days[days.length - 1]); } else phRefresh();
+    toast(`${pl(l.length, 'Foto', 'Fotos')} gespeichert${days.length > 1 ? `, verteilt auf ${days.length} Tage` : days[0] !== S.date ? ` am ${C.fmtShort(days[0])}` : ''}.`);
+  },
+  async phImpDrop() {
+    const n = phStaged().length, ok = await confirmBox({ title: 'Auswahl verwerfen?', danger: true, ok: 'Verwerfen', text: `${pl(n, 'Foto wird', 'Fotos werden')} nicht übernommen. In deiner iPhone-Galerie ändert sich nichts.` });
+    if (!ok) { S.imp = S.imp || { md: S.date, bad: [] }; openSheet(phImpSheet); return; } try { await Ph.del(phStaged().map(m => m.id)); } catch (e) { toast(phErrText(e)); } S.imp = null; closeSheet(); phRefresh();
+  },
+  phNoTime() { S.pe.t = ''; drawSheet(); },
+  async phEdSave() {
+    const x = S.pe, o = Ph.all.get(x.id); if (!o) { closeSheet(); return; } if (!C.isISO(x.d) || x.d > today()) { toast('Bitte ein gültiges Datum wählen.'); return; }
+    const m = clone(o), t = D.isHM(x.t) ? x.t : null; if (m.d !== x.d || m.t !== t) { m.src = 'man'; if (m.t !== t) m.s = null; m.z = null; } m.d = x.d; m.t = t; m.mod = Date.now();
+    if (!x.imp) { m.cap = x.cap.trim(); m.meal = (getDay(x.d).food || []).some(e => e.id === x.meal) ? x.meal : null; }
+    try { await Ph.put([m]); } catch (e) { toast(phErrText(e)); return; }
+    if (x.imp) { openSheet(phImpSheet); return; } closeSheet(); if (PV.on && !PV.all) PV.day = m.d; pvSync(m.id); phRefresh(); if (o.d !== m.d && !PV.on) toast(`Verschoben auf ${C.fmtShort(m.d)}.`);
+  },
+  phGal() { S.gal = { all: !phCount(S.date) && Ph.days.size > 0, w: innerWidth }; galDraw(); },
+  phGalClose() { S.gal = null; galDraw(); render(); },
+  phTab(el) { S.gal.all = !!el.dataset.v; galDraw(S.gal.all && phCount(S.date) ? S.date : null); },
+  phCal() { openCal('photo', S.gal.all ? (phDaysDesc()[0] || S.date) : S.date); openSheet(() => `${sheetHead('Datum wählen')}${calHtml()}`); },
+  phOpen(el) { pvOpen(el.dataset.id, !!el.dataset.all); },
+  pvClose() { pvClose(); }, pvEdit() { phEdit(pvM().id); },
+  async pvSave() { const m = pvM(); try { const b = await PC.withExif(await Ph.get('img', m.id), m); if (await shareFile(phName(m) + '.jpg', b, 'image/jpeg', '') === 'downloaded') toast('Foto heruntergeladen.'); } catch (e) { toast(phErrText(e)); } },
+  async pvDel() {
+    const m = pvM(), ok = await confirmBox({ title: 'Foto löschen?', danger: true, ok: 'Löschen', text: m.src === 'cam' ? 'Dieses Foto hast du direkt in der App aufgenommen. Es liegt <b>nicht</b> in deiner iPhone-Galerie und ist danach weg.' : 'Es wird nur aus dieser App gelöscht, nicht aus deiner iPhone-Galerie.' });
+    closeSheet(); if (!ok) return; try { await Ph.del([m.id]); } catch (e) { toast(phErrText(e)); return; } pvSync(null); phRefresh(); toast('Foto gelöscht.');
+  },
+  phBkNew() { phBackup(false); }, phBkAll() { phBackup(true); },
+  async phBkShare() {
+    const B = S.pb, r = await shareFile(B.name, B.blob, 'application/zip', ''); if (r === 'aborted' || r === 'failed') { if (r === 'aborted') toast('Noch nicht gespeichert.'); return; }
+    await Ph.put(B.metas.map(id => Ph.all.get(id)).filter(Boolean).map(m => Object.assign(clone(m), { bk: m.mod > B.stamp ? m.bk : B.stamp })));
+    if (++B.k < B.parts.length) { phBkBuild(); return; } S.pb = null; closeSheet(); render(); toast('Fotos gesichert.');
+  },
+  async phWipe() {
+    const n = phSaved().length, open = phUnsafe().length, ok = await confirmBox({ title: 'Alle Fotos löschen?', danger: true, ok: 'Endgültig löschen', text: `${pl(n, 'Foto wird', 'Fotos werden')} aus der App gelöscht${open ? `, <b>${C.fmtNum(open)} davon sind in keinem Backup</b>` : ''}. Deine iPhone-Galerie bleibt unverändert. Das lässt sich nicht rückgängig machen.` });
+    closeSheet(); if (!ok) return; try { await Ph.del([...Ph.all.keys()]); } catch (e) { toast(phErrText(e)); } render(); toast('Alle Fotos gelöscht.');
+  }
+});
+IN.phM = el => { S.imp[el.dataset.f] = el.value; };
+IN.phE = el => { S.pe[el.dataset.f] = el.value; };
+FCH.phEdD = el => { S.pe.d = el.value; if (!S.pe.imp) drawSheet(); };
+FCH.phEdM = el => { S.pe.meal = el.value; };
+{
+  const base = A.closeSheet, pick = A.calPick;
+  A.closeSheet = function (el, ev) {
+    if ((S.sheet === phImpSheet && S.imp && S.imp.run) || (S.sheet === phReSheet && !S.pr.done)) return; // während des Lesens nicht versehentlich schließen
+    if (S.sheet === phImpSheet) { S.imp = null; closeSheet(); phRefresh(); return; }
+    if (S.sheet === phEditSheet && S.pe.imp) { openSheet(phImpSheet); return; }
+    if (S.sheet === phBkSheet && S.pb) { S.pb.stop = true; S.pb = null; closeSheet(); render(); return; }
+    return base.call(A, el, ev);
+  };
+  A.calPick = function (el, ev) {
+    if (S.cal.mode !== 'photo') return pick.call(A, el, ev); const d = el.dataset.d; closeSheet(); S.date = d; render(); galDraw(S.gal.all ? d : null);
+  };
+}
+$('#phCamIn').addEventListener('change', e => phImport(e.target.files, S.phSince));
+$('#phPickIn').addEventListener('change', e => phImport(e.target.files));
+</script>
 <script type="application/json" id="local-foods">{"version":"2.6.3","source":"USDA FoodData Central – SR Legacy (April 2018), gemeinfrei (CC0)","nutrients":["kcal","prot","fat","carb","fib","sug","sat","mufa","pufa","trans","chol","na","k","ca","mg","p","fe","zn","cu","mn","se","vitA","vitC","vitD","vitE","vitK","b1","b2","b3","b6","fol","b12","water","alc","caf","starch"],"cats":{"obst":"Obst","gemuese":"Gemüse","beilagen":"Getreide, Reis & Nudeln","brot":"Brot & Gebäck","milch":"Milch, Käse & Eier","fleisch":"Fleisch","wurst":"Wurst & Aufschnitt","fisch":"Fisch","huelsen":"Hülsenfrüchte & Tofu","nuesse":"Nüsse & Samen","fett":"Fette & Öle","suess":"Süßes & Kuchen","getraenke":"Getränke","wuerze":"Gewürze, Saucen & Suppen","fertig":"Snacks & Fertiges"},"starch":"Stärke: gemessene Werte aus USDA SR Legacy; sq = FDC-Nummer, wenn der Messwert von einem anderen USDA-Eintrag desselben Lebensmittels stammt; 0 bei Lebensmitteln ohne Kohlenhydrate; null = unbekannt","foods":[
 {"i":171265,"n":"Vollmilch (3,25 % Fett)","c":"milch","s":"milch,vollmilch","ml":1,"d":1.031,"v":[61,3.15,3.25,4.8,0,5.05,1.865,0.812,0.195,null,10,43,132,113,10,84,0.03,0.37,0.025,0.004,3.7,46,0,1.3,0.07,0.3,0.046,0.169,0.089,0.036,5,0.45,88.13,0,0,null],"p":[["1 EL",15]]},
 {"i":171267,"n":"Milch, 2 % Fett","c":"milch","s":"milch,halbfett","ml":1,"d":1.031,"v":[50,3.3,1.98,4.8,0,5.06,1.257,0.56,0.073,0.085,8,47,140,120,11,92,0.02,0.48,0.006,0.014,2.5,55,0.2,1.2,0.03,0.2,0.039,0.185,0.092,0.038,5,0.53,89.21,0,0,null],"p":[]},
